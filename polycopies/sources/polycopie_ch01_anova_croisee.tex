@@ -30,7 +30,7 @@ Si la variabilité entre les groupes est significativement plus grande que le br
 \end{conceptbox}
 
 \vspace{3mm}
-\hrule height 1pt color BioNavy
+{\color{BioNavy}\hrule height 1pt}
 \vspace{3mm}
 
 \section{Partie 1 : ANOVA à Un Facteur (One-Way ANOVA)}
@@ -187,7 +187,7 @@ Degrés de liberté : $df_{\text{résiduelle}} = N - k = 12 - 3 = \mathbf{9}$.\\
 \end{takeawaybox}
 
 \vspace{4mm}
-\hrule height 1pt color BioNavy
+{\color{BioNavy}\hrule height 1pt}
 \vspace{4mm}
 
 \section{Partie 2 : ANOVA à Deux Facteurs Croisés avec Répétitions}
@@ -210,17 +210,6 @@ Il y a \textbf{interaction} lorsque l'effet du Facteur A sur la réponse biologi
 \end{itemize}
 \end{conceptbox}
 
-\begin{figurebox}{Les Trois Profils d'Interaction en Biologie}
-\begin{center}
-  \includegraphics[width=0.84\linewidth]{../../sources/figures/fig01_interaction_profiles.png}
-\end{center}
-\textbf{Diagnostic visuel des interactions :}
-\begin{itemize}[leftmargin=*, label=\faAngleRight]
-  \item \textbf{À gauche (Parallélisme strict) :} Absence d'interaction ($F_{AB}$ non significatif). L'effet du traitement est strictement additif et constant quel que soit le niveau du second facteur.
-  \item \textbf{Au centre (Divergence / Synergie) :} L'effet du traitement est décuplé sous condition stimulée ($F_{AB}$ significatif).
-  \item \textbf{À droite (Croisement / Antagonisme) :} Le traitement a un effet bénéfique dans une condition mais délétère dans l'autre ($F_{AB}$ hautement significatif). Ne jamais interpréter les effets principaux séparément en présence d'une interaction croisée !
-\end{itemize}
-\end{figurebox}
 
 
 \subsection{Modèle Linéaire \& Décomposition des Sommes de Carrés}
@@ -365,12 +354,6 @@ Comme il y a 6 cases :
 \end{enumerate}
 \end{takeawaybox}
 
-\begin{figurebox}{Visualisation des Résultats Expérimentaux de l'ANOVA Factorielle}
-\begin{center}
-  \includegraphics[width=0.84\linewidth]{../../sources/figures/fig01_mda_two_way_anova.png}
-\end{center}
-\textbf{Interprétation graphique :} Les profils de réponse tracent l'activité de la catalase (moyenne $\pm SEM$). La différence de pente entre la courbe rouge (sans antioxydant) et la courbe verte (avec antioxydant) matérialise l'interaction $A \times B$ hautement significative ($F = 24.0, p < 0.001$).
-\end{figurebox}
 
 \section{Exercices d'Application avec Solutions Détaillées}
 
@@ -485,25 +468,131 @@ On dose l'expression relative du transporteur de glucose GLUT4 dans le muscle ch
 \end{enumerate}
 \end{solutionbox}
 
-\section*{Annexe : Extrait de la Table de Fisher-Snedecor ($F$ au seuil $\alpha = 0.05$)}
+\section*{Annexe : Guide Méthodologique \& Tables Élargies de Fisher-Snedecor}
+
+\subsection*{1. Qu'est-ce que la Distribution de Fisher-Snedecor ($F$) ?}
+La loi de Fisher-Snedecor est la distribution de probabilité théorique du \textbf{rapport de deux variances empiriques indépendantes} ($s_1^2$ et $s_2^2$), issues de populations normales :
+\begin{equation*}
+  F_{\text{obs}} = \frac{MS_{\text{effet}}}{MS_{\text{résiduelle}}} = \frac{\text{Variance Inter-groupes (Signal expliqu\'e)}}{\text{Variance Intra-groupes (Bruit exp\'erimental)}}
+\end{equation*}
+\begin{itemize}[leftmargin=*, label=\faAngleRight]
+  \item \textbf{Sous l'hypothèse nulle $H_0$ (aucun effet du facteur) :} Les deux variances estiment la même variance d'erreur biologique $\sigma^2$. Par conséquent, leur ratio oscille autour de la valeur théorique $F \approx 1$.
+  \item \textbf{Sous l'hypothèse alternative $H_1$ (effet biologique avéré) :} La variance inter-groupes $MS_{\text{effet}}$ gonfle considérablement par rapport au bruit résiduel, ce qui entraîne $F_{\text{obs}} \gg 1$.
+\end{itemize}
+
+\subsection*{2. Comment Utiliser et Lire la Table de Fisher-Snedecor ?}
+Pour déterminer le seuil critique $F_{\text{critique}}(\nu_1, \nu_2 ; \alpha)$, l'expérimentateur doit identifier deux paramètres fondamentaux appelés \textbf{degrés de liberté} ($df$) :
+\begin{itemize}[leftmargin=*, label=\faCheckCircle]
+  \item \textbf{$\nu_1 = df_1$ (ddl du numérateur, lu horizontalement en tête de colonne) :} C'est le degré de liberté associé à la source de variation testée (le facteur biologique ou l'interaction) :
+  \begin{itemize}
+    \item Pour un facteur à $k$ modalités (ANOVA à 1 facteur) : $\nu_1 = k - 1$.
+    \item Pour le Facteur A ($p$ modalités) dans une ANOVA à 2 facteurs : $\nu_1 = p - 1$.
+    \item Pour l'Interaction ($A \times B$) : $\nu_1 = (p - 1)(q - 1)$.
+  \end{itemize}
+  \item \textbf{$\nu_2 = df_2$ (ddl du dénominateur, lu verticalement sur la première colonne) :} C'est le degré de liberté associé au carré moyen résiduel ($MS_{\text{résiduelle}}$) :
+  \begin{itemize}
+    \item ANOVA à 1 facteur ($k$ groupes, $N$ mesures au total) : $\nu_2 = N - k$.
+    \item ANOVA à 2 facteurs croisés équilibrée ($p \times q$ cases avec $n$ réplicats) : $\nu_2 = p \cdot q(n - 1) = N - pq$.
+  \end{itemize}
+  \item \textbf{Règle de décision statistique \& p-value :}
+  \begin{itemize}
+    \item Si $\mathbf{F_{\text{obs}} > F_{\text{critique}}(\nu_1, \nu_2 ; \alpha)}$ : La probabilité associée est inférieure au seuil ($p < \alpha$). On \textbf{rejette catégoriquement $H_0$}. L'effet biologique constaté est statistiquement significatif au seuil consenti (le hasard d'échantillonnage ne peut raisonnablement pas expliquer une telle dispersion).
+    \item Si $\mathbf{F_{\text{obs}} \le F_{\text{critique}}(\nu_1, \nu_2 ; \alpha)}$ : La probabilité est $p \ge \alpha$. On \textbf{ne rejette pas $H_0$}. L'écart entre les moyennes de groupes est attribuable aux simples fluctuations aléatoires de mesure.
+  \end{itemize}
+\end{itemize}
+
+\begin{biobox}{Illustration Directe sur les Exemples du Polycopié}
+\begin{enumerate}
+  \item \textbf{ANOVA à un facteur (Cadmium hépatique, Exercice 1) :} 
+  $k = 3$ doses, $n = 3$ rats par dose ($N = 9$).
+  $\nu_1 = 3 - 1 = \mathbf{2}$ (numérateur) et $\nu_2 = 9 - 3 = \mathbf{6}$ (dénominateur).
+  À $\alpha = 5\%$, la table ci-dessous indique $\mathbf{F_{0.05}(2, 6) = 5.14}$.
+  Comme la statistique calculée vaut $F_{\text{obs}} = 48.0 \gg 5.14$, le rejet de $H_0$ est sans appel ($p < 0.001$).
+  \item \textbf{ANOVA à un facteur (Prolifération cellulaire, Cours Partie 1) :}
+  $k = 3$ milieux, $n = 4$ puits ($N = 12$).
+  $\nu_1 = 3 - 1 = \mathbf{2}$ et $\nu_2 = 12 - 3 = \mathbf{9} \implies \mathbf{F_{0.05}(2, 9) = 4.26}$.
+  Le ratio expérimental $F_{\text{obs}} = 96.0$ surpasse très largement ce seuil ($p < 0.0001$).
+  \item \textbf{ANOVA à deux facteurs (Expression de GLUT4, Exercice 2) :}
+  Génotype ($p=2$), Régime ($q=2$), $n=3$ réplicats ($N=12$).
+  Pour les effets principaux et l'interaction : $\nu_1 = (2-1) = \mathbf{1}$.
+  Pour la résiduelle : $\nu_2 = 2 \times 2 \times (3 - 1) = \mathbf{8}$.
+  À $\alpha = 5\%$, le seuil critique est $\mathbf{F_{0.05}(1, 8) = 5.32}$.
+  À $\alpha = 1\%$, le seuil s'élève à $\mathbf{F_{0.01}(1, 8) = 11.26}$.
+  Puisque $F_A = 108.0$, $F_B = 48.0$ et $F_{AB} = 12.0$, tous trois sont supérieurs à $11.26$, démontrant des effets et une interaction hautement significatifs ($p < 0.01$).
+\end{enumerate}
+\end{biobox}
+
+\vspace{3mm}
+\subsection*{Table A : Valeurs Critiques de la Distribution $F$ au Seuil $\alpha = 0.05$ (5\%)}
 \begin{center}
 \resizebox{\linewidth}{!}{%
-\begin{tabular}{cccccccccc}
+\begin{tabular}{c|ccccccccccc}
 \toprule
-\textbf{ddl Résiduel ($df_2$)} & \textbf{$df_1 = 1$} & \textbf{$df_1 = 2$} & \textbf{$df_1 = 3$} & \textbf{$df_1 = 4$} & \textbf{$df_1 = 5$} & \textbf{$df_1 = 6$} & \textbf{$df_1 = 8$} & \textbf{$df_1 = 12$} \\
+\textbf{$\nu_2 \;\backslash\; \nu_1$} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{8} & \textbf{10} & \textbf{12} & \textbf{20} & $\mathbf{\infty}$ \\
 \midrule
-6 & 5.99 & \textbf{5.14} & 4.76 & 4.53 & 4.39 & 4.28 & 4.15 & 4.00 \\
+1 & 161.4 & 199.5 & 215.7 & 224.6 & 230.2 & 234.0 & 238.9 & 241.9 & 243.9 & 248.0 & 254.3 \\
+2 & 18.51 & 19.00 & 19.16 & 19.25 & 19.30 & 19.33 & 19.37 & 19.40 & 19.41 & 19.45 & 19.50 \\
+3 & 10.13 & 9.55 & 9.28 & 9.12 & 9.01 & 8.94 & 8.85 & 8.79 & 8.74 & 8.66 & 8.53 \\
+4 & 7.71 & 6.94 & 6.59 & 6.39 & 6.26 & 6.16 & 6.04 & 5.96 & 5.91 & 5.80 & 5.63 \\
+5 & 6.61 & 5.79 & 5.41 & 5.19 & 5.05 & 4.95 & 4.82 & 4.74 & 4.68 & 4.56 & 4.37 \\
 \rowcolor{BioTealLight}
-\textbf{8 (Exercice 2)} & \textbf{5.32} & 4.46 & 4.07 & 3.84 & 3.69 & 3.58 & 3.44 & 3.28 \\
+\textbf{6 (Ex. 1)} & 5.99 & \textbf{5.14} & 4.76 & 4.53 & 4.39 & 4.28 & 4.15 & 4.06 & 4.00 & 3.87 & 3.67 \\
+7 & 5.59 & 4.74 & 4.35 & 4.12 & 3.97 & 3.87 & 3.73 & 3.64 & 3.57 & 3.44 & 3.23 \\
 \rowcolor{BioTealLight}
-\textbf{9 (One-Way Cours)} & 5.12 & \textbf{4.26} & 3.86 & 3.63 & 3.48 & 3.37 & 3.23 & 3.07 \\
-10 & 4.96 & 4.10 & 3.71 & 3.48 & 3.33 & 3.22 & 3.07 & 2.91 \\
+\textbf{8 (Ex. 2)} & \textbf{5.32} & 4.46 & 4.07 & 3.84 & 3.69 & 3.58 & 3.44 & 3.35 & 3.28 & 3.15 & 2.93 \\
 \rowcolor{BioTealLight}
-\textbf{12 (Two-Way Cours)} & \textbf{4.75} & \textbf{3.89} & 3.49 & 3.26 & 3.11 & 3.00 & 2.85 & 2.69 \\
-15 & 4.54 & 3.68 & 3.29 & 3.06 & 2.90 & 2.79 & 2.64 & 2.48 \\
-20 & 4.35 & 3.49 & 3.10 & 2.87 & 2.71 & 2.60 & 2.45 & 2.28 \\
-30 & 4.17 & 3.32 & 2.92 & 2.69 & 2.53 & 2.42 & 2.27 & 2.09 \\
-$\infty$ & 3.84 & 3.00 & 2.60 & 2.37 & 2.21 & 2.10 & 1.94 & 1.75 \\
+\textbf{9 (One-Way)} & 5.12 & \textbf{4.26} & 3.86 & 3.63 & 3.48 & 3.37 & 3.23 & 3.14 & 3.07 & 2.94 & 2.71 \\
+10 & 4.96 & 4.10 & 3.71 & 3.48 & 3.33 & 3.22 & 3.07 & 2.98 & 2.91 & 2.77 & 2.54 \\
+\rowcolor{BioTealLight}
+\textbf{12 (Two-Way)} & \textbf{4.75} & \textbf{3.89} & 3.49 & 3.26 & 3.11 & 3.00 & 2.85 & 2.75 & 2.69 & 2.54 & 2.30 \\
+14 & 4.60 & 3.74 & 3.34 & 3.11 & 2.96 & 2.85 & 2.70 & 2.60 & 2.53 & 2.39 & 2.13 \\
+16 & 4.49 & 3.63 & 3.24 & 3.01 & 2.85 & 2.74 & 2.59 & 2.49 & 2.42 & 2.28 & 2.01 \\
+18 & 4.41 & 3.55 & 3.16 & 2.93 & 2.77 & 2.66 & 2.51 & 2.41 & 2.34 & 2.19 & 1.92 \\
+20 & 4.35 & 3.49 & 3.10 & 2.87 & 2.71 & 2.60 & 2.45 & 2.35 & 2.28 & 2.12 & 1.84 \\
+24 & 4.26 & 3.40 & 3.01 & 2.78 & 2.62 & 2.51 & 2.36 & 2.25 & 2.18 & 2.03 & 1.73 \\
+30 & 4.17 & 3.32 & 2.92 & 2.69 & 2.53 & 2.42 & 2.27 & 2.16 & 2.09 & 1.93 & 1.62 \\
+40 & 4.08 & 3.23 & 2.84 & 2.61 & 2.45 & 2.34 & 2.18 & 2.08 & 2.00 & 1.84 & 1.51 \\
+60 & 4.00 & 3.15 & 2.76 & 2.53 & 2.37 & 2.25 & 2.10 & 1.99 & 1.92 & 1.75 & 1.39 \\
+120 & 3.92 & 3.07 & 2.68 & 2.45 & 2.29 & 2.18 & 2.02 & 1.91 & 1.83 & 1.66 & 1.25 \\
+$\infty$ & 3.84 & 3.00 & 2.60 & 2.37 & 2.21 & 2.10 & 1.94 & 1.83 & 1.75 & 1.57 & 1.00 \\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+
+\vspace{3mm}
+\subsection*{Table B : Valeurs Critiques de la Distribution $F$ au Seuil $\alpha = 0.01$ (1\%)}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{c|ccccccccccc}
+\toprule
+\textbf{$\nu_2 \;\backslash\; \nu_1$} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{8} & \textbf{10} & \textbf{12} & \textbf{20} & $\mathbf{\infty}$ \\
+\midrule
+1 & 4052 & 4999 & 5403 & 5625 & 5764 & 5859 & 5981 & 6056 & 6106 & 6209 & 6366 \\
+2 & 98.50 & 99.00 & 99.17 & 99.25 & 99.30 & 99.33 & 99.37 & 99.40 & 99.42 & 99.45 & 99.50 \\
+3 & 34.12 & 30.82 & 29.46 & 28.71 & 28.24 & 27.91 & 27.49 & 27.23 & 27.05 & 26.69 & 26.13 \\
+4 & 21.20 & 18.00 & 16.69 & 15.98 & 15.52 & 15.21 & 14.80 & 14.55 & 14.37 & 14.02 & 13.46 \\
+5 & 16.26 & 13.27 & 12.06 & 11.39 & 10.97 & 10.67 & 10.29 & 10.05 & 9.89 & 9.55 & 9.02 \\
+\rowcolor{BioTealLight}
+\textbf{6 (Ex. 1)} & 13.75 & \textbf{10.92} & 9.78 & 9.15 & 8.75 & 8.47 & 8.10 & 7.87 & 7.72 & 7.40 & 6.88 \\
+7 & 12.25 & 9.55 & 8.45 & 7.85 & 7.46 & 7.19 & 6.84 & 6.62 & 6.47 & 6.16 & 5.65 \\
+\rowcolor{BioTealLight}
+\textbf{8 (Ex. 2)} & \textbf{11.26} & 8.65 & 7.59 & 7.01 & 6.63 & 6.37 & 6.03 & 5.81 & 5.67 & 5.36 & 4.86 \\
+\rowcolor{BioTealLight}
+\textbf{9 (One-Way)} & 10.56 & \textbf{8.02} & 6.99 & 6.42 & 6.06 & 5.80 & 5.47 & 5.26 & 5.11 & 4.81 & 4.31 \\
+10 & 10.04 & 7.56 & 6.55 & 5.99 & 5.64 & 5.39 & 5.06 & 4.85 & 4.71 & 4.41 & 3.91 \\
+\rowcolor{BioTealLight}
+\textbf{12 (Two-Way)} & \textbf{9.33} & \textbf{6.93} & 5.95 & 5.41 & 5.06 & 4.82 & 4.50 & 4.30 & 4.16 & 3.86 & 3.36 \\
+14 & 8.86 & 6.51 & 5.56 & 5.04 & 4.69 & 4.46 & 4.14 & 3.94 & 3.80 & 3.51 & 3.00 \\
+16 & 8.53 & 6.23 & 5.29 & 4.77 & 4.44 & 4.20 & 3.89 & 3.69 & 3.55 & 3.26 & 2.75 \\
+18 & 8.29 & 6.01 & 5.09 & 4.58 & 4.25 & 4.01 & 3.71 & 3.51 & 3.37 & 3.08 & 2.57 \\
+20 & 8.10 & 5.85 & 4.94 & 4.43 & 4.10 & 3.87 & 3.56 & 3.37 & 3.23 & 2.94 & 2.42 \\
+24 & 7.82 & 5.61 & 4.72 & 4.22 & 3.90 & 3.67 & 3.36 & 3.17 & 3.03 & 2.74 & 2.21 \\
+30 & 7.56 & 5.39 & 4.51 & 4.02 & 3.70 & 3.47 & 3.17 & 2.98 & 2.84 & 2.55 & 2.01 \\
+40 & 7.31 & 5.18 & 4.31 & 3.83 & 3.51 & 3.29 & 2.99 & 2.80 & 2.66 & 2.37 & 1.80 \\
+60 & 7.08 & 4.98 & 4.13 & 3.65 & 3.34 & 3.12 & 2.82 & 2.63 & 2.50 & 2.20 & 1.60 \\
+120 & 6.85 & 4.79 & 3.95 & 3.48 & 3.17 & 2.96 & 2.66 & 2.47 & 2.34 & 2.03 & 1.38 \\
+$\infty$ & 6.63 & 4.61 & 3.78 & 3.32 & 3.02 & 2.80 & 2.51 & 2.32 & 2.18 & 1.88 & 1.00 \\
 \bottomrule
 \end{tabular}%
 }

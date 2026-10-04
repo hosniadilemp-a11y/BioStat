@@ -10,6 +10,9 @@
 \usepackage{tcolorbox}
 \tcbuselibrary{skins}
 
+\usepackage{qrcode}
+
+\definecolor{BioNavyLight}{HTML}{F0F4F8}
 \definecolor{BioNavy}{RGB}{26, 54, 93}
 \definecolor{BioTeal}{RGB}{13, 148, 136}
 \definecolor{BioAmber}{RGB}{217, 119, 6}
@@ -20,21 +23,41 @@
     urlcolor=BioTeal
 }
 
-\title{\textbf{\LARGE Guide Pratique d'Installation \& Prise en Main}\\
-\Large Python, Anaconda \& Jupyter Notebook pour les Biologistes}
-\author{\textbf{Dr. Sarra BENMOUMOU (Ph.D.)}\\
-\small Faculté des Sciences --- Département de Biologie\\
-\small Master 2 Biochimie Appliquée --- Université M'Hamed Bougara de Boumerdès (UMBB)}
-\date{Année Universitaire 2024 -- 2025}
-
 \begin{document}
+\thispagestyle{plain}
 
-\maketitle
-
-\vspace{-5mm}
-\begin{center}
-  \rule{\textwidth}{1pt}
-\end{center}
+\begin{tcolorbox}[
+  colback=BioNavyLight,
+  colframe=BioNavy,
+  arc=4mm,
+  boxrule=1.2pt,
+  left=12pt, right=12pt, top=10pt, bottom=10pt
+]
+  \begin{minipage}[c]{0.65\textwidth}
+    {\footnotesize \textbf{Université M'Hamed Bougara de Boumerdès (UMBB)}}\\[1mm]
+    {\footnotesize Faculté des Sciences --- Département de Biologie}\\[1mm]
+    {\footnotesize \textbf{Master :} Biochimie Appliquée (M2, Semestre 3)}\\[1mm]
+    {\footnotesize Module : \textbf{Biostatistiques}}\\[1mm]
+    {\scriptsize \textbf{Année Universitaire 2026 -- 2027} \quad $\vert$ \quad \faUserTie\ \textbf{Dr. S. BENMOUMOU-HOSNI (Ph.D.)}}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[c]{0.32\textwidth}
+    \centering
+    \qrcode[height=1.75cm]{https://hosniadilemp-a11y.github.io/BioStat/}\\[1mm]
+    {\scriptsize \textcolor{BioNavy}{\textbf{\faMobile\ Portail Interactif Web}}}\\[-0.5mm]
+    {\tiny \textcolor{gray}{Scannez pour les ressources}}
+  \end{minipage}
+  
+  \vspace{2mm}
+  {\color{BioNavy}\hrule height 0.8pt}
+  \vspace{3mm}
+  
+  \begin{center}
+    {\LARGE \color{BioNavy}\textbf{Guide Pratique d'Installation \& Prise en Main}}\\[1.5mm]
+    {\normalsize \color{BioTeal}\textbf{Python 3, Anaconda \& Jupyter Notebook pour les Biologistes}}
+  \end{center}
+\end{tcolorbox}
+\vspace{4mm}
 
 \section*{\faGraduationCap\hspace{0.5em}Bienvenue dans le Calcul Scientifique Biologique !}
 Chers étudiants,\\
@@ -103,7 +126,7 @@ plt.show()
 \begin{center}
   \footnotesize
   \color{gray}
-  Module de Biostatistiques --- Responsable pédagogique : Dr. Sarra BENMOUMOU (Ph.D.) --- UMBB
+  Module de Biostatistiques --- Responsable pédagogique : Dr. Sarra BENMOUMOU-HOSNI (Ph.D.) --- UMBB (2026--2027)
 \end{center}
 
 \end{document}
