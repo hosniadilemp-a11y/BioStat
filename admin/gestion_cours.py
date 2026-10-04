@@ -2,7 +2,7 @@
 """
 Tableau de Bord & Serveur Local de Gestion Automatisée du Cours
 Biostatistiques Appliquées & Modélisation (Master 2 Biochimie - UMBB)
-Enseignante : Dr. Sarra BENMOUMOU-HOSNI (Ph.D.)
+Enseignante : Dr. Sarra BENMOUMOU-HOSNI
 """
 
 import os

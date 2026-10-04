@@ -1,6 +1,6 @@
 # Directives Générales pour les Agents IA (AGENTS.md)
 ## Cours de Biostatistiques Appliquées & Modélisation (M2 Biochimie, UMBB)
-### Enseignante : Dr. Sarra BENMOUMOU-HOSNI (Ph.D.)
+### Enseignante : Dr. Sarra BENMOUMOU-HOSNI
 
 Ce fichier définit les directives obligatoires pour tout agent ou modèle IA intervenant sur ce projet :
 

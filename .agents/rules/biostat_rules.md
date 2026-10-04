@@ -1,6 +1,6 @@
 # Règles Impératives de Développement & Rédaction Pédagogique
 ## Module : Biostatistiques Appliquées & Modélisation du Vivant (M2 Biochimie, UMBB)
-### Enseignante : Dr. Sarra BENMOUMOU-HOSNI (Ph.D.)
+### Enseignante : Dr. Sarra BENMOUMOU-HOSNI
 
 ---
 

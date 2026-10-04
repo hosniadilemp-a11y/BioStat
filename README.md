@@ -1,7 +1,7 @@
 # Cours, Travaux Dirigés & Travaux Pratiques : Biostatistiques Appliquées
 **Master 2 / Semestre 3 — Spécialité : Biochimie Appliquée**  
 **Établissement :** Université M'Hamed Bougara de Boumerdès (UMBB)  
-**Enseignante responsable :** **Dr. Sarra BENMOUMOU-HOSNI (Ph.D.)**  
+**Enseignante responsable :** **Dr. Sarra BENMOUMOU-HOSNI**  
 **Crédits :** 5 | **Coefficient :** 3  
 
 ---
@@ -23,7 +23,7 @@ Un portail web moderne et responsive est disponible dans le dossier [`website/`]
     - 📊 **Jeux de Données (5 Datasets)** : Fichiers `.csv` réels de laboratoire.
     - 📖 **Guide d'Installation** : Fascicule PDF pas-à-pas pour Anaconda & Jupyter.
   - **Parcours Pédagogique Structuré en 3 Piliers :** Progression didactique avec accès direct aux ressources de chaque chapitre.
-  - **Profil Académique de l'Enseignante :** Biographie, domaines d'expertise, philosophie d'enseignement et coordonnées du Dr. Sarra BENMOUMOU-HOSNI (Ph.D.).
+  - **Profil Académique de l'Enseignante :** Biographie, domaines d'expertise, philosophie d'enseignement et coordonnées du Dr. Sarra BENMOUMOU-HOSNI.
 
 ---
 
@@ -97,7 +97,7 @@ Cours_bio_state/
 
 ## 👩‍🏫 Responsable Pédagogique
 
-* **Dr. Sarra BENMOUMOU-HOSNI (Ph.D.)**
+* **Dr. Sarra BENMOUMOU-HOSNI**
 * Enseignante-Chercheuse en Biostatistiques & Bio-informatique Appliquée
 * Faculté des Sciences • Département de Biologie
 * Université M'Hamed Bougara de Boumerdès (UMBB), Boumerdès, Algérie

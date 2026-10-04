@@ -1,7 +1,7 @@
 /* ==========================================================================
    Laboratoire Virtuel & Simulateur Interactif des Concepts Biostatistiques
    Biostatistiques Appliquées & Modélisation du Vivant — Master 2 Biochimie
-   Auteure : Dr. Sarra BENMOUMOU-HOSNI (Ph.D.) — UMBB
+   Auteure : Dr. Sarra BENMOUMOU-HOSNI — UMBB
    ========================================================================== */
 
 (function () {

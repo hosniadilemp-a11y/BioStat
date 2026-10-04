@@ -74,7 +74,7 @@ Grâce au fichier d'automatisation préconfiguré (`.github/workflows/deploy.yml
   - Manuel d'installation Python & Anaconda (PDF & MD).
 - **Sécurité Pédagogique** : Les corrigés de TD sont strictement réservés à l'enseignante et ne sont pas téléchargeables sur le site public des étudiants.
 - **Adaptation Téléphone & Tablette (100% Mobile Ready)** : Menu hamburger tactile et grilles fluides pour écrans de smartphone (360px–480px).
-- **Profil Enseignante Détaillé** : Biographie académique, compétences et permanence du **Dr. Sarra BENMOUMOU-HOSNI (Ph.D.)**.
+- **Profil Enseignante Détaillé** : Biographie académique, compétences et permanence du **Dr. Sarra BENMOUMOU-HOSNI**.
 
 ---
 
