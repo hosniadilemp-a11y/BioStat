@@ -122,6 +122,7 @@ function initDownloadsFilter() {
   const tabBtns = document.querySelectorAll(".tab-btn");
   const langBtns = document.querySelectorAll(".dl-lang-btn");
   const searchInput = document.getElementById("downloadSearch");
+  const downloadsGrid = document.getElementById("downloadsGrid");
   const cards = document.querySelectorAll(".download-card");
 
   let activeCategory = "all";
@@ -154,6 +155,9 @@ function initDownloadsFilter() {
   }
 
   function applyDownloadLanguageFilter() {
+    if (downloadsGrid) {
+      downloadsGrid.classList.toggle("single-lang-mode", activeDlLang !== "both");
+    }
     document.querySelectorAll(".dl-action-btn[data-file-lang]").forEach(btn => {
       const fLang = btn.getAttribute("data-file-lang");
       if (activeDlLang === "both" || fLang === "both" || fLang === activeDlLang) {

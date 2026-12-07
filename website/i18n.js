@@ -327,15 +327,15 @@
         dlCatD05: "Dataset CSV • Métabolomique", dlDescD05: "Cohorte de 45 patients (Témoins sains, Diabétiques, Stéatose NASH) caractérisés sur 7 biomarqueurs sériques.",
         dlSizeDMulti: "CSV • Matrice Multivariée",
 
-        btnPolyFr: '<i class="fas fa-book-open"></i> Polycopié FR',
-        btnPolyEn: '<i class="fas fa-book-open"></i> Handout EN',
-        btnSlideFr: '<i class="fas fa-file-powerpoint"></i> Diapos FR',
-        btnSlideEn: '<i class="fas fa-file-powerpoint"></i> Slides EN',
-        btnTdFr: '<i class="fas fa-download"></i> Énoncé FR',
-        btnTdEn: '<i class="fas fa-download"></i> Sheet EN',
-        btnTpFr: '<i class="fas fa-download"></i> Notebook FR',
-        btnTpEn: '<i class="fas fa-download"></i> Notebook EN',
-        btnCsv: '<i class="fas fa-download"></i> Télécharger le CSV',
+        btnPolyFr: '<span class="dl-btn-label"><i class="fas fa-book-open"></i> Polycopié</span><span class="dl-lang-chip dl-chip-fr">FR</span>',
+        btnPolyEn: '<span class="dl-btn-label"><i class="fas fa-book-open"></i> Handout</span><span class="dl-lang-chip dl-chip-en">EN</span>',
+        btnSlideFr: '<span class="dl-btn-label"><i class="fas fa-file-powerpoint"></i> Diapos</span><span class="dl-lang-chip dl-chip-fr">FR</span>',
+        btnSlideEn: '<span class="dl-btn-label"><i class="fas fa-file-powerpoint"></i> Slides</span><span class="dl-lang-chip dl-chip-en">EN</span>',
+        btnTdFr: '<span class="dl-btn-label"><i class="fas fa-file-alt"></i> Énoncé</span><span class="dl-lang-chip dl-chip-fr">FR</span>',
+        btnTdEn: '<span class="dl-btn-label"><i class="fas fa-file-alt"></i> Sheet</span><span class="dl-lang-chip dl-chip-en">EN</span>',
+        btnTpFr: '<span class="dl-btn-label"><i class="fab fa-python"></i> Notebook</span><span class="dl-lang-chip dl-chip-fr">FR</span>',
+        btnTpEn: '<span class="dl-btn-label"><i class="fab fa-python"></i> Notebook</span><span class="dl-lang-chip dl-chip-en">EN</span>',
+        btnCsv: '<span class="dl-btn-label"><i class="fas fa-download"></i> Télécharger le CSV</span><span class="dl-lang-chip dl-chip-data">CSV</span>',
 
         // TP Guide Section
         guideTag: "Guide Pratique pour Biologistes",
@@ -348,8 +348,8 @@
         trouble1: '<strong>1. Erreur <code>FileNotFoundError: [Errno 2] No such file or directory: \'../datasets/...\'</code> :</strong> Signifie que Jupyter a été ouvert depuis un dossier parent ou distant. Solution : ouvrez votre terminal ou invite Anaconda directement dans le répertoire des TP avant d\'exécuter <code>jupyter notebook</code>.',
         trouble2: '<strong>2. Erreur <code>ModuleNotFoundError: No module named \'seaborn\'</code> :</strong> La bibliothèque n\'est pas installée dans l\'environnement actif. Tapez simplement : <code>conda activate biostat</code> puis <code>pip install seaborn scikit-learn statsmodels</code>.',
         trouble3Label: '<strong>3. Manuel Complet d\'Installation en PDF Imprimable :</strong> Consultez le livret officiel pas-à-pas avec captures d\'écran :',
-        guidePdfFr: '<i class="fas fa-file-pdf"></i> Guide d\'Installation (FR)',
-        guidePdfEn: '<i class="fas fa-file-pdf"></i> Installation Guide (EN)',
+        guidePdfFr: '<span class="dl-btn-label"><i class="fas fa-file-pdf"></i> Guide d\'Installation</span><span class="dl-lang-chip dl-chip-fr">FR</span>',
+        guidePdfEn: '<span class="dl-btn-label"><i class="fas fa-file-pdf"></i> Installation Guide</span><span class="dl-lang-chip dl-chip-en">EN</span>',
 
         // Gallery Section
         galTag: "Visualisation Biomédicale Haute Définition",
@@ -1039,15 +1039,15 @@
         dlCatD05: "CSV Dataset • Metabolomics", dlDescD05: "Cohort of 45 patients (Healthy Controls, Type 2 Diabetes, Hepatic NASH) across 7 serum biomarkers.",
         dlSizeDMulti: "CSV • Multivariate Matrix",
 
-        btnPolyFr: '<i class="fas fa-book-open"></i> Handout FR',
-        btnPolyEn: '<i class="fas fa-book-open"></i> Handout EN',
-        btnSlideFr: '<i class="fas fa-file-powerpoint"></i> Slides FR',
-        btnSlideEn: '<i class="fas fa-file-powerpoint"></i> Slides EN',
-        btnTdFr: '<i class="fas fa-download"></i> Sheet FR',
-        btnTdEn: '<i class="fas fa-download"></i> Sheet EN',
-        btnTpFr: '<i class="fas fa-download"></i> Notebook FR',
-        btnTpEn: '<i class="fas fa-download"></i> Notebook EN',
-        btnCsv: '<i class="fas fa-download"></i> Download CSV',
+        btnPolyFr: '<span class="dl-btn-label"><i class="fas fa-book-open"></i> Handout</span><span class="dl-lang-chip dl-chip-fr">FR</span>',
+        btnPolyEn: '<span class="dl-btn-label"><i class="fas fa-book-open"></i> Handout</span><span class="dl-lang-chip dl-chip-en">EN</span>',
+        btnSlideFr: '<span class="dl-btn-label"><i class="fas fa-file-powerpoint"></i> Slides</span><span class="dl-lang-chip dl-chip-fr">FR</span>',
+        btnSlideEn: '<span class="dl-btn-label"><i class="fas fa-file-powerpoint"></i> Slides</span><span class="dl-lang-chip dl-chip-en">EN</span>',
+        btnTdFr: '<span class="dl-btn-label"><i class="fas fa-file-alt"></i> Sheet</span><span class="dl-lang-chip dl-chip-fr">FR</span>',
+        btnTdEn: '<span class="dl-btn-label"><i class="fas fa-file-alt"></i> Sheet</span><span class="dl-lang-chip dl-chip-en">EN</span>',
+        btnTpFr: '<span class="dl-btn-label"><i class="fab fa-python"></i> Notebook</span><span class="dl-lang-chip dl-chip-fr">FR</span>',
+        btnTpEn: '<span class="dl-btn-label"><i class="fab fa-python"></i> Notebook</span><span class="dl-lang-chip dl-chip-en">EN</span>',
+        btnCsv: '<span class="dl-btn-label"><i class="fas fa-download"></i> Download CSV</span><span class="dl-lang-chip dl-chip-data">CSV</span>',
 
         // TP Guide Section
         guideTag: "Practical Guide for Biologists",
@@ -1060,8 +1060,8 @@
         trouble1: '<strong>1. Error <code>FileNotFoundError: [Errno 2] No such file or directory: \'../datasets/...\'</code>:</strong> Means Jupyter was launched from a parent or wrong directory. Fix: open your terminal or Anaconda Prompt directly inside the practicals folder before running <code>jupyter notebook</code>.',
         trouble2: '<strong>2. Error <code>ModuleNotFoundError: No module named \'seaborn\'</code>:</strong> The library is missing in the active environment. Simply run: <code>conda activate biostat</code> then <code>pip install seaborn scikit-learn statsmodels</code>.',
         trouble3Label: '<strong>3. Complete Printable PDF Installation Manual:</strong> Consult the official step-by-step booklet:',
-        guidePdfFr: '<i class="fas fa-file-pdf"></i> Installation Guide (FR)',
-        guidePdfEn: '<i class="fas fa-file-pdf"></i> Installation Guide (EN)',
+        guidePdfFr: '<span class="dl-btn-label"><i class="fas fa-file-pdf"></i> Installation Guide</span><span class="dl-lang-chip dl-chip-fr">FR</span>',
+        guidePdfEn: '<span class="dl-btn-label"><i class="fas fa-file-pdf"></i> Installation Guide</span><span class="dl-lang-chip dl-chip-en">EN</span>',
 
         // Gallery Section
         galTag: "High-Definition Biomedical Visualization",

@@ -20,7 +20,7 @@
   <script src="vendor/katex/auto-render.min.js"></script>
   
   <!-- Feuille de Style Personnalisée -->
-  <link rel="stylesheet" href="style.css?v=3.2">
+  <link rel="stylesheet" href="style.css?v=3.3">
 </head>
 <body>
 
@@ -1703,12 +1703,14 @@
           </li>
           <li>
             <span data-i18n-html="trouble3Label"><strong>3. Manuel Complet d'Installation en PDF Imprimable :</strong> Consultez le livret officiel pas-à-pas avec captures d'écran :</span>
-            <a href="downloads/guide/Guide_Installation_Anaconda_Jupyter.pdf" class="guide-link-btn" download target="_blank" data-i18n-html="guidePdfFr">
-              <i class="fas fa-file-pdf"></i> Guide d'Installation (FR)
-            </a>
-            <a href="downloads/en/guide/Anaconda_Jupyter_Installation_Guide.pdf" class="guide-link-btn" download target="_blank" style="margin-left: 0.4rem;" data-i18n-html="guidePdfEn">
-              <i class="fas fa-file-pdf"></i> Installation Guide (EN)
-            </a>
+            <div class="guide-pdf-group">
+              <a href="downloads/guide/Guide_Installation_Anaconda_Jupyter.pdf" class="guide-link-btn" download target="_blank" data-i18n-html="guidePdfFr">
+                <span class="dl-btn-label"><i class="fas fa-file-pdf"></i> Guide d'Installation</span><span class="dl-lang-chip dl-chip-fr">FR</span>
+              </a>
+              <a href="downloads/en/guide/Anaconda_Jupyter_Installation_Guide.pdf" class="guide-link-btn btn-lang-en" download target="_blank" data-i18n-html="guidePdfEn">
+                <span class="dl-btn-label"><i class="fas fa-file-pdf"></i> Installation Guide</span><span class="dl-lang-chip dl-chip-en">EN</span>
+              </a>
+            </div>
           </li>
         </ul>
       </div>
@@ -1908,8 +1910,8 @@
   </footer>
 
   <!-- Scripts applicatifs -->
-  <script src="i18n.js?v=3.2"></script>
-  <script src="simulator.js?v=3.2"></script>
-  <script src="app.js?v=3.2"></script>
+  <script src="i18n.js?v=3.3"></script>
+  <script src="simulator.js?v=3.3"></script>
+  <script src="app.js?v=3.3"></script>
 </body>
 </html>
