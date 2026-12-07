@@ -1,0 +1,960 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{../common/beamer_theme_bio_en}
+\graphicspath{{../figures_en/}}
+
+\title{\textbf{Applied Biostatistics \& Biological Modeling}}
+\subtitle{Chapter VI: Hierarchical Cluster Analysis (HCA) \& Dendrograms}
+\author{\textbf{Dr. Sarra BENMOUMOU-HOSNI (Ph.D.)}}
+\institute{
+  Faculty of Sciences --- Department of Biology\\
+  Master 2: Applied Biochemistry\\
+  \textbf{M'Hamed Bougara University of Boumerdes (UMBB)}
+}
+\date{Academic Year 2024 -- 2025}
+
+% Automatic section transition slide (full-screen without overflow)
+\AtBeginSection[]{
+  \begin{frame}[plain]
+    \vspace{1mm}
+    \begin{tcolorbox}[colback=BioNavy,coltext=white,boxrule=0pt,arc=1.5mm,left=5pt,right=5pt,top=2pt,bottom=2pt]
+      \centering\bfseries\small Course Pedagogical Roadmap --- Chapter VI
+    \end{tcolorbox}
+    \vspace{0.5mm}
+    {\scriptsize\tableofcontents[currentsection, hideothersubsections]}
+  \end{frame}
+}
+
+\begin{document}
+
+% --- Slide 1: Title ---
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% --- Slide 2: Detailed Outline ---
+\begin{frame}{Chapter VI Detailed Outline}
+  {\footnotesize\tableofcontents}
+\end{frame}
+
+% ========================================================
+\section{Unsupervised Classification in the Life Sciences}
+% ========================================================
+
+% --- Slide 3: Concept 1: Supervised vs. Unsupervised ---
+\begin{frame}{Concept 1: Supervised vs. Unsupervised Learning in Biology}
+  \begin{conceptbox}{Conceptual Foundation of Unsupervised Discovery}
+    \footnotesize
+    Unlike supervised approaches (linear regression, ANOVA, guided classification) where a labeled target variable $Y$ is known:
+    \begin{itemize}
+      \item In unsupervised classification (\textit{Clustering}), \textbf{no diagnostic label is provided to the algorithm}.
+      \item The algorithm operates exclusively on abundance or expression matrices to uncover natural latent structure.
+      \item Goal: reveal homogeneous subgroups (\textit{clusters}) of individuals or biomolecules sharing common physicochemical characteristics.
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Medical Application: Discovering Tumor Subtypes}
+    \footnotesize
+    In molecular oncology, breast cancer patients with clinically similar presentations actually exhibit sharply distinct transcriptomic profiles (Luminal A, Luminal B, HER2+, Basal-like). Unsupervised clustering redefines disease nosology without human prior assumptions.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 4: Concept 2: Principle of HCA ---
+\begin{frame}{Concept 2: Fundamental Principle of HCA (Agglomerative Approach)}
+  \begin{conceptbox}{Bottom-Up Agglomerative Algorithm}
+    \footnotesize
+    Hierarchical Cluster Analysis (HCA) proceeds through successive iterative merges:
+    \begin{enumerate}
+      \item \textbf{Initial State ($N$ classes):} Each biological sample forms an isolated singleton group: $\{X_1\}, \{X_2\}, \dots, \{X_N\}$.
+      \item \textbf{Iterative Merging:} At each step, the closest pair of entities (minimum distance) is identified and merged into a new class.
+      \item \textbf{Final State (1 class):} The algorithm stops when all samples are united into a single root macro-group.
+    \end{enumerate}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{takeawaybox}{The Hierarchical Nesting Property}
+    \footnotesize
+    The resulting partitions are strictly nested. The entire history of merges is preserved and displayed as a binary tree: the \textbf{Dendrogram}.
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 5: Concept 3: Application Domains in Biochemistry ---
+\begin{frame}{Concept 3: Key Application Domains in Biochemistry \& Health}
+  \begin{conceptbox}{Typology of Objects to Classify}
+    \footnotesize
+    In modern biology, HCA is applied along two orthogonal analytical axes:
+    \begin{itemize}
+      \item \textbf{Clustering of Individuals / Samples ($N$):} Identify patient subpopulations, bacterial strains, or toxic responses.
+      \item \textbf{Clustering of Variables / Biomolecules ($p$):} Group genes, metabolites, or proteins sharing identical activation patterns.
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Practical Laboratory Examples}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{Medical Microbiology:} Grouping nosocomial bacterial isolates according to resistance to carbapenems and cephalosporins.
+      \item \textbf{Functional Genomics:} Identifying co-regulated gene modules across the cell cycle or during viral infection.
+      \item \textbf{Ecotoxicology:} Classifying oxidative stress biomarkers in bivalves exposed to xenobiotics.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% ========================================================
+\section{Running Example: Bacterial Isolates \& Resistance Genes}
+% ========================================================
+
+% --- Slide 6: Concept 4: Experimental Context ---
+\begin{frame}{Concept 4: Biological Context: Antibiotic Resistance in the ICU}
+  \begin{conceptbox}{Study Model: Surveillance of Nosocomial Infections}
+    \footnotesize
+    In a university hospital ICU, \textit{Klebsiella pneumoniae} strains are isolated from patients under prolonged antibiotic therapy. The emergence of a multidrug-resistant bacterial clone is suspected.
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Molecular Mechanisms Quantified by RT-qPCR}
+    \footnotesize
+    Two major enzymatic and structural mechanisms are quantified simultaneously by relative RT-qPCR ($\Delta\Delta Ct$):
+    \begin{itemize}
+      \item \textbf{Gene $G_1$ (AcrAB-TolC Efflux Pump):} Overexpression actively extrudes antibiotics out of the bacterial cell.
+      \item \textbf{Gene $G_2$ (CTX-M Extended-Spectrum $\beta$-Lactamase):} Enzyme hydrolyzing the $\beta$-lactam ring of penicillins and cephalosporins.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 7: Concept 5: Raw Data of the 4 Isolates ---
+\begin{frame}{Concept 5: Raw Experimental RT-qPCR Data ($N = 4$ Isolates)}
+  \begin{conceptbox}{Relative Expression Table ($\Delta\Delta Ct$)}
+    \footnotesize
+    We analyze 4 bacterial isolates denoted $S_1, S_2, S_3, S_4$. The relative expression levels of both genes are listed below:
+    \begin{center}
+      \resizebox{0.82\linewidth}{!}{%
+      \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Bacterial Isolate} & \textbf{Isolate $S_1$} & \textbf{Isolate $S_2$} & \textbf{Isolate $S_3$} & \textbf{Isolate $S_4$} \\
+        \midrule
+        \textbf{Gene $G_1$ (Efflux Pump)} & $1.0$ & $2.0$ & $5.0$ & $6.0$ \\
+        \textbf{Gene $G_2$ ($\beta$-Lactamase)} & $2.0$ & $1.0$ & $5.0$ & $4.0$ \\
+        \midrule
+        \textbf{Vector Coordinates} & $\mathbf{x}_1 = (1.0 \,;\, 2.0)$ & $\mathbf{x}_2 = (2.0 \,;\, 1.0)$ & $\mathbf{x}_3 = (5.0 \,;\, 5.0)$ & $\mathbf{x}_4 = (6.0 \,;\, 4.0)$ \\
+        \bottomrule
+      \end{tabular}%
+      }
+    \end{center}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{First Biological Observation}
+    \footnotesize
+    By eye, $S_1$ and $S_2$ show low-to-moderate expression ($\le 2.0$), whereas $S_3$ and $S_4$ display massive expression levels ($\ge 4.0\text{--}6.0$). How will the algorithm formalize these groupings mathematically?
+  \end{biobox}
+\end{frame}
+
+% --- Slide 8: Concept 6: 2D Geometric Representation ---
+\begin{frame}{Concept 6: Geometric Representation in Gene Space ($G_1, G_2$)}
+  \begin{conceptbox}{Spatial Visualization of the Isolates}
+    \footnotesize
+    Each bacterial isolate corresponds to a point in $\mathbb{R}^2$ defined by the two gene axes:
+    \begin{itemize}
+      \item Horizontal axis (abscissa): expression level of $G_1$ (Efflux).
+      \item Vertical axis (ordinate): expression level of $G_2$ ($\beta$-lactamase).
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{takeawaybox}{Value of Geometry for Classification}
+    \footnotesize
+    Classifying these bacteria amounts to identifying dense islands of geographically close points in this vector space, separated by wide empty gaps lacking intermediate phenotypes.
+  \end{takeawaybox}
+\end{frame}
+
+% ========================================================
+\section{Biological Dissimilarity Measures (Distances)}
+% ========================================================
+
+% --- Slide 9: Concept 7: Definition of a Distance ---
+\begin{frame}{Concept 7: Fundamental Properties of a Mathematical Distance}
+  \begin{conceptbox}{The 4 Fundamental Axioms of a Metric}
+    \footnotesize
+    A function $d(A, B)$ measuring the dissimilarity between two biological profiles $A$ and $B$ is a strict mathematical distance if and only if for all $A, B, C$:
+    \begin{enumerate}
+      \item \textbf{Non-negativity:} $d(A, B) \ge 0$.
+      \item \textbf{Identity of indiscernibles:} $d(A, B) = 0 \iff A = B$ (two identical bacteria have zero dissimilarity).
+      \item \textbf{Symmetry:} $d(A, B) = d(B, A)$ (the distance from $A$ to $B$ equals that from $B$ to $A$).
+      \item \textbf{Triangle inequality:} $d(A, C) \le d(A, B) + d(B, C)$ (the direct path is shortest).
+    \end{enumerate}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{takeawaybox}{Impact on the Analysis}
+    \footnotesize
+    These axioms guarantee that the geometry of the tree (dendrogram) maintains rigorous metric coherence without loops or height inversions.
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 10: Concept 8: Euclidean Distance ---
+\begin{frame}{Concept 8: Euclidean Distance ($d_E$): Definition \& Formula}
+  \begin{conceptbox}{Straight-Line Geometric Definition}
+    \footnotesize
+    For two samples $A = (x_{A1}, \dots, x_{Ap})$ and $B = (x_{B1}, \dots, x_{Bp})$ characterized by $p$ parameters:
+    \begin{equation*}
+      d_E(A, B) = \sqrt{\sum_{k=1}^p (x_{Ak} - x_{Bk})^2} = \sqrt{(x_{A1} - x_{B1})^2 + (x_{A2} - x_{B2})^2 + \dots + (x_{Ap} - x_{Bp})^2}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Numerical Calculation Between Isolates $S_1(1,2)$ and $S_2(2,1)$}
+    \footnotesize
+    \begin{equation*}
+      d_E(S_1, S_2) = \sqrt{(1.0 - 2.0)^2 + (2.0 - 1.0)^2} = \sqrt{(-1)^2 + (+1)^2} = \sqrt{1 + 1} = \sqrt{2} \approx \mathbf{1.414}
+    \end{equation*}
+    This distance measures the direct geometric gap between the profiles of these first two bacterial strains.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 11: Concept 9: Manhattan Distance ---
+\begin{frame}{Concept 9: Manhattan Distance ($d_M$ or City-Block)}
+  \begin{conceptbox}{Sum of Absolute Differences}
+    \footnotesize
+    The Manhattan distance corresponds to grid-like travel along the coordinate axes:
+    \begin{equation*}
+      d_M(A, B) = \sum_{k=1}^p |x_{Ak} - x_{Bk}| = |x_{A1} - x_{B1}| + |x_{A2} - x_{B2}| + \dots + |x_{Ap} - x_{Bp}|
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Comparative Numerical Application ($S_1$ vs. $S_2$)}
+    \footnotesize
+    \begin{equation*}
+      d_M(S_1, S_2) = |1.0 - 2.0| + |2.0 - 1.0| = 1.0 + 1.0 = \mathbf{2.000}
+    \end{equation*}
+    \begin{itemize}
+      \item \textbf{Key property:} Manhattan distance does not square the differences.
+      \item \textbf{Biological consequence:} It is much less sensitive to aberrant or extreme values (\textit{outliers}) than Euclidean distance.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 12: Concept 10: Correlation Distance ---
+\begin{frame}{Concept 10: Correlation Distance ($d_{\text{cor}} = 1 - r$)}
+  \begin{conceptbox}{Measuring Shape / Kinetic Similarity}
+    \footnotesize
+    When two profiles follow parallel kinetics but on different absolute scales:
+    \begin{equation*}
+      d_{\text{cor}}(A, B) = 1 - r(A, B) \quad \text{where } r(A, B) \text{ is Pearson's linear correlation coefficient.}
+    \end{equation*}
+    \begin{itemize}
+      \item If $r = +1.0$ (perfectly collinear profiles) $\implies d_{\text{cor}} = 0.0$ (perfect resemblance).
+      \item If $r = 0.0$ (independent profiles) $\implies d_{\text{cor}} = 1.0$.
+      \item If $r = -1.0$ (strictly opposite profiles) $\implies d_{\text{cor}} = 2.0$ (maximum dissimilarity).
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Typical Case in Transcriptomics}
+    \footnotesize
+    Two genes induced simultaneously following heat shock have $d_{\text{cor}} \approx 0$, even if Gene A produces 500 mRNA copies and Gene B only 20 copies.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 13: Concept 11: Need for Standardization ---
+\begin{frame}{Concept 11: The Imperative of Variable Standardization ($Z$-Score)}
+  \begin{conceptbox}{The Trap of Heterogeneous Units and Orders of Magnitude}
+    \footnotesize
+    Consider a clinical study combining Blood Glucose (in $\text{g/L}$, variance $s_1^2 = 0.06$) and ALT Transaminases (in $\text{IU/L}$, variance $s_2^2 = 900.0$):
+    \begin{itemize}
+      \item In the distance formula: $\Delta x_2^2 = (105 - 45)^2 = 3600$, completely overwhelming $\Delta x_1^2 = (1.6 - 1.1)^2 = 0.25$.
+      \item Raw Euclidean distance reflects $99.9\%$ ALT and ignores blood glucose!
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Golden Rule in Biochemistry}
+    \footnotesize
+    Any HCA applied to variables of distinct natures and units must be preceded by \textbf{centering and scaling}:
+    \begin{equation*}
+      z_{ij} = \frac{x_{ij} - \bar{x}_j}{s_j} \implies \text{Each parameter acquires strictly equal statistical weight (variance } = 1\text{).}
+    \end{equation*}
+  \end{biobox}
+\end{frame}
+
+% ========================================================
+\section{The Initial Dissimilarity Matrix D0}
+% ========================================================
+
+% --- Slide 14: Concept 12: Structure of Matrix D0 ---
+\begin{frame}{Concept 12: Constructing the Dissimilarity Matrix $D_0$ ($N \times N$)}
+  \begin{conceptbox}{Algebraic Properties of $D_0$}
+    \footnotesize
+    For $N$ samples, the dissimilarity matrix $D_0$ records distances between all possible pairs:
+    \begin{equation*}
+      D_0 = \begin{pmatrix} 0 & d(S_1, S_2) & d(S_1, S_3) & \cdots & d(S_1, S_N) \\ d(S_2, S_1) & 0 & d(S_2, S_3) & \cdots & d(S_2, S_N) \\ \vdots & \vdots & \vdots & \ddots & \vdots \\ d(S_N, S_1) & d(S_N, S_2) & d(S_N, S_3) & \cdots & 0 \end{pmatrix}
+    \end{equation*}
+    \begin{itemize}
+      \item \textbf{Main Diagonal:} Zero ($d(S_i, S_i) = 0$).
+      \item \textbf{Symmetry:} $d(S_i, S_j) = d(S_j, S_i) \implies$ only the \textbf{lower triangular} part needs to be computed.
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{takeawaybox}{Combinatorial Complexity}
+    \footnotesize
+    The number of pairwise distances to evaluate is $\binom{N}{2} = \frac{N(N-1)}{2}$. For our 4 strains: $\frac{4 \times 3}{2} = 6$ calculations.
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 15: Concept 13: Explicit Distance Calculations ---
+\begin{frame}{Concept 13: Explicit Calculation of the 6 Euclidean Distances}
+  \begin{conceptbox}{Applying the Euclidean Formula to the 4 Isolates}
+    \footnotesize
+    Recall the coordinates: $S_1(1,2)$, $S_2(2,1)$, $S_3(5,5)$, $S_4(6,4)$.
+    \begin{align*}
+      d(S_1, S_2) &= \sqrt{(2-1)^2 + (1-2)^2} = \sqrt{1 + 1} = \sqrt{2} \approx \mathbf{1.414} \\
+      d(S_3, S_4) &= \sqrt{(6-5)^2 + (4-5)^2} = \sqrt{1 + 1} = \sqrt{2} \approx \mathbf{1.414} \\
+      d(S_1, S_3) &= \sqrt{(5-1)^2 + (5-2)^2} = \sqrt{4^2 + 3^2} = \sqrt{16 + 9} = \sqrt{25} = \mathbf{5.000} \\
+      d(S_2, S_3) &= \sqrt{(5-2)^2 + (5-1)^2} = \sqrt{3^2 + 4^2} = \sqrt{9 + 16} = \sqrt{25} = \mathbf{5.000} \\
+      d(S_2, S_4) &= \sqrt{(6-2)^2 + (4-1)^2} = \sqrt{4^2 + 3^2} = \sqrt{16 + 9} = \sqrt{25} = \mathbf{5.000} \\
+      d(S_1, S_4) &= \sqrt{(6-1)^2 + (4-2)^2} = \sqrt{5^2 + 2^2} = \sqrt{25 + 4} = \sqrt{29} \approx \mathbf{5.385}
+    \end{align*}
+  \end{conceptbox}
+\end{frame}
+
+% --- Slide 16: Concept 14: Identifying the Minimum ---
+\begin{frame}{Concept 14: The Lower Triangular Matrix $D_0$ \& First Merge}
+  \begin{conceptbox}{Populating Matrix $D_0$}
+    \footnotesize
+    Inserting the calculated values into the lower triangular matrix:
+    \begin{center}
+      \small
+      \begin{tabular}{c|cccc}
+        & $S_1$ & $S_2$ & $S_3$ & $S_4$ \\
+        \hline
+        $S_1$ & $0$ & & & \\
+        $S_2$ & \cellcolor{BioGreen!25}\textbf{1.414} & $0$ & & \\
+        $S_3$ & $5.000$ & $5.000$ & $0$ & \\
+        $S_4$ & $5.385$ & $5.000$ & \cellcolor{BioGreen!25}\textbf{1.414} & $0$ \\
+      \end{tabular}
+    \end{center}
+  \end{conceptbox}
+  \vspace{0.5mm}
+  \begin{biobox}{Algorithmic Decision}
+    \footnotesize
+    \begin{itemize}
+      \item The smallest distances are tied: $d(S_1, S_2) = 1.414$ and $d(S_3, S_4) = 1.414$.
+      \item Immediate groupings: \textbf{Cluster} $C_1 = \{S_1, S_2\}$ and \textbf{Cluster} $C_2 = \{S_3, S_4\}$.
+      \item Key question: how do we now compute the distance between these two newly formed groups?
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% ========================================================
+\section{Linkage Methods}
+% ========================================================
+
+% --- Slide 17: Concept 15: Defining Linkage ---
+\begin{frame}{Concept 15: Defining the Problem: Distance Between Two Clusters}
+  \begin{conceptbox}{Moving from Individuals to Groups}
+    \footnotesize
+    Let two clusters $A = \{x_1, \dots, x_{n_A}\}$ and $B = \{y_1, \dots, y_{n_B}\}$ contain $n_A$ and $n_B$ biological samples, respectively.
+    \begin{itemize}
+      \item There are $n_A \times n_B$ individual distances linking a point in $A$ to a point in $B$.
+      \item A \textit{Linkage Method} is a mathematical rule for summarizing these multiple pairwise distances into a single value $D(A, B)$.
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{takeawaybox}{Decisive Impact on Tree Morphology}
+    \footnotesize
+    The choice of linkage method profoundly alters the geometric structure of detected clusters (spherical shapes, elongated groups, or stretched branches).
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 18: Concept 16: Single Linkage ---
+\begin{frame}{Concept 16: Single Linkage Method (Minimum Jump)}
+  \begin{conceptbox}{Nearest-Neighbor Rule}
+    \footnotesize
+    The distance between two groups is defined as the \textbf{minimum distance} between any pair of elements:
+    \begin{equation*}
+      D_{\min}(A, B) = \min_{x \in A, \, y \in B} d(x, y)
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Application to Our Two Clusters $C_1 = \{S_1, S_2\}$ and $C_2 = \{S_3, S_4\}$}
+    \footnotesize
+    The cross-distances are: $d(S_1, S_3) = 5.0$, $d(S_1, S_4) = 5.385$, $d(S_2, S_3) = 5.0$, $d(S_2, S_4) = 5.0$.
+    \begin{equation*}
+      D_{\min}(C_1, C_2) = \min(5.000, \, 5.385, \, 5.000, \, 5.000) = \mathbf{5.000}
+    \end{equation*}
+    Two groups merge as soon as a single peripheral element of one is close to an element of the other, regardless of how far apart the remaining members are.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 19: Concept 17: Chaining Pitfall ---
+\begin{frame}{Concept 17: The Single Linkage Trap: The Chaining Effect}
+  \begin{conceptbox}{Mechanism of Artificial Chaining}
+    \footnotesize
+    If isolated biological individuals or experimental background noise form a sequence of discrete ``bridges'' between two distinct populations:
+    \begin{itemize}
+      \item Single Linkage merges these points step by step into an elongated filament.
+      \item It produces asymmetric trees where isolated elements continually attach to an amorphous mega-cluster.
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{warnbox}{Danger in Medical Diagnostics}
+    \footnotesize
+    In flow cytometry or single-cell sequencing, measurement artifacts (cell doublets) cause Single Linkage to erroneously merge biologically antagonistic immune subpopulations!
+  \end{warnbox}
+\end{frame}
+
+% --- Slide 20: Concept 18: Complete Linkage ---
+\begin{frame}{Concept 18: Complete Linkage Method (Maximum Jump)}
+  \begin{conceptbox}{Farthest-Neighbor Rule (Maximum Diameter)}
+    \footnotesize
+    The distance between two groups is defined as the \textbf{maximum distance} separating two elements:
+    \begin{equation*}
+      D_{\max}(A, B) = \max_{x \in A, \, y \in B} d(x, y)
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Numerical Application ($C_1$ vs. $C_2$)}
+    \footnotesize
+    \begin{equation*}
+      D_{\max}(C_1, C_2) = \max(5.000, \, 5.385, \, 5.000, \, 5.000) = \mathbf{5.385} \quad (\text{distance between } S_1 \text{ and } S_4)
+    \end{equation*}
+    \begin{itemize}
+      \item To merge, \textbf{all} elements in both groups must be reasonably close.
+      \item Forms very compact, dense, spherical clusters, though highly sensitive to isolated extreme values.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 21: Concept 19: Average Linkage / UPGMA ---
+\begin{frame}{Concept 19: Average Linkage Method (UPGMA)}
+  \begin{conceptbox}{Arithmetic Mean of Pairwise Distances}
+    \footnotesize
+    The UPGMA (\textit{Unweighted Pair Group Method with Arithmetic Mean}) method computes the mean of all pairwise distances:
+    \begin{equation*}
+      D_{\text{avg}}(A, B) = \frac{1}{n_A \cdot n_B} \sum_{x \in A} \sum_{y \in B} d(x, y)
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Numerical Application ($C_1$ vs. $C_2$)}
+    \footnotesize
+    \begin{equation*}
+      D_{\text{avg}}(C_1, C_2) = \frac{5.000 + 5.385 + 5.000 + 5.000}{2 \times 2} = \frac{20.385}{4} = \mathbf{5.096}
+    \end{equation*}
+    \begin{itemize}
+      \item Represents a robust, natural compromise between the laxity of Single Linkage and the strictness of Complete Linkage.
+      \item Historical standard for phylogenetic tree reconstruction in molecular systematics.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 22: Concept 20: Comparison of the 4 Methods ---
+\begin{frame}{Concept 20: Visual Comparison of the 4 Linkage Methods (Figure)}
+  \begin{center}
+    \includegraphics[height=0.43\textheight, keepaspectratio]{../figures_en/fig06_linkage_comparison.png}
+  \end{center}
+  \vspace{-1mm}
+  \begin{takeawaybox}{Visual Synthesis for the Biochemist}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{Single:} Asymmetric trees with stretched branches (chaining). Avoid for metabolic profiles.
+      \item \textbf{Complete \& Average:} Well-structured trees, well suited to bacterial taxonomy studies.
+      \item \textbf{Ward:} Partitions the sample into homogeneous, minimum-inertia groups. The gold-standard method in biomedicine.
+    \end{itemize}
+  \end{takeawaybox}
+\end{frame}
+
+% ========================================================
+\section{Ward's Method (Minimum Variance \& Inertia)}
+% ========================================================
+
+% --- Slide 23: Concept 21: Huygens' Theorem ---
+\begin{frame}{Concept 21: Physical Foundation: Total Inertia \& Huygens' Theorem}
+  \begin{conceptbox}{Decomposition of Biological Variability}
+    \footnotesize
+    In both mechanics and statistics, the total inertia $I_{\text{tot}}$ of a cloud of $N$ points with centroid $G$ decomposes exactly by Huygens' theorem:
+    \begin{equation*}
+      I_{\text{tot}} = I_{\text{within}} + I_{\text{between}}
+    \end{equation*}
+    \begin{itemize}
+      \item $I_{\text{within}}$ (\textbf{Within-Cluster Inertia}): Measures internal dispersion of points around their own group's centroid (residual heterogeneity). We want to \textbf{minimize} it.
+      \item $I_{\text{between}}$ (\textbf{Between-Cluster Inertia}): Measures mutual separation among the different groups. We want to \textbf{maximize} it.
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{takeawaybox}{Conservation Law}
+    \footnotesize
+    Since $I_{\text{tot}}$ is constant for a fixed dataset, \textbf{minimizing within-cluster inertia is mathematically identical to maximizing between-cluster separation!}
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 24: Concept 22: Ward Inertia Jump Formula ---
+\begin{frame}{Concept 22: Ward's Inertia Jump Formula ($\Delta I(A, B)$)}
+  \begin{conceptbox}{Variance Minimization Criterion}
+    \footnotesize
+    When merging two clusters $A$ and $B$ of sizes $n_A, n_B$ and centroids $g_A, g_B$, within-cluster inertia necessarily increases by an exact amount called the \textbf{Inertia Jump}:
+    \begin{equation*}
+      \Delta I(A, B) = \frac{n_A \cdot n_B}{n_A + n_B} \cdot d_E^2(g_A, g_B)
+    \end{equation*}
+    \begin{itemize}
+      \item $d_E^2(g_A, g_B)$: Squared Euclidean distance between the centroids of the two groups.
+      \item $\frac{n_A \cdot n_B}{n_A + n_B}$: Reduced geometric mass weighting the relative sizes of the two groups.
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Ward's Algorithmic Rule}
+    \footnotesize
+    At each step of the algorithm, merge the pair of groups that produces the \textbf{smallest increase in within-cluster inertia}: $\min \Delta I(A, B)$.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 25: Concept 23: Why Ward Is the Reference ---
+\begin{frame}{Concept 23: Why Ward's Method Is the Standard in Biomedicine}
+  \begin{conceptbox}{Unique Statistical Properties of Ward's Criterion}
+    \footnotesize
+    \begin{enumerate}
+      \item \textbf{Compact, Balanced Groups:} Prevents the formation of a giant residual cluster containing 99\% of samples alongside useless singletons.
+      \item \textbf{Direct Link to ANOVA:} It relies on the exact same sum-of-squares decomposition ($SS_{\text{tot}} = SS_{\text{within}} + SS_{\text{between}}$) as the analysis of variance taught in Chapters I and II.
+      \item \textbf{Heights Interpretable as Variance / Inertia:} The vertical axis of the dendrogram directly represents real units of lost biological variance.
+    \end{enumerate}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{International Standard}
+    \footnotesize
+    All major biomedical research consortia (TCGA in oncology, Human Microbiome Project) default to Ward's algorithm on standardized matrices.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 26: Concept 24: Step 1: Merging S1-S2 ---
+\begin{frame}{Concept 24: Step 1: Merging Singletons $S_1$ and $S_2$ ($n_1 = 1, n_2 = 1$)}
+  \begin{conceptbox}{Computing the Initial Inertia Jump}
+    \footnotesize
+    For two isolated individual points, $g_1 = S_1(1,2)$ and $g_2 = S_2(2,1)$:
+    \begin{itemize}
+      \item Squared distance: $d_E^2(S_1, S_2) = (1 - 2)^2 + (2 - 1)^2 = 1 + 1 = 2.0$.
+      \item Sample-size factor: $\frac{n_1 \cdot n_2}{n_1 + n_2} = \frac{1 \times 1}{1 + 1} = \frac{1}{2} = 0.5$.
+    \end{itemize}
+    \begin{equation*}
+      \Delta I(S_1, S_2) = 0.5 \times 2.0 = \mathbf{1.000}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Coordinates of the New Centroid $g_1$}
+    \footnotesize
+    The centroid of the new cluster $C_1 = \{S_1, S_2\}$ equals the average of its profiles:
+    \begin{equation*}
+      g_1 = \left( \frac{1.0 + 2.0}{2} \,;\, \frac{2.0 + 1.0}{2} \right) = (\mathbf{1.500} \,;\, \mathbf{1.500})
+    \end{equation*}
+    Biologically, this centroid defines the average profile of the susceptible strain group.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 27: Concept 25: Step 2: Merging S3-S4 ---
+\begin{frame}{Concept 25: Step 2: Merging Singletons $S_3$ and $S_4$ ($n_3 = 1, n_4 = 1$)}
+  \begin{conceptbox}{Computing the Associated Inertia Jump}
+    \footnotesize
+    For $S_3(5,5)$ and $S_4(6,4)$:
+    \begin{itemize}
+      \item Squared distance: $d_E^2(S_3, S_4) = (5 - 6)^2 + (5 - 4)^2 = 1 + 1 = 2.0$.
+      \item Sample-size factor: $\frac{1 \times 1}{1 + 1} = 0.5$.
+    \end{itemize}
+    \begin{equation*}
+      \Delta I(S_3, S_4) = 0.5 \times 2.0 = \mathbf{1.000}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Coordinates of the New Centroid $g_2$}
+    \footnotesize
+    The centroid of the second cluster $C_2 = \{S_3, S_4\}$ is:
+    \begin{equation*}
+      g_2 = \left( \frac{5.0 + 6.0}{2} \,;\, \frac{5.0 + 4.0}{2} \right) = (\mathbf{5.500} \,;\, \mathbf{4.500})
+    \end{equation*}
+    Biologically, this centroid characterizes the bacterial clone massively overexpressing resistance mechanisms.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 28: Concept 26: Step 3: Final Merge C1-C2 ---
+\begin{frame}{Concept 26: Step 3: Final Merge of the Two Clusters ($C_1$ and $C_2$)}
+  \begin{conceptbox}{Computing the Major Inertia Jump}
+    \footnotesize
+    Now merge $C_1 = \{S_1, S_2\}$ ($n_1 = 2$) and $C_2 = \{S_3, S_4\}$ ($n_2 = 2$):
+    \begin{itemize}
+      \item Centroid difference: $g_2 - g_1 = (5.5 - 1.5 \,;\, 4.5 - 1.5) = (4.0 \,;\, 3.0)$.
+      \item Squared distance: $d_E^2(g_1, g_2) = 4.0^2 + 3.0^2 = 16.0 + 9.0 = \mathbf{25.0}$.
+      \item Weighted sample-size factor: $\frac{n_1 \cdot n_2}{n_1 + n_2} = \frac{2 \times 2}{2 + 2} = \frac{4}{4} = \mathbf{1.0}$.
+    \end{itemize}
+    \begin{equation*}
+      \Delta I(C_1, C_2) = 1.0 \times 25.0 = \mathbf{25.000}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Major Biological Revelation}
+    \footnotesize
+    The progression of inertia jumps is dramatic: $1.0 \to 1.0 \to \mathbf{25.0}$!\\
+    Merging the two groups destroys a colossal amount of homogeneity (25 times more than the initial merges), irrefutably proving that these two groups represent radically distinct biological entities.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 29: Concept 27: 2D Visualization ---
+\begin{frame}{Concept 27: Geometric Visualization of Merges \& Centroids (Figure)}
+  \begin{center}
+    \includegraphics[height=0.50\textheight, keepaspectratio]{../figures_en/fig06_cah_2d_points_clustering.png}
+  \end{center}
+  \vspace{-1mm}
+  \begin{takeawaybox}{Geometric Synthesis}
+    \footnotesize
+    Dashed circles enclose the tight initial clusters ($C_1, C_2$). The dashed vector connecting crosses $g_1$ and $g_2$ illustrates the huge distance ($d_E = 5.0$, $\Delta I = 25.0$) separating susceptible from multidrug-resistant phenotypes.
+  \end{takeawaybox}
+\end{frame}
+
+% ========================================================
+\section{The Dendrogram: Reading, Heights \& Interpretation}
+% ========================================================
+
+% --- Slide 30: Concept 28: Dendrogram Anatomy ---
+\begin{frame}{Concept 28: Anatomy of a Dendrogram (Leaves, Nodes, Root)}
+  \begin{conceptbox}{Tree Structure of the Classification}
+    \footnotesize
+    A dendrogram is a rooted binary tree whose components each carry a precise meaning:
+    \begin{itemize}
+      \item \textbf{Leaves (Bottom of the tree):} Individual biological samples ($S_1, S_2, \dots, S_N$). Zero dissimilarity initially ($h = 0$).
+      \item \textbf{Nodes (Horizontal forks):} Each node represents the merging of two branches into a unified cluster.
+      \item \textbf{Root (Top of the tree):} The terminal node merging all samples into the overall population.
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{takeawaybox}{Strict Reading Direction}
+    \footnotesize
+    Chronological reading of the algorithm proceeds strictly from bottom to top (agglomerative). The horizontal ordering of leaves on the x-axis is arbitrary and can rotate around any node without altering topology.
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 31: Concept 29: Meaning of Height ---
+\begin{frame}{Concept 29: Metric Meaning of Vertical Branch Heights}
+  \begin{conceptbox}{Height = Degree of Biological Dissimilarity}
+    \footnotesize
+    The y-coordinate of a horizontal node corresponds exactly to the value of the aggregation index at the time of merging:
+    \begin{itemize}
+      \item In Ward's HCA: $h = \Delta I(A, B)$ (within-cluster inertia cost of joining the two groups).
+      \item \textbf{Short branches:} Biologically very close groups with nearly interchangeable expression profiles.
+      \item \textbf{Long vertical branches:} Clear separation between two profoundly different subtypes.
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Clinical Decision Rule}
+    \footnotesize
+    The taller a vertical branch before branching further, the more robust, reproducible, and clinically meaningful the groups it supports.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 32: Concept 30: Manual Dendrogram Construction ---
+\begin{frame}{Concept 30: Manual Construction of the 4-Isolate Dendrogram}
+  \begin{conceptbox}{Precise Scaling of the Vertical Axis}
+    \footnotesize
+    Let us plot the results computed in Concepts 24 to 26 on the graph:
+    \begin{itemize}
+      \item $h_1 = \Delta I(S_1, S_2) = \mathbf{1.0}$: First node linking leaves $S_1$ and $S_2$.
+      \item $h_2 = \Delta I(S_3, S_4) = \mathbf{1.0}$: Second node linking leaves $S_3$ and $S_4$.
+      \item $h_3 = \Delta I(C_1, C_2) = \mathbf{25.0}$: Upper node joining both branches at height 25.0.
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{takeawaybox}{Visual Observation}
+    \footnotesize
+    The tree features two small horizontal bridges at height $h = 1.0$, topped by two very long vertical stems climbing up to $h = 25.0$. This ``dumbbell'' morphology unambiguously demonstrates a natural bipartition.
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 33: Concept 31: Ward Dendrogram (Figure) ---
+\begin{frame}{Concept 31: Ward Dendrogram with Cut Line (Figure)}
+  \begin{center}
+    \includegraphics[height=0.50\textheight, keepaspectratio]{../figures_en/fig06_dendrogram_ward.png}
+  \end{center}
+  \vspace{-1mm}
+  \begin{takeawaybox}{Optimal Cut Line}
+    \footnotesize
+    The red dashed line marks the optimal horizontal cut. It crosses the two longest vertical branches, automatically dividing the sample into $k = 2$ highly contrasted clusters.
+  \end{takeawaybox}
+\end{frame}
+
+% ========================================================
+\section{Determining the Optimal Partition (Cut Threshold)}
+% ========================================================
+
+% --- Slide 34: Concept 32: Principle of the Cut Line ---
+\begin{frame}{Concept 32: Principle of the Horizontal Cut Line}
+  \begin{conceptbox}{From a Continuous Dendrogram to Discrete Classes}
+    \footnotesize
+    The dendrogram provides a complete hierarchy (from $N$ individuals to 1 group), but the practitioner needs a discrete partition into $k$ classes of interest:
+    \begin{itemize}
+      \item Drawing a horizontal line at cut height $h_{\text{cut}}$ slices the tree across a number of independent vertical branches.
+      \item The number of branches intersected by the line defines the exact number of classes $k$.
+      \item Each branch hanging below the line constitutes one cluster of samples.
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Diagnostic Application}
+    \footnotesize
+    Setting the cut formally assigns each patient or bacterium to a clinical category (e.g., Class 1 = Susceptible, Class 2 = Resistant).
+  \end{biobox}
+\end{frame}
+
+% --- Slide 35: Concept 33: Largest Inertia Jump Criterion ---
+\begin{frame}{Concept 33: Where to Cut? The Largest Inertia Jump Criterion}
+  \begin{conceptbox}{Mathematical Rule of the Maximum Jump}
+    \footnotesize
+    To select the cut height rationally without arbitrariness:
+    \begin{itemize}
+      \item Rank merges in descending order of height: $\Delta I_1 > \Delta I_2 > \Delta I_3 \dots$
+      \item Identify the largest index jump: $\max (\Delta I_m - \Delta I_{m+1})$.
+      \item \textbf{Golden rule:} Place the cut line immediately below the node whose merge would cause the sharpest loss of homogeneity.
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Application to Our Isolates}
+    \footnotesize
+    The jump between the final merge ($\Delta I = 25.0$) and the earlier merges ($\Delta I = 1.0$) is $25.0 - 1.0 = \mathbf{24.0}$.\\
+    Cutting between 1.0 and 25.0 (e.g., at $h = 8.5$) cleanly isolates $k = 2$ classes without distorting data coherence.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 36: Concept 34: Elbow Rule on Inertia (Figure) ---
+\begin{frame}{Concept 34: The Elbow Rule on the Inertia Jump Plot (Figure)}
+  \begin{center}
+    \includegraphics[height=0.48\textheight, keepaspectratio]{../figures_en/fig06_inertia_jump_elbow.png}
+  \end{center}
+  \vspace{-1mm}
+  \begin{takeawaybox}{Reading the Elbow Plot}
+    \footnotesize
+    The blue curve shows the drastic drop in residual within-cluster inertia at $k = 2$, highlighted by the giant orange inertia jump bar ($\Delta I = 36.8$). Beyond $k = 2$, adding classes yields only negligible variance gains.
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 37: Concept 35: Phenotypic Profiling of Classes ---
+\begin{frame}{Concept 35: Mean Biological Profiling of Obtained Classes ($k = 2$)}
+  \begin{conceptbox}{Computing Class Centroids}
+    \footnotesize
+    Once the partition is validated, we compute the mean of each biomarker within each group:
+    \begin{center}
+      \resizebox{0.78\linewidth}{!}{%
+      \begin{tabular}{lccc}
+        \toprule
+        \textbf{Quantified Biomarker} & \textbf{Class 1 ($n=2$)} & \textbf{Class 2 ($n=2$)} & \textbf{Overexpression Ratio} \\
+        \midrule
+        \textbf{Gene $G_1$ (Efflux)} & $\frac{1.0 + 2.0}{2} = \mathbf{1.50}$ & $\frac{5.0 + 6.0}{2} = \mathbf{5.50}$ & $\times 3.67$ ($+267\%$) \\
+        \textbf{Gene $G_2$ ($\beta$-lactamase)} & $\frac{2.0 + 1.0}{2} = \mathbf{1.50}$ & $\frac{5.0 + 4.0}{2} = \mathbf{4.50}$ & $\times 3.00$ ($+200\%$) \\
+        \bottomrule
+      \end{tabular}%
+      }
+    \end{center}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{takeawaybox}{Phenotypic Synthesis}
+    \footnotesize
+    Class 2 exhibits massive, joint overexpression of both enzymatic and membrane defense systems compared to Class 1.
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 38: Concept 36: Clinical Characterization ---
+\begin{frame}{Concept 36: Clinical Characterization \& Therapeutic Consequences}
+  \begin{conceptbox}{Nosological Naming of the Groups}
+    \footnotesize
+    Unsupervised analysis establishes a clear, actionable clinical nomenclature:
+    \begin{itemize}
+      \item \textbf{Class 1: ``Susceptible / Vulnerable Strains'':} Basal levels of efflux and $\beta$-lactamase.
+      \item \textbf{Class 2: ``Multidrug-Resistant Epidemic Clone'':} Highly pathogenic phenotype capable of escaping both 3\textsuperscript{rd}-generation cephalosporins and fluoroquinolones.
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Immediate Impact on Medical Decisions}
+    \footnotesize
+    \begin{itemize}
+      \item Strict isolation of patients carrying the Class 2 clone in negative-pressure rooms.
+      \item Immediate adaptation of first-line antibiotic therapy (switching to colistin or a novel $\beta$-lactamase inhibitor such as ceftazidime-avibactam).
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% ========================================================
+\section{The Clustermap (Biclustered Heatmap) in Biochemistry}
+% ========================================================
+
+% --- Slide 39: Concept 37: Simultaneous Double Clustering ---
+\begin{frame}{Concept 37: Simultaneous Double Clustering (Rows $\times$ Columns)}
+  \begin{conceptbox}{Principle of the Bivariate Clustermap}
+    \footnotesize
+    The Clustermap represents the pinnacle of exploratory omics analysis by crossing two independent HCAs on the same matrix:
+    \begin{enumerate}
+      \item \textbf{HCA on Rows (Samples / Patients):} Reorders patients to group similar phenotypes together.
+      \item \textbf{HCA on Columns (Genes / Proteins / Metabolites):} Reorders variables to group co-regulated molecules.
+    \end{enumerate}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{takeawaybox}{Visual Effect: Emergence of Colored Blocks}
+    \footnotesize
+    Simultaneously reordering both axes transforms a noisy pixel cloud into a structured mosaic of \textbf{contrasting homogeneous blocks} (molecular signatures).
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 40: Concept 38: Biomarker Dendrogram ---
+\begin{frame}{Concept 38: Role of the Top Dendrogram (Columns: Biomarkers)}
+  \begin{conceptbox}{Identifying Co-Activated Functional Modules}
+    \footnotesize
+    The horizontal tree placed at the top of the map classifies biomarkers according to their mutual correlation:
+    \begin{itemize}
+      \item Two enzymes catalyzing successive steps in the same metabolic pathway immediately aggregate into a shared subtree.
+      \item Allows functional gene clusters to be isolated without prior knowledge of bacterial physiology.
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Concrete Example}
+    \footnotesize
+    Pro-inflammatory cytokines (IL-6, TNF-$\alpha$, CRP) form a compact column cluster, while antioxidant enzymes (SOD, Catalase, GPx) form a second, clearly distinct cluster.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 41: Concept 39: Sample Dendrogram ---
+\begin{frame}{Concept 39: Role of the Side Dendrogram (Rows: Samples)}
+  \begin{conceptbox}{Clinical Stratification of Patients}
+    \footnotesize
+    The vertical tree placed on the left of the map classifies individuals according to their overall biological profile:
+    \begin{itemize}
+      \item Healthy controls naturally cluster into a homogeneous branch.
+      \item Severe or resistant patients form one or more distinct pathological branches.
+      \item Enables instant detection of ``atypical'' patients (exceptional responders or false negatives).
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{takeawaybox}{Integrated Dual Information}
+    \footnotesize
+    Every colored cell in the matrix now sits at the intersection of a \textbf{defined molecular module} and a \textbf{characterized patient subgroup}.
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 42: Concept 40: The Clustermap in Action (Figure) ---
+\begin{frame}{Concept 40: Complete Visualization: The Clustermap in Action (Figure)}
+  \begin{center}
+    \includegraphics[height=0.45\textheight, keepaspectratio]{../figures_en/fig06_clustermap_heatmap.png}
+  \end{center}
+  \vspace{-1mm}
+  \begin{takeawaybox}{Visual Reading Key}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{Bright red:} Strong overexpression ($Z$-score $> +1.0$).
+      \item \textbf{Dark blue:} Strong underexpression or repression ($Z$-score $< -1.0$).
+      \item Infected patients (Pat\_1 to Pat\_8) display a massive red block for inflammatory markers.
+    \end{itemize}
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 43: Concept 41: Extracting Signatures ---
+\begin{frame}{Concept 41: Extracting Pathological Molecular Signatures}
+  \begin{conceptbox}{Definition of a Signature in Medical Biochemistry}
+    \footnotesize
+    A molecular signature is the minimal combination of biomarkers whose joint expression uniquely characterizes a pathology or disease stage:
+    \begin{itemize}
+      \item In the Clustermap, it corresponds to the intersection of a row cluster and a column cluster.
+      \item Avoids assaying hundreds of superfluous parameters by isolating key sentinel molecules.
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Biological Validation}
+    \footnotesize
+    If a new unknown patient arrives and exhibits the characteristic coloration of the red signature, they are classified with high certainty into the pathological group without requiring invasive confirmation.
+  \end{biobox}
+\end{frame}
+
+% ========================================================
+\section{Methodological Pitfalls, Validation \& Synthesis}
+% ========================================================
+
+% --- Slide 44: Concept 42: Pitfall 1: Lack of Standardization ---
+\begin{frame}{Concept 42: Methodological Pitfall 1: Omitting Standardization}
+  \begin{warnbox}{Absolute Scale Bias}
+    \footnotesize
+    \begin{itemize}
+      \item Running HCA on raw concentrations (mg/L vs. $\mu$g/L vs. IU/L) without prior standardization completely distorts Euclidean distances.
+      \item The variable with the largest numerical values dictates $100\%$ of the merges, relegating ultra-sensitive cellular markers to negligible noise.
+    \end{itemize}
+  \end{warnbox}
+  \vspace{1mm}
+  \begin{conceptbox}{Mandatory Best Practice}
+    \footnotesize
+    Always apply the $Z$-score transformation ($z = \frac{x - \bar{x}}{s}$) across all variables before computing the dissimilarity matrix $D_0$.
+  \end{conceptbox}
+\end{frame}
+
+% --- Slide 45: Concept 43: Pitfall 2: Forcing an Artificial Partition ---
+\begin{frame}{Concept 43: Methodological Pitfall 2: Forcing a Partition Without Structure}
+  \begin{warnbox}{The Algorithm Will Always Find Groups, Even in Pure Noise!}
+    \footnotesize
+    \begin{itemize}
+      \item The HCA algorithm is purely deterministic: even when fed pure random Gaussian noise, it will still build a complete dendrogram!
+      \item \textbf{Classic mistake:} Arbitrarily cutting the tree into 3 classes when vertical branches are tiny and nearly equal in length.
+    \end{itemize}
+  \end{warnbox}
+  \vspace{1mm}
+  \begin{conceptbox}{Refutation Criterion}
+    \footnotesize
+    If there is no major inertia jump on the elbow plot, the biological population is continuous and homogeneous: no distinct subtypes exist.
+  \end{conceptbox}
+\end{frame}
+
+% --- Slide 46: Concept 44: Post-Hoc Class Validation ---
+\begin{frame}{Concept 44: Post-Hoc Statistical Validation of Discovered Classes}
+  \begin{conceptbox}{Biological Cross-Validation}
+    \footnotesize
+    A partition obtained by HCA must never be taken as absolute truth without independent statistical confirmation:
+    \begin{enumerate}
+      \item \textbf{ANOVA or Student's $t$-test:} Compare biomarker means across the formed clusters to verify that differences are statistically significant ($p < 0.001$).
+      \item \textbf{Reproducibility on an Independent Cohort:} Verify that the same clusters emerge in a new series of samples collected at another hospital.
+      \item \textbf{Survival Curves (Kaplan-Meier):} Verify whether the identified clusters exhibit clinically divergent survival prognoses.
+    \end{enumerate}
+  \end{conceptbox}
+\end{frame}
+
+% --- Slide 47: Concept 45: PCA vs. HCA Comparison ---
+\begin{frame}{Concept 45: Comparison Table: PCA vs. HCA}
+  \begin{conceptbox}{Two Complementary Approaches in Biostatistics}
+    \footnotesize
+    \begin{center}
+      \resizebox{\linewidth}{!}{%
+      \begin{tabular}{lp{6.2cm}p{6.2cm}}
+        \toprule
+        \textbf{Feature} & \textbf{Principal Component Analysis (PCA)} & \textbf{Hierarchical Cluster Analysis (HCA)} \\
+        \midrule
+        \textbf{Nature of Reduction} & Continuous space reduction (projects $p$ dimensions onto a few orthogonal axes PC1, PC2). & Discrete reduction (groups $N$ samples into $k$ discontinuous classes). \\
+        \midrule
+        \textbf{Main Visual Output} & Continuous factorial plane \& Correlation circle. & Hierarchical tree (Dendrogram) \& Heatmap. \\
+        \midrule
+        \textbf{Underlying Assumption} & Searches for continuous gradients and global linear trajectories. & Searches for isolated, discontinuous, compact subpopulations. \\
+        \midrule
+        \textbf{Recommended Synergy} & \multicolumn{2}{c}{\cellcolor{BioGreen!15}\textbf{Optimal practice: Run PCA first to denoise, then cluster on the factorial scores!}} \\
+        \bottomrule
+      \end{tabular}%
+      }
+    \end{center}
+  \end{conceptbox}
+\end{frame}
+
+% --- Slide 48: Concept 46: Global Synthesis ---
+\begin{frame}{Concept 46: Global Methodological Synthesis of Chapter VI}
+  \begin{conceptbox}{The Ideal Classification Pipeline in Biochemistry}
+    \footnotesize
+    \begin{enumerate}
+      \item \textbf{Standardization:} Mandatory centering and scaling ($Z$-scores) across all quantitative variables.
+      \item \textbf{Distance Matrix:} Compute Euclidean distances (or correlation distance for kinetics).
+      \item \textbf{Ward Linkage:} Minimize the increase in within-cluster inertia ($\Delta I$).
+      \item \textbf{Choosing $k$:} Inspect the largest inertia jump on the dendrogram or elbow plot.
+      \item \textbf{Clustermap:} Bivariate row/column clustering to extract the molecular signature.
+    \end{enumerate}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Ultimate Goal}
+    \footnotesize
+    Transform millions of raw molecular measurements into a clear, personalized, and directly actionable clinical nomenclature for patient care.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 49: Closing ---
+\begin{frame}[plain]
+  \begin{center}
+    \vspace{1.5cm}
+    {\Huge\color{BioNavy}\textbf{End of Chapter VI}}\\[0.6cm]
+    {\large\color{BioDark}Hierarchical Cluster Analysis (HCA) \& Dendrograms}\\[1.0cm]
+    \textbf{Dr. Sarra BENMOUMOU-HOSNI (Ph.D.)}\\
+    \small Faculty of Sciences --- Department of Biology\\
+    \textbf{M'Hamed Bougara University of Boumerdes (UMBB)}
+  \end{center}
+\end{frame}
+
+\end{document}

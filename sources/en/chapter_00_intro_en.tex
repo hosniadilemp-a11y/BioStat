@@ -1,0 +1,897 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{../common/beamer_theme_bio_en}
+\graphicspath{{../figures_en/}}
+
+\title{\textbf{Applied Biostatistics \& Modeling of Living Systems}}
+\subtitle{Chapter 0: Fundamentals of Statistics, Probability \& Experimental Design}
+\author{\textbf{Dr. Sarra BENMOUMOU-HOSNI}}
+\institute{
+  Faculty of Sciences --- Department of Biology\\
+  Master 2: Applied Biochemistry\\
+  Course: Biostatistics\\
+  \textbf{M'Hamed Bougara University of Boumerdes (UMBB)}
+}
+\date{Academic Year 2026 -- 2027}
+% Automatic transition slide between sections
+\AtBeginSection[]{
+  \begin{frame}[plain]
+    \vspace{1mm}
+    \begin{tcolorbox}[colback=BioNavy,coltext=white,boxrule=0pt,arc=2mm,left=6pt,right=6pt,top=3pt,bottom=3pt]
+      \centering\bfseries\normalsize Course Pedagogical Roadmap
+    \end{tcolorbox}
+    \vspace{1mm}
+    {\small\tableofcontents[currentsection, hideothersubsections]}
+  \end{frame}
+}
+
+\begin{document}
+
+% -------------------------------------------------------------
+% Slide 1: Title
+% -------------------------------------------------------------
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% -------------------------------------------------------------
+% Slide 2: General Outline
+% -------------------------------------------------------------
+\begin{frame}{Pedagogical Outline of Chapter 0}
+  \begin{conceptbox}{Biostatistical Foundations for Master 2}
+    This chapter establishes the essential mathematical and conceptual foundations:
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{itemize}\setlength{\itemsep}{2pt}
+    \item \textbf{Section 1:} The Biostatistical Approach \& Intrinsic Biological Variability
+    \item \textbf{Section 2:} Laboratory Data Typology \& \textit{Tidy Data} Formatting
+    \item \textbf{Section 3:} Descriptive Statistics (Mean, Median, SD, SEM, IQR, Tukey Boxplot)
+    \item \textbf{Section 4:} Probability Foundations \& Bayes' Theorem in Diagnostics
+    \item \textbf{Section 5:} Major Probability Distributions (Binomial, Poisson, Normal) \& CLT
+    \item \textbf{Section 6:} Statistical Inference \& 95\% Confidence Intervals
+    \item \textbf{Section 7:} Hypothesis Testing Logic, $\alpha/\beta$ Risks \& $p$-value
+    \item \textbf{Section 8:} Test Assumptions \& Universal Decision Tree
+  \end{itemize}
+\end{frame}
+
+% =============================================================
+% SECTION 1: THE BIOSTATISTICAL APPROACH & BIOLOGICAL VARIABILITY
+% =============================================================
+\section{The Biostatistical Approach and Biological Variability}
+
+% Slide 3
+\begin{frame}{The Intrinsic Nature of Living Systems: Why Statistics?}
+  \begin{conceptbox}{Chemical Determinism versus Biological Stochasticity}
+    In inorganic chemistry, identical reagents yield deterministic results. In biology:
+    \begin{equation*}
+      \text{Identical experimental conditions} \not\implies \text{Strictly identical results}
+    \end{equation*}
+    Two littermate mice (C57BL/6) receiving the same molecule will exhibit distinct physiological responses (circadian rhythms, epigenetic status).
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Vital Role of Biostatistics for the Biochemist}
+    Statistics provides the objective framework to:
+    \begin{itemize}\setlength{\itemsep}{1pt}
+      \item \textbf{Quantify biological uncertainty} without masking it behind simple averages.
+      \item \textbf{Isolate the true therapeutic signal} from random background noise.
+      \item \textbf{Make a rigorous decision} on treatment efficacy with controlled error risk.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% Slide 4
+\begin{frame}{The Fundamental Equation of Experimental Measurement}
+  \begin{conceptbox}{Universal Decomposition of Any Laboratory Measurement}
+    Any numerical value $Y_i$ measured in the laboratory (spectrophotometry, ELISA, qPCR) is written as:
+    \begin{equation*}
+      \mathbf{Y_i} = \underbrace{\boldsymbol{\mu}}_{\text{\color{BioNavy}Unknown True Signal}} + \underbrace{\mathbf{b}}_{\text{\color{BioAmber}Systematic Bias}} + \underbrace{\boldsymbol{\varepsilon}_i}_{\text{\color{BioTeal}Random Fluctuation (Noise)}}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Application to Serum Glucose Assay (Glucose Oxidase)}
+    \begin{itemize}\setlength{\itemsep}{1pt}
+      \item $\boldsymbol{\mu} = 1.00\,\text{g/L}$: The true physiological blood glucose of the animal.
+      \item $\mathbf{b} = +0.08\,\text{g/L}$: Instrumental bias (improperly zeroed spectrophotometer).
+      \item $\boldsymbol{\varepsilon}_i = \pm 0.02\,\text{g/L}$: Micropipetting imprecision and thermal fluctuations.
+    \end{itemize}
+    $\implies$ Experimental design eliminates bias $b$ (GLP) and models the variance of $\varepsilon_i$.
+  \end{biobox}
+\end{frame}
+
+% Slide 5
+\begin{frame}{Biological Variability (Inherent) vs. Technical Variability (Artifact)}
+  \begin{conceptbox}{Two Sources of Uncertainty of Distinct Natures}
+    The experimenter must strictly distinguish biology from instrumental artifacts:
+  \end{conceptbox}
+  \vspace{0.5mm}
+  \noindent\resizebox{0.92\linewidth}{!}{%
+  \begin{tabular}{lp{6cm}p{6cm}}
+    \toprule
+    \textbf{Criterion} & \textbf{\color{BioTeal}Biological Variability (Inherent)} & \textbf{\color{BioAmber}Technical Variability (Artifact)} \\
+    \midrule
+    \textbf{Origin} & Genome, epigenetics, age, hormonal status. & Pipette imprecision, optical drift, reagents. \\
+    \textbf{Status} & \textbf{The very object of scientific discovery!} & Unwanted parasitic noise. \\
+    \textbf{Action} & Estimate its distribution across the species. & Eliminate through Good Laboratory Practices (GLP). \\
+    \bottomrule
+  \end{tabular}%
+  }
+  \vspace{0.5mm}
+  \begin{takeawaybox}{Golden Rule}
+    Repeating pipetting 10 times reduces technical error, but provides no information on biological diversity!
+  \end{takeawaybox}
+\end{frame}
+
+% Slide 6
+\begin{frame}{Biological Replicates ($N$) versus Technical Replicates ($k$)}
+  \begin{conceptbox}{Exact Definition of Sample Size ($N$)}
+    Inferential statistics requires \textbf{strictly independent} experimental units:
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item \textbf{\color{BioTeal}\faCheckCircle\ Biological Replicates ($N$):} Distinct animals, independent donors, separate cell extractions. $\implies$ \textbf{Only valid basis for computing $N$}.
+      \item \textbf{\color{BioRed}\faTimesCircle\ Technical Replicates ($k$):} Repeated measurements on the same sample (e.g., ELISA triplicate of rat \#1 serum, $k=3$).
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{warnbox}{The Pseudoreplication Trap}
+    Assaying 2 mice in 5 wells each yields a biological sample size of $\mathbf{N = 2}$, not $N = 10$!\\
+    Treating the 10 measurements as independent in a $t$-test is a serious error that artificially inflates degrees of freedom and generates massive false positives.
+  \end{warnbox}
+\end{frame}
+
+% Slide 7
+\begin{frame}{From Target Population to Experimental Sample}
+  \begin{conceptbox}{Fundamental Principle of Statistical Inference}
+    A random sample is studied to extrapolate conclusions to a target population:
+    \begin{center}
+      \textbf{\color{BioNavy}Target Population} $\xrightarrow{\text{Random Sampling}}$ \textbf{\color{BioTeal}Sample ($N$)} $\xrightarrow{\text{Probabilistic Inference}}$ \textbf{\color{BioGreen}True Parameters ($\mu, \sigma$)}
+    \end{center}
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{biobox}{Mandatory Validity Conditions}
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item \textbf{Representativeness:} Included animals must represent the target species.
+      \item \textbf{Randomization:} Random group assignment to neutralize confounding factors.
+      \item \textbf{Independence:} Measurement of one animal has zero influence on another.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% =============================================================
+% SECTION 2: LABORATORY DATA TYPOLOGY & TIDY DATA FORMATTING
+% =============================================================
+\section{Laboratory Data Typology and Tidy Data Formatting}
+
+% Slide 8
+\begin{frame}{Continuous Quantitative Data}
+  \begin{conceptbox}{Definition \& Mathematical Properties}
+    A variable is \textbf{continuous quantitative} if it can theoretically take any real value within an interval of $\mathbb{R}$. It has a measurable physical unit.
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{biobox}{Key Examples in the Biochemistry Laboratory}
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item Spectrophotometric absorbance at $595\,\text{nm}$ (Bradford assay): $0.452, 0.458\,\text{OD}$.
+      \item Serum albumin concentration: $41.25\,\text{g/L}$.
+      \item Initial enzyme velocity: $v_0 = 12.4\,\mu\text{mol}\cdot\text{min}^{-1}\cdot\text{mg}^{-1}$.
+      \item Relative gene expression by RT-qPCR: $2^{-\Delta\Delta Ct} = 3.42$.
+    \end{itemize}
+    $\implies$ Analyzed using parametric statistics (Mean, $SD$, $SEM$, $t$-test, ANOVA).
+  \end{biobox}
+\end{frame}
+
+% Slide 9
+\begin{frame}{Discrete Quantitative Data}
+  \begin{conceptbox}{Definition \& Mathematical Properties}
+    A variable is \textbf{discrete quantitative} when it only takes \textbf{countable integer values} ($\mathbb{N}$), resulting from counting occurrences.
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{biobox}{Key Examples in Microbiology \& Toxicology}
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item Number of bacterial colonies (CFU) counted on an agar plate ($k = 0, 1, 2, \dots$).
+      \item Number of pulmonary metastases after tumor induction ($k = 7$ nodules).
+      \item Number of blood cells counted on a Malassez hemocytometer.
+      \item Number of hypoglycemic episodes recorded per year.
+    \end{itemize}
+    $\implies$ Modeled by the Poisson distribution $\mathcal{P}(\lambda)$ or Negative Binomial distribution.
+  \end{biobox}
+\end{frame}
+
+% Slide 10
+\begin{frame}{Nominal Qualitative Data}
+  \begin{conceptbox}{Definition \& Mathematical Properties}
+    A variable is \textbf{nominal qualitative} when its categories correspond to labels with \textbf{no intrinsic order} or numerical hierarchy.
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{biobox}{Real Biological Examples}
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item \textbf{Mouse model genotype:} Wild-Type (WT), Heterozygous (+/-), Knock-Out (KO).
+      \item \textbf{Biological sex of animals:} Male vs. Female.
+      \item \textbf{Subcellular localization:} Nuclear, Cytosolic, Mitochondrial, Membranous.
+      \item \textbf{Erythrocyte blood group:} A, B, AB, O.
+    \end{itemize}
+    $\implies$ Analyzed via contingency tables, $\chi^2$ test, and Fisher's exact test.
+  \end{biobox}
+\end{frame}
+
+% Slide 11
+\begin{frame}{Ordinal Qualitative Data}
+  \begin{conceptbox}{Definition \& Mathematical Properties}
+    A variable is \textbf{ordinal qualitative} when its categories possess an \textbf{intrinsic order}, but the numerical distance between levels is not measurable.
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{biobox}{Medical \& Histological Examples}
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item \textbf{Hepatic fibrosis score (METAVIR):} F0 (absent), F1, F2, F3, F4 (cirrhosis).
+      \item \textbf{Immunohistochemical staining intensity:} Negative (0), Weak (+), Strong (+++).
+      \item \textbf{Pain or tolerance scale:} Mild, Moderate, Severe.
+    \end{itemize}
+    \textbf{Key rule:} Never compute a mean! Use the \textbf{median} and non-parametric rank tests (Mann-Whitney, Kruskal-Wallis).
+  \end{biobox}
+\end{frame}
+
+% Slide 12
+\begin{frame}{Professional Data Structuring: The \textit{Tidy Data} Format}
+  \begin{conceptbox}{Wickham's 3 Principles for Computational Analysis}
+    To be processed without errors in Python/Pandas or GraphPad:
+    \textbf{1.} Each row = 1 unique observation. \textbf{2.} Each column = 1 variable. \textbf{3.} Each cell = 1 value.
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{center}
+    \resizebox{0.92\linewidth}{!}{%
+    \begin{tabular}{cccccc}
+      \toprule
+      \textbf{Animal\_ID} & \textbf{Genotype} & \textbf{Treatment} & \textbf{Dose\_mgkg} & \textbf{MDA\_nmol\_g} & \textbf{GPx\_U\_mg} \\
+      \midrule
+      RAT\_01 & Wild-Type & Curcumin & 50 & 5.82 & 142.5 \\
+      RAT\_02 & Wild-Type & Curcumin & 50 & 6.14 & 138.2 \\
+      RAT\_03 & db/db     & Curcumin & 200 & 8.45 & 95.4 \\
+      RAT\_04 & db/db     & Vehicle  & 0   & 14.20 & 62.1 \\
+      \bottomrule
+    \end{tabular}%
+    }
+  \end{center}
+  \vspace{1mm}
+  \begin{takeawaybox}{Strictly Avoid}
+    Never use merged cells in Excel or juxtaposed data blocks on the same sheet.
+  \end{takeawaybox}
+\end{frame}
+
+% =============================================================
+% SECTION 3: DESCRIPTIVE STATISTICS & FUNDAMENTAL PARAMETERS
+% =============================================================
+\section{Descriptive Statistics and Fundamental Parameters}
+
+% Slide 13
+\begin{frame}{Measures of Central Tendency: The Arithmetic Mean}
+  \begin{conceptbox}{Definition \& Mathematical Formula}
+    The sample mean $\bar{x}$ represents the gravitational center of a sample of size $n$:
+    \begin{equation*}
+      \mathbf{\bar{x}} = \frac{1}{n} \sum_{i=1}^n x_i = \frac{x_1 + x_2 + \dots + x_n}{n}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{warnbox}{Major Vulnerability: Extreme Sensitivity to Outliers}
+    Consider serum proteinemia in 5 tubes (in g/L): $40, 42, 39, 41, 43 \implies \mathbf{\bar{x} = 41.0\,\text{g/L}}$.\\
+    If an optical bubble causes an artifact on the 5\textsuperscript{th} tube ($40, 42, 39, 41, \mathbf{120}$), the mean becomes:
+    \begin{equation*}
+      \mathbf{\bar{x} = 56.4\,\text{g/L}}
+    \end{equation*}
+    The mean no longer describes any real animal: it has been distorted by the outlier!
+  \end{warnbox}
+\end{frame}
+
+% Slide 14
+\begin{frame}{Measures of Central Tendency: The Median}
+  \begin{conceptbox}{Definition \& Robustness Property}
+    The median ($\text{Med}$) splits the ordered sample into two equal halves (50\% above, 50\% below):
+    \begin{equation*}
+      \text{For odd } n: \text{Med} = x_{\left(\frac{n+1}{2}\right)}, \qquad \text{For even } n: \text{Med} = \frac{x_{\left(\frac{n}{2}\right)} + x_{\left(\frac{n}{2}+1\right)}}{2}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{biobox}{Complete Insensitivity to Outliers}
+    On our series with an artifact: $39, 40, \mathbf{41}, 42, \mathbf{120}$.\\
+    The median remains steadfastly equal to $\mathbf{41.0\,\text{g/L}}$!\\
+    Whether the last value is $43$ or $1200\,\text{g/L}$, the median does not change. It is the indicator of choice for all skewed laboratory distributions.
+  \end{biobox}
+\end{frame}
+
+% Slide 15
+\begin{frame}{Measures of Central Tendency: The Mode \& Multimodal Distributions}
+  \begin{conceptbox}{Definition \& Biological Significance}
+    The \textbf{Mode} corresponds to the value with the highest observation frequency (peak of the density curve).
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{biobox}{Major Alert: Bimodal Distributions}
+    If a tumor biomarker exhibits \textbf{two distinct modes}, this reveals that the sample is not homogeneous, but composed of \textbf{two distinct subpopulations}:
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item \textbf{Mode 1:} Chemotherapy-sensitive subclone ($85\%$ cell mortality).
+      \item \textbf{Mode 2:} Resistant subclone carrying a transporter mutation ($10\%$ mortality).
+    \end{itemize}
+    Computing a single overall mean would completely mask therapeutic resistance!
+  \end{biobox}
+\end{frame}
+
+% Slide 16
+\begin{frame}{HD Visualization: Mean vs. Median vs. Mode under Skewness}
+  \begin{center}
+    \includegraphics[height=3.4cm]{fig00_central_tendency_skewness.png}
+  \end{center}
+  \vspace{-1mm}
+  \begin{takeawaybox}{Key Interpretation}
+    \textbf{Normal (Left):} Perfect symmetry $\implies \text{Mean} = \text{Median} = \text{Mode}$.\\
+    \textbf{Right-Skewed (Right, e.g., IL-6):} $\text{Mode} < \text{Median} < \text{Mean}$. The mean is pulled to the right. Always report the \textbf{Median}!
+  \end{takeawaybox}
+\end{frame}
+
+% Slide 17
+\begin{frame}{Measures of Dispersion: Bessel's Sample Variance ($s^2$)}
+  \begin{conceptbox}{Mathematical Formula \& Bessel's Correction ($n-1$)}
+    Variance quantifies the spread of individual observations around their mean:
+    \begin{equation*}
+      \mathbf{s^2} = \frac{1}{n - 1} \sum_{i=1}^n (x_i - \bar{x})^2
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{biobox}{Why Divide by $n-1$ Instead of $n$?}
+    In a sample, the true mean $\mu$ is unknown and replaced by $\bar{x}$. However, data points $x_i$ are naturally closer to $\bar{x}$ than to the true population mean $\mu$.\\
+    Dividing by $n$ would systematically underestimate the true population variance.\\
+    Dividing by $n-1$ exactly compensates for this loss of one \textbf{degree of freedom} consumed in estimating $\bar{x}$.
+  \end{biobox}
+\end{frame}
+
+% Slide 18
+\begin{frame}{Measures of Dispersion: The Standard Deviation ($SD$)}
+  \begin{conceptbox}{Definition \& Return to Original Physical Units}
+    The standard deviation is the positive square root of the variance:
+    \begin{equation*}
+      \mathbf{SD} = s = \sqrt{s^2} = \sqrt{\frac{\sum_{i=1}^n (x_i - \bar{x})^2}{n - 1}}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{biobox}{Concrete Biological Meaning}
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item It expresses the \textbf{intrinsic biological dispersion} of individuals within a group.
+      \item It shares \textbf{the exact same physical unit} as the raw variable ($\bar{x} \pm SD = 41.2 \pm 3.1\,\text{g/L}$).
+      \item \textbf{Key property:} The standard deviation $SD$ \textbf{does not shrink to zero} as sample size $n$ increases! It converges toward the true population standard deviation $\sigma$.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% Slide 19
+\begin{frame}{Measure of Precision: Standard Error of the Mean ($SEM$)}
+  \begin{conceptbox}{Definition \& Estimation Precision}
+    The standard error quantifies \textbf{uncertainty in estimating the mean} $\bar{x}$:
+    \begin{equation*}
+      \mathbf{SEM} = \frac{SD}{\sqrt{n}} = \frac{s}{\sqrt{n}}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{warnbox}{Pedagogical Warning}
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item Since $SEM = SD/\sqrt{n}$, as $n$ increases, $SEM$ shrinks toward zero!
+      \item Many authors plot $SEM$ to show tiny error bars and disguise high biological variability.
+      \item \textbf{International standard:} To describe biological variability, report \textbf{$SD$}. Reserve \textbf{$SEM$} for inferential comparison of means.
+    \end{itemize}
+  \end{warnbox}
+\end{frame}
+
+% Slide 20
+\begin{frame}{HD Visualization: Standard Deviation ($SD$) vs. Standard Error ($SEM$)}
+  \begin{center}
+    \includegraphics[height=3.4cm]{fig00_distributions_sd_sem.png}
+  \end{center}
+  \vspace{-1mm}
+  \begin{takeawaybox}{Visual Distinction}
+    \textbf{Left (SD):} Individual biological dispersion ($\pm 1 SD$ covers $68\%$, $\pm 2 SD$ covers $95\%$).\\
+    \textbf{Right (SEM):} Sampling distribution of the mean narrows drastically as $n$ grows ($\propto 1/\sqrt{n}$).
+  \end{takeawaybox}
+\end{frame}
+
+% Slide 21
+\begin{frame}{Robust Indicators: Quartiles \& Interquartile Range ($IQR$)}
+  \begin{conceptbox}{Definition of Quartiles \& Central 50\% of Individuals}
+    Quartiles split the ordered distribution into 4 quarters:
+    $Q_1$ (25\%), $Q_2$ (Median, 50\%), $Q_3$ (75\%).
+    \begin{equation*}
+      \mathbf{IQR} = Q_3 - Q_1 \quad (\text{Interquartile Range: spans the central 50\% of observations})
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{biobox}{Laboratory Application}
+    Like the median, the $IQR$ is \textbf{insensitive to outliers}. It is the mandatory indicator for summarizing non-normal data: $\text{Median} \ [Q_1 \ ; \ Q_3]$.
+  \end{biobox}
+\end{frame}
+
+% Slide 22
+\begin{frame}{Analytical Repeatability: Coefficient of Variation ($CV\%$)}
+  \begin{conceptbox}{Relative Dispersion Formula}
+    The coefficient of variation expresses the standard deviation as a percentage of the mean:
+    \begin{equation*}
+      \mathbf{CV\%} = \frac{SD}{\bar{x}} \times 100\% = \frac{s}{\bar{x}} \times 100\%
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{biobox}{Acceptance Criteria under Good Laboratory Practices (GLP)}
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item \textbf{$CV < 5\%$:} Spectrophotometric or colorimetric assay with excellent repeatability.
+      \item \textbf{$CV < 10\%$:} Validated ELISA immunoassay.
+      \item \textbf{$CV > 15\%$:} Unacceptable analytical imprecision: pipetting or calibration defect.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% Slide 23
+\begin{frame}{HD Visualization: Complete Anatomy of Tukey's Boxplot}
+  \begin{center}
+    \includegraphics[height=3.4cm]{fig00_boxplots_outliers_tukey.png}
+  \end{center}
+  \vspace{-1mm}
+  \begin{takeawaybox}{Tukey's Mathematical Outlier Detection Rule}
+    \textbf{Whiskers:} $\text{Lower Fence} = Q_1 - 1.5 \times IQR$, \quad $\text{Upper Fence} = Q_3 + 1.5 \times IQR$.\\
+    Any biological data point beyond the whiskers is a potential \textbf{outlier} requiring investigation.
+  \end{takeawaybox}
+\end{frame}
+
+% =============================================================
+% SECTION 4: PROBABILITY FOUNDATIONS IN BIOLOGY
+% =============================================================
+\section{Probability Foundations and Biological Diagnostics}
+
+% Slide 24
+\begin{frame}{What Is a Probability in the Life Sciences?}
+  \begin{conceptbox}{Kolmogorov's Frequentist Approach}
+    The probability $P(A)$ of a biological event represents its limiting relative frequency when an experiment is repeated a large number of times:
+    \begin{equation*}
+      P(A) = \lim_{n \to \infty} \frac{n_A}{n}, \qquad 0 \le P(A) \le 1, \qquad P(\Omega) = 1
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{biobox}{Application: Viral Vector Transfection Efficiency}
+    Out of 1000 cells exposed to a GFP lentivirus, 720 emit green fluorescence:
+    \begin{equation*}
+      P(\text{Successful Transfection}) = \frac{720}{1000} = 0.72 \quad (72\%)
+    \end{equation*}
+  \end{biobox}
+\end{frame}
+
+% Slide 25
+\begin{frame}{Conditional Probabilities \& Genetic Independence}
+  \begin{conceptbox}{Mathematical Definition of Conditioning}
+    Conditional probability $P(A \mid B)$ is the probability that $A$ occurs given that $B$ has already occurred:
+    \begin{equation*}
+      P(A \mid B) = \frac{P(A \cap B)}{P(B)} \qquad \iff \qquad P(A \cap B) = P(A \mid B) \cdot P(B)
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{biobox}{Mendelian Independence in Genetics}
+    Two events $A$ and $B$ are \textbf{independent} if the occurrence of $B$ does not affect $A$:
+    \begin{equation*}
+      P(A \mid B) = P(A) \qquad \iff \qquad P(A \cap B) = P(A) \times P(B)
+    \end{equation*}
+    \textit{Example:} Independent assortment of 2 genes on 2 separate chromosomes (Mendel's 3\textsuperscript{rd} law).
+  \end{biobox}
+\end{frame}
+
+% Slide 26
+\begin{frame}{Bayes' Theorem at the Heart of Biological Diagnostics}
+  \begin{conceptbox}{The Fundamental Probabilistic Inversion}
+    The clinician asks: what is the probability of being diseased given a positive ELISA test?
+    \begin{equation*}
+      \resizebox{0.92\linewidth}{!}{$\mathbf{P(D \mid +)} = \frac{P(+ \mid D) \cdot P(D)}{P(+)} = \frac{\text{\color{BioTeal}Sensitivity} \times \text{\color{BioNavy}Prevalence}}{\text{\color{BioTeal}Sensitivity} \times \text{\color{BioNavy}Prevalence} + (1 - \text{\color{BioGreen}Specificity}) \times (1 - \text{\color{BioNavy}Prevalence})}$}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{biobox}{Key Analytical Performance Indicators}
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item \textbf{Sensitivity ($Se$):} $P(+ \mid D)$ $\implies$ ability to detect true diseased cases.
+      \item \textbf{Specificity ($Sp$):} $P(- \mid \bar{D})$ $\implies$ ability to correctly classify healthy subjects as negative.
+      \item \textbf{PPV:} $P(D \mid +)$ $\implies$ Positive Predictive Value (probability of disease given a positive test).
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% Slide 27
+\begin{frame}{HD Visualization: ELISA Diagnostic Tree \& PPV Calculation}
+  \begin{center}
+    \includegraphics[height=3.4cm]{fig00_bayes_diagnostic_elisa.png}
+  \end{center}
+  \vspace{-1mm}
+  \begin{takeawaybox}{Analysis of the False-Positive Catastrophe}
+    Among 10,000 individuals tested for a rare disease ($1\%$) with $Se = 99\%$ and $Sp = 95\%$: \\
+    True Positives = $99$, but False Positives = $495$ healthy subjects testing positive!\\
+    $\implies \text{PPV} = 99 / (99 + 495) = \mathbf{16.7\%}$ only! Over 5 out of 6 positive tests are false.
+  \end{takeawaybox}
+\end{frame}
+
+% Slide 28
+\begin{frame}{The Rare Disease Paradox in Clinical Screening}
+  \begin{conceptbox}{Why Does a 99\% Test Fail on a Rare Disease?}
+    When prevalence is very low ($P(D) < 1\%$), the vast majority of the population is healthy ($>99\%$).\\
+    Even with a $1\%$ false-positive rate, that rate applies to a giant reservoir of healthy individuals!\\
+    The absolute count of false positives then completely overwhelms the few true patients.
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{biobox}{Immediate Pedagogical Consequence}
+    Never conduct mass untargeted screening without prior selection of at-risk subjects (clinical symptoms raising pre-test prevalence).
+  \end{biobox}
+\end{frame}
+
+% =============================================================
+% SECTION 5: MAJOR PROBABILITY DISTRIBUTIONS IN BIOLOGY
+% =============================================================
+\section{Major Probability Distributions and Central Limit Theorem}
+
+% Slide 29
+\begin{frame}{The Binomial Distribution $\mathcal{B}(n, p)$: Bernoulli Trials}
+  \begin{conceptbox}{Modeling Discrete Binary Events (Success / Failure)}
+    When a binary experiment with probability $p$ is repeated $n$ times independently:
+    \begin{equation*}
+      P(X = k) = \binom{n}{k} p^k (1 - p)^{n - k}, \qquad \mathbb{E}(X) = n \cdot p, \qquad \mathbb{V}(X) = n \cdot p \cdot (1 - p)
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{biobox}{Key Laboratory Examples}
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item Number of positive wells on a limiting-dilution PCR plate ($n=96, p=0.25$).
+      \item Survival rate of a cell culture after 48h exposure to a cytotoxic agent.
+      \item Mendelian inheritance of a lethal recessive allele ($p=0.25$).
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% Slide 30
+\begin{frame}{The Poisson Distribution $\mathcal{P}(\lambda)$: Rare Events}
+  \begin{conceptbox}{Counting Rare Events Across Space or Time}
+    For independent events occurring at a constant average rate $\lambda > 0$:
+    \begin{equation*}
+      P(X = k) = \frac{\lambda^k \cdot e^{-\lambda}}{k!} \qquad \text{with} \quad \mathbb{E}(X) = \lambda \quad \text{and} \quad \mathbb{V}(X) = \lambda
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{biobox}{Applications in Microbiology \& Genetics}
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item Number of bacterial colonies (CFU) counted per agar plate.
+      \item Number of spontaneous mutations arising per million base pairs.
+      \item \textbf{Warning:} If observed variance markedly exceeds the mean ($s^2 > \lambda$), overdispersion is present (cell clumping or faulty pipetting).
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% Slide 31
+\begin{frame}{HD Visualization: Discrete Distributions — Binomial vs. Poisson}
+  \begin{center}
+    \includegraphics[height=3.4cm]{fig00_poisson_binomial.png}
+  \end{center}
+  \vspace{-1mm}
+  \begin{takeawaybox}{Conceptual Difference}
+    \textbf{Left (Binomial):} Sample size $n$ fixed in advance (e.g., 20 wells). Bounded between 0 and $n$.\\
+    \textbf{Right (Poisson):} No fixed upper bound $n$; counts occurrences over a continuum.
+  \end{takeawaybox}
+\end{frame}
+
+% Slide 32
+\begin{frame}{The Gaussian Normal Distribution $\mathcal{N}(\mu, \sigma^2)$: Queen of Distributions}
+  \begin{conceptbox}{Symmetric Bell-Shaped Continuous Probability Density}
+    A continuous variable $X$ follows a normal distribution with mean $\mu$ and variance $\sigma^2$ if:
+    \begin{equation*}
+      f(x) = \frac{1}{\sigma \sqrt{2\pi}} \exp\left( -\frac{1}{2} \left(\frac{x - \mu}{\sigma}\right)^2 \right)
+    \end{equation*}
+    It is strictly symmetric around its unique peak $\mu$ ($\text{Mean} = \text{Median} = \text{Mode}$).
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{biobox}{Why Does Nature Favor the Normal Distribution?}
+    Any biological quantity resulting from the sum of many small independent factors (multiple genes, nutrients) naturally adopts a Gaussian shape.
+  \end{biobox}
+\end{frame}
+
+% Slide 33
+\begin{frame}{The 68\% -- 95\% -- 99.7\% Empirical Rule \& Z-Score}
+  \begin{conceptbox}{Fundamental Areas Under the Gaussian Curve}
+    For any normal variable:
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item $[\mu - 1\sigma \,;\, \mu + 1\sigma]$ contains exactly $\mathbf{68.27\%}$ of the population.
+      \item $[\mu - 2\sigma \,;\, \mu + 2\sigma]$ contains $\mathbf{95.45\%}$ ($\pm 1.96\sigma$ contains exactly $\mathbf{95.00\%}$).
+      \item $[\mu - 3\sigma \,;\, \mu + 3\sigma]$ contains $\mathbf{99.73\%}$ of individuals.
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{biobox}{Standardization: The Z-Score}
+    The transformation $Z = \frac{X - \mu}{\sigma}$ standardizes any measurement to $\mathcal{N}(0, 1)$.\\
+    A patient with $Z > +2$ lies in the upper $2.5\%$ tail (suspect abnormal value).
+  \end{biobox}
+\end{frame}
+
+% Slide 34
+\begin{frame}{The Central Limit Theorem (CLT): The Miracle of Statistics}
+  \begin{conceptbox}{Fundamental Statement of the Central Limit Theorem}
+    Let an independent sample be drawn from a population with mean $\mu$ and finite variance $\sigma^2$, \textbf{regardless of its original distribution} (skewed, exponential, discrete):
+    \begin{equation*}
+      \text{When } n \ge 30, \qquad \mathbf{\bar{X}_n \sim \mathcal{N}\left(\mu, \ \frac{\sigma^2}{n}\right)}
+    \end{equation*}
+    The distribution of \textbf{sample means} converges toward a normal distribution!
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{takeawaybox}{Practical Consequence}
+    Even when individual cells are skewed, the mean of an animal group ($n \ge 30$) is normal, justifying parametric statistical tests.
+  \end{takeawaybox}
+\end{frame}
+
+% Slide 35
+\begin{frame}{HD Visualization: The Central Limit Theorem in Action}
+  \begin{center}
+    \includegraphics[height=3.4cm]{fig00_central_limit_theorem.png}
+  \end{center}
+  \vspace{-1mm}
+  \begin{takeawaybox}{Numerical Demonstration}
+    \textbf{Left:} Skewed exponential starting population ($n=1$).\\
+    \textbf{Center:} Means of 5 measurements ($n=5$) already become noticeably bell-shaped.\\
+    \textbf{Right:} For $n=30$, sample means match the theoretical normal curve!
+  \end{takeawaybox}
+\end{frame}
+
+% Slide 36
+\begin{frame}{Derived Sampling Distributions: $\chi^2$, Student's $t$, Fisher's $F$}
+  \begin{conceptbox}{The 3 Mathematical Tools Derived from the Normal Distribution}
+    These three distributions form the foundation of all inferential tests:
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{center}
+    \resizebox{0.96\linewidth}{!}{%
+    \begin{tabular}{lp{5.2cm}p{7.2cm}}
+      \toprule
+      \textbf{Distribution} & \textbf{Definition} & \textbf{Key Use in Biochemistry} \\
+      \midrule
+      \textbf{Chi-square ($\chi^2_\nu$)} & Sum of squares of $\nu$ normal variables. & Genetic goodness-of-fit (Mendel), contingency, variances. \\
+      \textbf{Student's ($t_\nu$)} & Mean divided by its estimated standard error. & Comparing 2 means when $\sigma$ is unknown. \\
+      \textbf{Fisher's ($F_{\nu_1, \nu_2}$)} & Ratio of two independent variance estimates. & Comparing variances and core statistic of \textbf{ANOVA}. \\
+      \bottomrule
+    \end{tabular}%
+    }
+  \end{center}
+\end{frame}
+
+% =============================================================
+% SECTION 6: STATISTICAL INFERENCE & CONFIDENCE INTERVALS
+% =============================================================
+\section{Statistical Inference and 95\% Confidence Intervals}
+
+% Slide 37
+\begin{frame}{The Fundamental Principle of Statistical Estimation}
+  \begin{conceptbox}{From Point Estimate to Confidence Region}
+    A mean calculated from 10 rats ($\bar{x} = 2.45\,\text{g/L}$) is a point estimate that will never exactly equal the true species value $\mu$.\\
+    Statistics replaces a point estimate with a \textbf{plausibility interval}:
+    \begin{equation*}
+      \text{\textbf{95\% Confidence Interval}} = \left[ \bar{x} - \text{Margin of Error} \ ; \ \bar{x} + \text{Margin of Error} \right]
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{biobox}{Exact Frequentist Definition}
+    If 100 laboratories repeat the experiment and compute their 95\% CI, \textbf{on average 95 intervals will capture the true mean $\mu$}, and 5 will miss it.
+  \end{biobox}
+\end{frame}
+
+% Slide 38
+\begin{frame}{Mathematical Construction of the 95\% Confidence Interval}
+  \begin{conceptbox}{Formula Based on Student's $t$-Distribution}
+    When the true population variance is unknown:
+    \begin{equation*}
+      \mathbf{CI_{95\%}} = \left[ \mathbf{\bar{x}} - t_{0.05/2, \, n-1} \cdot \frac{s}{\sqrt{n}} \quad ; \quad \mathbf{\bar{x}} + t_{0.05/2, \, n-1} \cdot \frac{s}{\sqrt{n}} \right]
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Worked Example: Serum Catalase ($N=25$)}
+    $\bar{x} = 142.0\,\text{U/mg}, s = 20.0\,\text{U/mg} \implies SEM = 20/\sqrt{25} = 4.0\,\text{U/mg}$.\\
+    For $24\,\text{df}$ at the $5\%$ level, the table gives $t_{0.025, \, 24} = 2.064$:
+    \begin{equation*}
+      CI_{95\%} = [142.0 - 2.064 \times 4.0 \ ; \ 142.0 + 2.064 \times 4.0] = [\mathbf{133.74} \ ; \ \mathbf{150.26}\,\text{U/mg}]
+    \end{equation*}
+    95\% confident that true population activity lies between 133.7 and 150.3 U/mg.
+  \end{biobox}
+\end{frame}
+
+% Slide 39
+\begin{frame}{HD Visualization: Simulation of 25 Confidence Intervals (95\%)}
+  \begin{center}
+    \includegraphics[height=3.4cm]{fig00_confidence_intervals_simulation.png}
+  \end{center}
+  \vspace{-1mm}
+  \begin{takeawaybox}{Visual Analysis}
+    \textbf{Left:} 24 green intervals successfully capture $\mu = 100$. The 13\textsuperscript{th} in red misses $\mu$ (expected 5\% chance error).\\
+    \textbf{Right:} As sample size $N$ grows, uncertainty narrows in proportion to $1/\sqrt{N}$.
+  \end{takeawaybox}
+\end{frame}
+
+% Slide 40
+\begin{frame}{Golden Rule: Confidence Intervals \& Decision Making}
+  \begin{conceptbox}{How to Judge a Difference Without Even Running a $t$-Test?}
+    Visual inspection of two confidence intervals allows immediate assessment:
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{itemize}\setlength{\itemsep}{2pt}
+    \item \textbf{\color{BioGreen}No overlap between the two 95\% CIs:} The difference is \textbf{statistically significant} at $p < 0.05$.
+    \item \textbf{\color{BioNavy}Moderate overlap between 95\% CIs:} A formal test (Student's $t$) is required to obtain the exact $p$-value.
+    \item \textbf{\color{BioRed}95\% CI of the difference contains 0:} The treatment effect is not statistically significant.
+  \end{itemize}
+  \vspace{1.5mm}
+  \begin{takeawaybox}{Editorial Recommendation}
+    \textit{Nature} and \textit{Science} require 95\% CIs because they convey both \textbf{significance} and \textbf{effect size}.
+  \end{takeawaybox}
+\end{frame}
+
+% =============================================================
+% SECTION 7: HYPOTHESIS TESTING LOGIC & P-VALUE
+% =============================================================
+\section{Hypothesis Testing Logic and p-value}
+
+% Slide 41
+\begin{frame}{Proof by Contradiction in Statistical Testing}
+  \begin{conceptbox}{The Fundamental Neyman-Pearson Framework}
+    Science proceeds by \textbf{falsification and proof by contradiction}:
+    \begin{itemize}\setlength{\itemsep}{1.5pt}
+      \item \textbf{Null Hypothesis ($H_0$):} The treatment has no real effect ($\mu_{\text{Treated}} = \mu_{\text{Control}}$).
+      \item \textbf{Alternative Hypothesis ($H_1$):} The treatment alters the response ($\mu_{\text{Treated}} \neq \mu_{\text{Control}}$).
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{takeawaybox}{Procedure}
+    We compute the probability of observing our data \textbf{assuming $H_0$ is true}. If this probability falls below the critical threshold $\alpha = 0.05$, we deem $H_0$ implausible and \textbf{reject it in favor of $H_1$}.
+  \end{takeawaybox}
+\end{frame}
+
+% Slide 42
+\begin{frame}{Decision Matrix: $\alpha$, $\beta$ Risks and Statistical Power ($1-\beta$)}
+  \begin{conceptbox}{The 4 Possible Outcomes of Any Statistical Test}
+    The biologist's decision is confronted with biological ground truth:
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{center}
+    \resizebox{0.94\linewidth}{!}{%
+    \begin{tabular}{lcc}
+      \toprule
+      \textbf{Decision Taken} & \textbf{$H_0$ True (No effect)} & \textbf{$H_1$ True (Real effect)} \\
+      \midrule
+      \textbf{Reject $H_0$ (Effect concluded)} & \textbf{\color{BioRed}Type I Error ($\alpha$)} & \textbf{\color{BioGreen}Correct Decision (Power $1-\beta$)} \\
+      & False Positive (threshold fixed at 5\%) & True effect detected (target $\ge 80\%$) \\
+      \midrule
+      \textbf{Fail to reject $H_0$ (No effect)} & \textbf{\color{BioGreen}Correct Decision ($1-\alpha$)} & \textbf{\color{BioAmber}Type II Error ($\beta$)} \\
+      & Specificity (95\%) & False Negative (missed effect) \\
+      \bottomrule
+    \end{tabular}%
+    }
+  \end{center}
+  \vspace{1.5mm}
+  \begin{biobox}{Application}
+    \textbf{$\alpha$ Error:} Declaring an inactive molecule effective. \textbf{$\beta$ Error:} Abandoning a promising drug due to too few rats.
+  \end{biobox}
+\end{frame}
+
+% Slide 43
+\begin{frame}{HD Visualization: $H_0$ and $H_1$ Distributions, Risks \& Power}
+  \begin{center}
+    \includegraphics[height=3.4cm]{fig00_hypothesis_testing_alpha_beta.png}
+  \end{center}
+  \vspace{-1mm}
+  \begin{takeawaybox}{Visual Decision Analysis}
+    \textbf{Red Region ($\alpha = 5\%$):} Right tail under $H_0$ (wrongful rejection).\\
+    \textbf{Orange Region ($\beta$):} Under $H_1$ to the left of the threshold (failure to detect).\\
+    \textbf{Green Region ($1-\beta$):} Under $H_1$ beyond the threshold (actual statistical power).
+  \end{takeawaybox}
+\end{frame}
+
+% Slide 44
+\begin{frame}{Rigorous Demystification of the $p$-value}
+  \begin{conceptbox}{Exact Definition by the American Statistical Association (ASA)}
+    The $p$-value is the probability of obtaining a result at least as extreme as the one observed, \textbf{assuming $H_0$ is strictly true}:
+    \begin{equation*}
+      p\text{-value} = P(\text{Observed or more extreme data} \mid H_0 \text{ true})
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{warnbox}{The 3 Fatal Pitfalls to Avoid}
+    \begin{enumerate}\setlength{\itemsep}{1.5pt}
+      \item \textbf{False:} ``$p = 0.03$ means a $97\%$ chance the drug works''. $\implies$ $p$ NEVER quantifies $P(H_1)$!
+      \item \textbf{False:} ``$p = 0.03$ means a $3\%$ chance that $H_0$ is true''. $\implies$ $H_0$ is not a random variable!
+      \item \textbf{False:} ``$p = 0.08$ proves equivalence''. $\implies$ Absence of evidence is not evidence of absence!
+    \end{enumerate}
+  \end{warnbox}
+\end{frame}
+
+% Slide 45
+\begin{frame}{Statistical Significance ($p < 0.05$) vs. Biological Relevance}
+  \begin{conceptbox}{The Large Sample Size Paradox}
+    Since $t = \frac{\bar{x}_1 - \bar{x}_2}{s / \sqrt{n}}$, as $n \to \infty$, $t \to \infty$ and $p \to 0$!\\
+    With $100\,000$ mice, a tiny blood glucose difference ($0.001\,\text{g/L}$) yields $p < 0.0001$ despite zero biological interest.
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{biobox}{The Solution: Quantify Effect Size (Cohen's $d$)}
+    \begin{equation*}
+      \mathbf{d = \frac{\bar{x}_1 - \bar{x}_2}{SD_{\text{pooled}}}} \qquad (d=0.2 \text{: small}, \quad d=0.5 \text{: medium}, \quad d \ge 0.8 \text{: large})
+    \end{equation*}
+    Always report the $p$-value alongside the effect size and confidence interval.
+  \end{biobox}
+\end{frame}
+
+% =============================================================
+% SECTION 8: TEST ASSUMPTIONS & DECISION TREE
+% =============================================================
+\section{Test Assumptions and Universal Decision Tree}
+
+% Slide 46
+\begin{frame}{The 3 Mandatory Assumptions of Parametric Tests}
+  \begin{conceptbox}{The Prior Mathematical Contract}
+    Before running a $t$-test, ANOVA, or regression:
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{enumerate}\setlength{\itemsep}{2pt}
+    \item \textbf{\color{BioNavy}Independence of Measurements:} No pseudoreplication (controlled via randomization).
+    \item \textbf{\color{BioTeal}Normality of Residuals:} Gaussian distribution.\\
+      $\implies$ Checked via \textbf{Shapiro-Wilk} test ($p > 0.05$ required) and Q-Q plot.
+    \item \textbf{\color{BioAmber}Homoscedasticity:} Equal variances across groups.\\
+      $\implies$ Checked via \textbf{Levene's} test ($p > 0.05$ required).
+  \end{enumerate}
+\end{frame}
+
+% Slide 47
+\begin{frame}{What to Do When Assumptions Are Violated?}
+  \begin{conceptbox}{Two Available Strategies}
+    If your laboratory data violate normality or equality of variances:
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{itemize}\setlength{\itemsep}{2pt}
+    \item \textbf{Option A: Mathematical Transformation}
+      \begin{itemize}
+        \item Right-skewed data (concentrations, cytokines): $\mathbf{Y' = \log_{10}(Y)}$.
+        \item Count data (Poisson): $\mathbf{Y' = \sqrt{Y}}$.
+        \item Proportions or percentages: $\mathbf{Y' = \arcsin(\sqrt{Y})}$.
+      \end{itemize}
+    \item \textbf{Option B: Non-Parametric Tests (Rank-Based)}
+      \begin{itemize}
+        \item Replace raw values with their sorted ranks ($1^{\text{st}}, 2^{\text{nd}}, \dots$).
+        \item Completely insensitive to skewness and outliers.
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+% Slide 48
+\begin{frame}{HD Visualization: Universal Decision Tree for Biological Tests}
+  \begin{center}
+    \includegraphics[height=3.4cm]{fig00_decision_tree_tests.png}
+  \end{center}
+  \vspace{-1mm}
+  \begin{takeawaybox}{Instant Selection Rule}
+    \textbf{2 Independent Groups:} Student's $t$ (Parametric) $\longleftrightarrow$ Mann-Whitney $U$ (Non-Parametric).\\
+    \textbf{$\ge 3$ Groups:} ANOVA (Parametric) $\longleftrightarrow$ Kruskal-Wallis (Non-Parametric).
+  \end{takeawaybox}
+\end{frame}
+
+% Slide 49
+\begin{frame}{Roadmap of the Applied Biostatistics Course}
+  \begin{conceptbox}{Pedagogical Progression of the Next 7 Chapters}
+    Building on the variability, inference, and hypothesis concepts acquired in Chapter 0:
+  \end{conceptbox}
+  \vspace{1.5mm}
+  \begin{itemize}\setlength{\itemsep}{1.5pt}
+    \item \textbf{Chapter 1: Two-Way Crossed ANOVA} $\implies$ Drug interactions and synergies.
+    \item \textbf{Chapter 2: Nested ANOVA} $\implies$ Controlling for bioreactors and replicates.
+    \item \textbf{Chapter 3: Linear Regression} $\implies$ Calibration curves (Bradford), LOD / LOQ limits.
+    \item \textbf{Chapter 4: Nonlinear Regression} $\implies$ Michaelis-Menten and 4PL sigmoidal models.
+    \item \textbf{Chapter 5: Principal Component Analysis (PCA)} $\implies$ Omics and dimensionality reduction.
+    \item \textbf{Chapter 6: Hierarchical Cluster Analysis (HCA)} $\implies$ Dendrograms.
+    \item \textbf{Chapter 7: Advanced Interpretation \& Graphical Reporting} $\implies$ International publications.
+  \end{itemize}
+\end{frame}
+
+% -------------------------------------------------------------
+% Slide 50: Closing
+% -------------------------------------------------------------
+\begin{frame}[plain]
+  \begin{center}
+    \vspace{1.5cm}
+    {\Huge\color{BioNavy}\textbf{Thank you for your attention!}}\\[0.8cm]
+    {\large\color{BioTeal}\textbf{Next: Tutorial Sheet (Series 00) \& Python Practicals}}\\[0.5cm]
+    \rule{0.5\linewidth}{1pt}\\[0.5cm]
+    {\small\color{BioDark}Official Portal \& Interactive Simulator:\\
+    \textbf{\url{https://hosniadilemp-a11y.github.io/BioStat/}}}\\[0.4cm]
+    {\footnotesize\color{BioDark!70}Dr. Sarra BENMOUMOU-HOSNI --- University of Boumerdes (UMBB)}
+  \end{center}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,1253 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{../common/beamer_theme_bio_en}
+\graphicspath{{../figures_en/}}
+
+\title{\textbf{Applied Biostatistics \& Modeling of Living Systems}}
+\subtitle{Chapter I: Two-Way Crossed Analysis of Variance (ANOVA) \& Interactions}
+\author{\textbf{Dr. Sarra BENMOUMOU-HOSNI}}
+\institute{
+  Faculty of Sciences --- Department of Biology\\
+  Master 2: Applied Biochemistry\\
+  Course: Biostatistics\\
+  \textbf{M'Hamed Bougara University of Boumerdes (UMBB)}
+}
+\date{Academic Year 2026 -- 2027}
+
+% Automatic transition slide between sections (Full screen without overflow)
+\AtBeginSection[]{
+  \begin{frame}[plain]
+    \vspace{1mm}
+    \begin{tcolorbox}[colback=BioNavy,coltext=white,boxrule=0pt,arc=2mm,left=6pt,right=6pt,top=2pt,bottom=2pt]
+      \centering\bfseries\small Course Pedagogical Roadmap
+    \end{tcolorbox}
+    \vspace{0.5mm}
+    {\scriptsize\tableofcontents[currentsection, hideothersubsections]}
+  \end{frame}
+}
+
+\begin{document}
+
+% --- Title Page ---
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% --- General Outline ---
+\begin{frame}{Detailed Outline of Chapter I}
+  \tableofcontents
+\end{frame}
+
+% ========================================================
+\section{Motivation \& Design of Crossed Factorial Experiments}
+% ========================================================
+
+\begin{frame}{Why Test Two Factors Simultaneously?}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{warnbox}{The ``One-Factor-at-a-Time'' (OFAT) Trap}
+        \small
+        The classical approach tested the antioxidant molecule and genotype separately.\\
+        \textbf{Major limitations:}
+        \begin{itemize}
+          \item Ignores combined effects (\textbf{synergy} or \textbf{antagonism}).
+          \item Multiplies sacrificed animals (against the 3Rs).
+          \item Inflates the family-wise Type I error rate $\alpha$.
+        \end{itemize}
+      \end{warnbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{The Power of Factorial Designs}
+        \small
+        In biomedical research, mechanisms are intertwined:
+        \begin{itemize}
+          \item Drug efficacy depending on \textbf{sex} or \textbf{genotype}.
+          \item Enzyme activity governed by \textbf{pH} and \textbf{temperature}.
+          \item Cell survival as a function of \textbf{dose} and \textbf{time}.
+        \end{itemize}
+        $\implies$ Two-way ANOVA tests variables and their synergy \textbf{simultaneously} in a single optimized design.
+      \end{conceptbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Structure of a Balanced Crossed Factorial Design ($I \times J$)}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{Definition of a Balanced Crossed Design}
+        \small
+        In a \textbf{crossed factorial design ($A \times B$)}:
+        \begin{itemize}
+          \item Factor A: $I$ levels; Factor B: $J$ levels.
+          \item \textbf{Complete crossing:} $I \times J$ combinations tested.
+          \item \textbf{Balanced design:} $K$ identical replicates per group.
+          \item \textbf{Total sample size:} $N = I \cdot J \cdot K$ subjects.
+        \end{itemize}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{biobox}{Concrete Laboratory Example}
+        \small
+        Preclinical study of a hepatoprotective agent:
+        \begin{itemize}
+          \item \textbf{Factor A (Dose):} $I = 3$ (Control, 50, 100 mg/kg).
+          \item \textbf{Factor B (Genotype):} $J = 2$ (WT vs. $db/db$).
+          \item $K = 5$ mice per condition $\implies 6$ groups.
+          \item \textbf{Total sample size:} $N = 3 \times 2 \times 5 = 30$ mice.
+        \end{itemize}
+      \end{biobox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept 1: The Main Effect of Factor A}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{Statistical Definition}
+        \small
+        The \textbf{Main Effect} of A measures the average impact of A averaged across all levels of B:
+        \begin{equation*}
+          \alpha_i = \bar{Y}_{i\cdot\cdot} - \bar{Y}_{\dots} \quad \left(\sum_{i=1}^I \alpha_i = 0\right)
+        \end{equation*}
+        \textbf{Null hypothesis tested:}
+        \begin{equation*}
+          H_0^{(A)} : \alpha_1 = \dots = \alpha_I = 0
+        \end{equation*}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{biobox}{Biological Interpretation}
+        \small
+        \textbf{Question asked:} \textit{``Overall, does the treatment alter lipid peroxidation, regardless of genetic status?''}
+        \begin{itemize}
+          \item If $H_0^{(A)}$ is true: no average treatment effect.
+          \item If $H_0^{(A)}$ is rejected ($p \le 0.05$): at least one dose differs significantly from the others.
+        \end{itemize}
+      \end{biobox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept 2: The Main Effect of Factor B}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{Statistical Definition}
+        \small
+        The \textbf{Main Effect} of B quantifies the average deviation attributable to Factor B:
+        \begin{equation*}
+          \beta_j = \bar{Y}_{\cdot j\cdot} - \bar{Y}_{\dots} \quad \left(\sum_{j=1}^J \beta_j = 0\right)
+        \end{equation*}
+        \textbf{Null hypothesis tested:}
+        \begin{equation*}
+          H_0^{(B)} : \beta_1 = \dots = \beta_J = 0
+        \end{equation*}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{biobox}{Biological Interpretation}
+        \small
+        \textbf{Question asked:} \textit{``Independently of treatment, do diabetic mice exhibit different basal oxidative stress than healthy mice?''}
+        \begin{itemize}
+          \item If $H_0^{(B)}$ is true: the mutation does not alter the average biomarker level.
+          \item If $H_0^{(B)}$ is rejected ($p \le 0.05$): genotype creates a significant baseline difference.
+        \end{itemize}
+      \end{biobox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept 3: The Key Concept of Biological Interaction ($A \times B$)}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{Definition \& Formula}
+        \small
+        An \textbf{interaction} exists when the effect of Factor A \textbf{depends on the level of Factor B}:
+        \begin{equation*}
+          (\alpha\beta)_{ij} = \bar{Y}_{ij\cdot} - (\bar{Y}_{\dots} + \alpha_i + \beta_j)
+        \end{equation*}
+        $(\alpha\beta)_{ij}$ quantifies the departure unexplained by simple addition of main effects.
+        \begin{equation*}
+          H_0^{(AB)} : \text{All } (\alpha\beta)_{ij} = 0
+        \end{equation*}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{biobox}{Example in Pharmacology}
+        \small
+        \begin{itemize}
+          \item A polyphenolic extract reduces MDA by $58\%$ in diabetic mice ($db/db$).
+          \item Yet it has no measurable effect ($0\%$) in healthy controls (WT).
+          \item $\implies$ Therapeutic efficacy \textbf{interacts} with pathological status.
+          \item Simple addition $A + B$ fails to predict the response!
+        \end{itemize}
+      \end{biobox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept 4: Biological Synergy vs. Antagonism}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{biobox}{1. Synergy (Positive Interaction)}
+        \small
+        The combined effect is \textbf{greater} than the sum of isolated effects:
+        \begin{equation*}
+          \text{Effect}(A + B) > \text{Effect}(A) + \text{Effect}(B)
+        \end{equation*}
+        \textbf{Biomedical example:}
+        \begin{itemize}
+          \item $\beta$-lactam alone: $20\%$ lysis.
+          \item Enzyme inhibitor alone: $0\%$ lysis.
+          \item Combination of both: $95\%$ lysis!
+        \end{itemize}
+      \end{biobox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{warnbox}{2. Antagonism (Negative Interaction)}
+        \small
+        The presence of one factor \textbf{inhibits} the action of the other factor:
+        \begin{equation*}
+          \text{Effect}(A + B) < \text{Effect}(A) + \text{Effect}(B)
+        \end{equation*}
+        \textbf{Biochemical example:}
+        \begin{itemize}
+          \item An allosteric activator loses its stimulatory action if a competitive inhibitor blocks the active site.
+        \end{itemize}
+      \end{warnbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept 5: Visual Interpretation of Interaction Profiles}
+  \begin{center}
+    \includegraphics[width=0.62\linewidth, height=3.2cm, keepaspectratio]{../figures_en/fig01_interaction_profiles.png}
+  \end{center}
+  \vspace{-2mm}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \textbf{\small\color{BioNavy}Parallel Profiles $\implies$ Pure Additivity}
+      \begin{itemize}\small
+        \item Dose effect is identical regardless of genotype.
+        \item Formal absence of interaction ($p > 0.05$).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \textbf{\small\color{BioRed}Crossing Profiles $\implies$ Strong Interaction}
+      \begin{itemize}\small
+        \item Dose response differs depending on genotype.
+        \item Highly significant interaction ($p \le 0.05$).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept 6: Model Typology (Fixed, Random, Mixed)}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.32\linewidth}
+      \begin{conceptbox}{Model I: Fixed Effects}
+        \begin{itemize}
+          \item Experimenter deliberately chooses the levels (e.g., Doses $0, 50, 100\,\text{mg/kg}$).
+          \item Conclusions apply \textbf{exclusively} to these specific levels.
+          \item \textbf{Standard case in biochemistry.}
+        \end{itemize}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.34\linewidth}
+      \begin{conceptbox}{Model II: Random Effects}
+        \begin{itemize}
+          \item Levels are randomly drawn from an infinite pool (e.g., 4 bovine serum batches from a herd).
+          \item Goal: Estimate variance components.
+        \end{itemize}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.32\linewidth}
+      \begin{conceptbox}{Model III: Mixed Model}
+        \begin{itemize}
+          \item One fixed factor (e.g., Treatment) crossed with a random factor (e.g., Operator or Hospital).
+          \item The $F$-test denominator changes!
+        \end{itemize}
+      \end{conceptbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ========================================================
+\section{Mathematical Modeling \& Model Equations}
+% ========================================================
+
+\begin{frame}{Concept 7: Fundamental Linear Equation of Two-Way ANOVA}
+  \begin{conceptbox}{Complete Mathematical Formulation}
+    Each individual measurement $Y_{ijk}$ (biological replicate $k$ receiving level $i$ of A and level $j$ of B) is decomposed as:
+    \begin{equation*}
+      Y_{ijk} = \mu + \alpha_i + \beta_j + (\alpha\beta)_{ij} + \varepsilon_{ijk}
+    \end{equation*}
+    With $i = 1, \dots, I$; $j = 1, \dots, J$; $k = 1, \dots, K$.
+  \end{conceptbox}
+
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \textbf{\color{BioNavy}Deterministic (Structural) Part:}
+      \begin{itemize}
+        \item $\mu$: Grand biological reference mean.
+        \item $\alpha_i$: Specific effect of treatment $i$.
+        \item $\beta_j$: Specific effect of genotype $j$.
+        \item $(\alpha\beta)_{ij}$: Specific interaction between $i$ and $j$.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \textbf{\color{BioTeal}Random (Stochastic) Part:}
+      \begin{itemize}
+        \item $\varepsilon_{ijk}$: Biological residual error.
+        \item Captures micro-variations specific to each individual animal.
+        \item \textbf{Core assumption:} $\varepsilon_{ijk} \overset{\text{iid}}{\sim} \mathcal{N}(0, \sigma^2)$.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept 8: Identifiability Constraints (Why Sum = 0?)}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{The Mathematical Problem}
+        Without constraints, the linear equation has infinitely many solutions. To obtain unique estimators, we impose \textbf{zero-sum centering constraints}:
+        \begin{align*}
+          \sum_{i=1}^I \alpha_i &= 0, \quad \sum_{j=1}^J \beta_j = 0 \\
+          \sum_{i=1}^I (\alpha\beta)_{ij} &= 0 \; (\forall j), \quad \sum_{j=1}^J (\alpha\beta)_{ij} = 0 \; (\forall i)
+        \end{align*}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{biobox}{Simple Biological Interpretation}
+        \begin{itemize}
+          \item Parameters $\alpha_i$ and $\beta_j$ represent \textbf{deviations relative to the grand mean}.
+          \item If one treatment increases the response by $+4\,\mu\text{mol/g}$, the others must balance so the sum equals zero.
+          \item $(\alpha\beta)_{ij}$ measure departures from the additive model.
+        \end{itemize}
+      \end{biobox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept 9: Biological Residual Error $\varepsilon_{ijk}$ \& Background Noise}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{Mathematical Nature of the Residual}
+        Distance between an animal's measured value $Y_{ijk}$ and its theoretical group mean $\mu_{ij}$:
+        \begin{align*}
+          \varepsilon_{ijk} &= Y_{ijk} - \mu_{ij} \\
+          &= Y_{ijk} - (\mu + \alpha_i + \beta_j + (\alpha\beta)_{ij})
+        \end{align*}
+        \begin{itemize}
+          \item Zero-centered: $\mathbb{E}(\varepsilon_{ijk}) = 0$.
+          \item Constant variance: $\mathrm{Var}(\varepsilon_{ijk}) = \sigma^2$.
+        \end{itemize}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{biobox}{Experimental Meaning at the Bench}
+        Even inside the same cage, with mice of identical age, sex, and dose:
+        \begin{itemize}
+          \item Their MDA levels are never strictly identical!
+          \item This within-group divergence is the \textbf{irreducible biological noise}.
+          \item ANOVA estimates this noise via the residual mean square $MS_{\text{res}}$.
+        \end{itemize}
+      \end{biobox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept 10: The Three Null Hypotheses Tested Simultaneously}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.32\linewidth}
+      \begin{conceptbox}{1. Treatment Effect}
+        \scriptsize
+        \begin{align*}
+          H_0^{(A)} &: \alpha_1 = \dots = \alpha_I = 0 \\
+          H_1^{(A)} &: \exists i, \, \alpha_i \neq 0
+        \end{align*}
+        No average effect across the different doses.
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.34\linewidth}
+      \begin{conceptbox}{2. Genotype Effect}
+        \scriptsize
+        \begin{align*}
+          H_0^{(B)} &: \beta_1 = \dots = \beta_J = 0 \\
+          H_1^{(B)} &: \exists j, \, \beta_j \neq 0
+        \end{align*}
+        No average difference between WT and $db/db$.
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.32\linewidth}
+      \begin{conceptbox}{3. Interaction}
+        \scriptsize
+        \begin{align*}
+          H_0^{(AB)} &: (\alpha\beta)_{ij} = 0 \; (\forall i, j) \\
+          H_1^{(AB)} &: \exists (i, j), \, (\alpha\beta)_{ij} \neq 0
+        \end{align*}
+        Strictly additive effects (parallel profiles).
+      \end{conceptbox}
+    \end{column}
+  \end{columns}
+  \vspace{1mm}
+  \begin{takeawaybox}{Complete Orthogonality}
+    \small ANOVA tests these three hypotheses \textbf{independently} in a single optimized experiment!
+  \end{takeawaybox}
+\end{frame}
+
+% ========================================================
+\section{Partitioning Sums of Squares ($SS$) \& Step-by-Step Calculations}
+% ========================================================
+
+\begin{frame}{Concept 11: General Variance Partitioning Equation}
+  \begin{conceptbox}{Principle of Exact Additivity of Sums of Squares ($SS$)}
+    Total variability measured across all animals in the experiment partitions in a \textbf{strictly additive} way into 4 independent sources:
+    \begin{equation*}
+      \mathbf{SS_{\text{Total}}} = \mathbf{SS_A} + \mathbf{SS_B} + \mathbf{SS_{AB}} + \mathbf{SS_{\text{Residual}}}
+    \end{equation*}
+  \end{conceptbox}
+
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \textbf{\color{BioNavy}Variability Explained by the Experiment:}
+      \begin{itemize}
+        \item $SS_A$: Due to the Treatment factor.
+        \item $SS_B$: Due to the Genotype factor.
+        \item $SS_{AB}$: Due to the Treatment $\times$ Genotype interaction.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \textbf{\color{BioAmber}Unexplained Variability (Biological Noise):}
+      \begin{itemize}
+        \item $SS_{\text{Residual}}$: Within-group biological noise and technical imprecision.
+        \item Serves as the comparison denominator for all Fisher $F$-tests!
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept 12: Total Sum of Squares ($SS_{\text{Total}}$)}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{Theoretical Formula}
+        \small
+        \begin{equation*}
+          SS_{\text{Total}} = \sum_{i=1}^I \sum_{j=1}^J \sum_{k=1}^K (Y_{ijk} - \bar{Y}_{\dots})^2
+        \end{equation*}
+        \begin{itemize}
+          \item Squared deviations between each measurement and the grand mean $\bar{Y}_{\dots}$.
+          \item Total sample size: $N = I \cdot J \cdot K$.
+          \item Degrees of freedom: $df_{\text{Total}} = N - 1$.
+        \end{itemize}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{takeawaybox}{Fast Computational Formula}
+        \small
+        Using the correction term $C$:
+        \begin{equation*}
+          C = \frac{T_{\dots}^2}{N}, \qquad SS_{\text{Total}} = \sum_{i, j, k} Y_{ijk}^2 - C
+        \end{equation*}
+        Where $T_{\dots} = \sum Y_{ijk}$ is the grand sum of all values in the study.
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept 13: Sum of Squares for Factor A ($SS_A$)}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{Theoretical Formula}
+        \begin{equation*}
+          SS_A = J \cdot K \cdot \sum_{i=1}^I (\bar{Y}_{i\cdot\cdot} - \bar{Y}_{\dots})^2
+        \end{equation*}
+        \begin{itemize}
+          \item Evaluates the deviation between each treatment mean $\bar{Y}_{i\cdot\cdot}$ and the grand mean.
+          \item Weighted by the number of animals receiving each treatment ($J \cdot K$).
+          \item Degrees of freedom: $df_A = I - 1$.
+        \end{itemize}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{takeawaybox}{Computational Formula via Totals}
+        Let $T_{i\cdot\cdot}$ be the sum of measurements for treatment $i$:
+        \begin{equation*}
+          SS_A = \frac{\sum_{i=1}^I T_{i\cdot\cdot}^2}{J \cdot K} - C
+        \end{equation*}
+        \textbf{Biological meaning:} Quantifies the share of variability directly attributable to overall treatment efficacy.
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept 14: Sum of Squares for Factor B ($SS_B$)}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{Theoretical Formula}
+        \begin{equation*}
+          SS_B = I \cdot K \cdot \sum_{j=1}^J (\bar{Y}_{\cdot j\cdot} - \bar{Y}_{\dots})^2
+        \end{equation*}
+        \begin{itemize}
+          \item Evaluates the deviation between each genotype mean $\bar{Y}_{\cdot j\cdot}$ and the grand mean.
+          \item Weighted by the number of animals in each genotype ($I \cdot K$).
+          \item Degrees of freedom: $df_B = J - 1$.
+        \end{itemize}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{takeawaybox}{Computational Formula via Totals}
+        Let $T_{\cdot j\cdot}$ be the sum of measurements for genotype $j$:
+        \begin{equation*}
+          SS_B = \frac{\sum_{j=1}^J T_{\cdot j\cdot}^2}{I \cdot K} - C
+        \end{equation*}
+        \textbf{Biological meaning:} Quantifies the share of variability explained by the baseline genetic status of the animals.
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept 15: Interaction Sum of Squares ($SS_{AB}$)}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{Theoretical Formula}
+        \begin{equation*}
+          SS_{AB} = K \sum_{i=1}^I \sum_{j=1}^J (\bar{Y}_{ij\cdot} - \bar{Y}_{i\cdot\cdot} - \bar{Y}_{\cdot j\cdot} + \bar{Y}_{\dots})^2
+        \end{equation*}
+        \begin{itemize}
+          \item Measures the gap between an observed cell mean $\bar{Y}_{ij\cdot}$ and that predicted by the additive model without interaction.
+          \item Degrees of freedom: $df_{AB} = (I - 1)(J - 1)$.
+        \end{itemize}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{takeawaybox}{Computational Formula by Subtraction}
+        First compute the sum of squares among the $I \times J$ subgroups ($SS_{\text{Subgroups}}$):
+        \begin{equation*}
+          SS_{\text{Subgroups}} = \frac{\sum_{i, j} T_{ij\cdot}^2}{K} - C
+        \end{equation*}
+        Then subtract the main effects:
+        \begin{equation*}
+          SS_{AB} = SS_{\text{Subgroups}} - SS_A - SS_B
+        \end{equation*}
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept 16: Residual Sum of Squares ($SS_{\text{res}}$)}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{Theoretical Formula}
+        \begin{equation*}
+          SS_{\text{res}} = \sum_{i=1}^I \sum_{j=1}^J \sum_{k=1}^K (Y_{ijk} - \bar{Y}_{ij\cdot})^2
+        \end{equation*}
+        \begin{itemize}
+          \item Sum of squared deviations between each individual animal and its own group mean $\bar{Y}_{ij\cdot}$.
+          \item Degrees of freedom: $df_{\text{res}} = I \cdot J \cdot (K - 1)$.
+        \end{itemize}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{takeawaybox}{Practical Computation by Final Subtraction}
+        By strict additivity of variances:
+        \begin{equation*}
+          SS_{\text{res}} = SS_{\text{Total}} - SS_{\text{Subgroups}}
+        \end{equation*}
+        Or equivalently:
+        \begin{equation*}
+          SS_{\text{res}} = SS_{\text{Total}} - (SS_A + SS_B + SS_{AB})
+        \end{equation*}
+        \textbf{Biological meaning:} Pure biological noise, not attributable to treatments.
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ========================================================
+\section{Degrees of Freedom, Mean Squares \& Fisher's $F$-Tests}
+% ========================================================
+
+\begin{frame}{Concept 17: Degrees of Freedom ($df$) Explained to Biologists}
+  \begin{conceptbox}{What Is a Degree of Freedom ($df$)?}
+    Number of independent pieces of information remaining in a calculation after estimating mean parameters.
+  \end{conceptbox}
+
+  \begin{table}[h]
+    \centering
+    \small
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{lll}
+      \toprule
+      \textbf{Component} & \textbf{Formula $df$} & \textbf{Example ($I=3$ Treatments, $J=2$ Genotypes, $K=5$ Mice)} \\
+      \midrule
+      Factor A (Treatment) & $I - 1$ & $3 - 1 = \mathbf{2}$ independent comparisons among 3 doses. \\
+      Factor B (Genotype) & $J - 1$ & $2 - 1 = \mathbf{1}$ binary comparison between WT and $db/db$. \\
+      Interaction $A \times B$ & $(I - 1)(J - 1)$ & $2 \times 1 = \mathbf{2}$ degrees of freedom for interaction. \\
+      Residual (Error) & $IJ(K - 1)$ & $3 \times 2 \times (5 - 1) = 6 \times 4 = \mathbf{24}$ noise degrees of freedom. \\
+      \midrule
+      \textbf{Total} & $IJK - 1$ & $3 \times 2 \times 5 - 1 = 30 - 1 = \mathbf{29}$ total degrees of freedom. \\
+      \bottomrule
+    \end{tabular}%
+    }
+  \end{table}
+  \vspace{-1mm}
+  \begin{takeawaybox}{Exact Additivity Property}
+    $df_{\text{Total}} = df_A + df_B + df_{AB} + df_{\text{res}} \implies 2 + 1 + 2 + 24 = 29$.
+  \end{takeawaybox}
+\end{frame}
+
+\begin{frame}{Concept 18: Mean Squares ($MS$): The True Concept of Variance}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{Definition of Mean Square ($MS$)}
+        A Sum of Squares ($SS$) grows with the number of animals. To obtain a \textbf{variance}, we must divide by its degrees of freedom:
+        \begin{equation*}
+          MS = \frac{SS}{df}
+        \end{equation*}
+        \textbf{Recall from Chapter 0:}
+        \begin{equation*}
+          S^2 = \frac{\sum (X - \bar{X})^2}{n - 1} \equiv MS
+        \end{equation*}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{biobox}{The 4 Variances in Two-Way ANOVA}
+        \begin{itemize}
+          \item $MS_A = \frac{SS_A}{I-1}$: Variance across treatments.
+          \item $MS_B = \frac{SS_B}{J-1}$: Variance across genotypes.
+          \item $MS_{AB} = \frac{SS_{AB}}{(I-1)(J-1)}$: Interaction variance.
+          \item $MS_{\text{res}} = \frac{SS_{\text{res}}}{IJ(K-1)}$: Residual variance (within-group biological noise).
+        \end{itemize}
+        $\implies$ ANOVA compares \textbf{variances} ($MS$).
+      \end{biobox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept 19: Residual Mean Square ($MS_{\text{res}}$): The Noise Benchmark}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{Definition \& Formula}
+        \begin{equation*}
+          MS_{\text{res}} = s_{\text{pool}}^2 = \frac{SS_{\text{res}}}{IJ(K - 1)}
+        \end{equation*}
+        It is the weighted average of individual variances $s_{ij}^2$ observed across the 6 experimental groups.
+        \begin{itemize}
+          \item Provides the \textbf{best unbiased estimator} of the true biological variance $\sigma^2$.
+          \item Pooled residual standard deviation: $SD_{\text{res}} = \sqrt{MS_{\text{res}}}$.
+        \end{itemize}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{biobox}{Fundamental Role as Denominator}
+        $MS_{\text{res}}$ serves as the universal noise benchmark for the entire analysis:
+        \begin{itemize}
+          \item To declare a treatment effective, its variance ($MS_A$) must \textbf{markedly exceed} background noise ($MS_{\text{res}}$).
+          \item Every $F$-test compares an effect variance against this $MS_{\text{res}}$.
+        \end{itemize}
+      \end{biobox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept 20: Fisher-Snedecor $F$-Statistic (Signal-to-Noise Ratio)}
+  \begin{conceptbox}{Fisher's Variance Ratio}
+    The $F$-statistic compares the variance explained by a biological factor to the residual random noise variance:
+    \begin{equation*}
+      F_{\text{obs}} = \frac{\text{Biological Signal}}{\text{Random Noise}} = \frac{MS_{\text{Effect}}}{MS_{\text{Residual}}}
+    \end{equation*}
+  \end{conceptbox}
+
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.32\linewidth}
+      \begin{conceptbox}{Test of Factor A}
+        \begin{equation*}
+          F_A = \frac{MS_A}{MS_{\text{res}}}
+        \end{equation*}
+        Under $H_0^{(A)}$, $F_A \approx 1$.\\
+        If $F_A \gg 1$, treatment effect far exceeds noise.
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.34\linewidth}
+      \begin{conceptbox}{Test of Factor B}
+        \begin{equation*}
+          F_B = \frac{MS_B}{MS_{\text{res}}}
+        \end{equation*}
+        Under $H_0^{(B)}$, $F_B \approx 1$.\\
+        If $F_B \gg 1$, genotype creates a major difference.
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.32\linewidth}
+      \begin{conceptbox}{Test of Interaction}
+        \begin{equation*}
+          F_{AB} = \frac{MS_{AB}}{MS_{\text{res}}}
+        \end{equation*}
+        Under $H_0^{(AB)}$, $F_{AB} \approx 1$.\\
+        If $F_{AB} \gg 1$, synergy or antagonism is proven!
+      \end{conceptbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept 21: Decision Rule \& Using the Fisher $F$-Table}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{Distribution under $H_0$ \& Critical Value}
+        If $H_0$ is true, $F_{\text{obs}}$ follows the theoretical Fisher $F$-distribution with two degrees of freedom:
+        \begin{equation*}
+          F_{\text{obs}} \sim \mathcal{F}(df_{\text{numerator}}, \; df_{\text{denominator}})
+        \end{equation*}
+        At $\alpha = 0.05$:
+        \begin{itemize}
+          \item For $A$ and $AB$ ($df_1 = 2, df_2 = 24$): $F_{\text{crit}} = \mathbf{3.40}$.
+          \item For $B$ ($df_1 = 1, df_2 = 24$): $F_{\text{crit}} = \mathbf{4.26}$.
+        \end{itemize}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{takeawaybox}{The Two Equivalent Rejection Criteria}
+        \begin{enumerate}
+          \item \textbf{Critical value criterion:}
+            \begin{equation*}
+              F_{\text{obs}} \ge F_{\text{critical}} \implies \text{Reject } H_0
+            \end{equation*}
+          \item \textbf{$p$-value criterion:}
+            \begin{equation*}
+              p \le 0.05 \implies \text{Reject } H_0
+            \end{equation*}
+        \end{enumerate}
+        $\implies$ The effect is declared \textbf{statistically significant} at the 5\% level.
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept 22: The Complete Universal ANOVA Table}
+  \begin{table}[h]
+    \centering
+    \small
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{lccccc}
+      \toprule
+      \textbf{Source of Variation} & \textbf{$df$} & \textbf{Sum of Squares ($SS$)} & \textbf{Mean Square ($MS$)} & \textbf{$F_{\text{obs}}$ Statistic} & \textbf{Decision ($p$-value)} \\
+      \midrule
+      Factor A (Treatment) & $I - 1$ & $SS_A$ & $MS_A = \frac{SS_A}{I-1}$ & $F_A = \frac{MS_A}{MS_{\text{res}}}$ & $P(\mathcal{F} > F_A)$ \\
+      Factor B (Genotype) & $J - 1$ & $SS_B$ & $MS_B = \frac{SS_B}{J-1}$ & $F_B = \frac{MS_B}{MS_{\text{res}}}$ & $P(\mathcal{F} > F_B)$ \\
+      \textbf{Interaction $A \times B$} & $(I-1)(J-1)$ & $SS_{AB}$ & $MS_{AB} = \frac{SS_{AB}}{(I-1)(J-1)}$ & \cellcolor{BioTeal!20}\textbf{$F_{AB} = \frac{MS_{AB}}{MS_{\text{res}}}$} & \cellcolor{BioTeal!20}\textbf{$P(\mathcal{F} > F_{AB})$} \\
+      Residual (Error) & $IJ(K - 1)$ & $SS_{\text{res}}$ & $MS_{\text{res}} = \frac{SS_{\text{res}}}{IJ(K-1)}$ & --- & --- \\
+      \midrule
+      \textbf{Total} & $IJK - 1$ & $SS_{\text{Total}}$ & --- & --- & --- \\
+      \bottomrule
+    \end{tabular}%
+    }
+  \end{table}
+  \vspace{-1mm}
+  \begin{takeawaybox}{Didactic Clarity}
+    Each row tests an independent biological hypothesis by confronting its specific variance ($MS$) against the residual error variance ($MS_{\text{res}}$).
+  \end{takeawaybox}
+\end{frame}
+
+\begin{frame}{Concept 23: Measuring Effect Size ($\eta_p^2$ and $\omega^2$)}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{Partial Eta-Squared ($\eta_p^2$)}
+        \small
+        Quantifies the proportion of variance explained:
+        \begin{equation*}
+          \eta_p^2 = \frac{SS_{\text{effect}}}{SS_{\text{effect}} + SS_{\text{res}}}
+        \end{equation*}
+        \textbf{Cohen's thresholds:}
+        \begin{itemize}
+          \item $\eta_p^2 = 0.01$: Small $\cdot$ $0.06$: Medium.
+          \item $\eta_p^2 \ge 0.14$: Large effect (major in biochemistry).
+        \end{itemize}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{takeawaybox}{Omega-Squared ($\omega^2$): Unbiased}
+        \small
+        In small samples, $\eta_p^2$ overestimates the effect. Omega-squared corrects this bias:
+        \begin{equation*}
+          \omega^2 = \frac{SS_{\text{effect}} - df_{\text{effect}} \cdot MS_{\text{res}}}{SS_{\text{Total}} + MS_{\text{res}}}
+        \end{equation*}
+        Unbiased estimate of explained variance in the parent population.
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ========================================================
+\section{Decision Strategy \& Simple Effects Analysis}
+% ========================================================
+
+\begin{frame}{Concept 24: The Fundamental Post-ANOVA Decision Tree}
+  \begin{warnbox}{Mandatory Golden Rule}
+    \small
+    \textbf{Never} draw conclusions on main effects alone if the interaction is statistically significant ($p_{AB} \le 0.05$)!
+  \end{warnbox}
+  \vspace{1mm}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{If Interaction Non-Sig. ($p > 0.05$)}
+        \small
+        \begin{itemize}
+          \item Strictly additive effects.
+          \item Interpretation of overall main effects is valid.
+          \item Tukey post-hoc test on marginal means if $p \le 0.05$.
+        \end{itemize}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{biobox}{If Interaction Significant ($p \le 0.05$)}
+        \small
+        \begin{itemize}
+          \item Efficacy depends on genotype!
+          \item Overall marginal conclusions strictly forbidden.
+          \item Split the analysis into \textbf{Simple Effects} (conditional analyses).
+        \end{itemize}
+      \end{biobox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept 25: Decomposition into Simple Effects}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{biobox}{A. Effect of Dose within each Genotype}
+        \small
+        Dose is analyzed within each genetic background:
+        \begin{itemize}
+          \item \textbf{In WT (healthy controls):} Control vs. 50 vs. 100 mg/kg $\implies$ No metabolic change or toxicity ($p > 0.05$).
+          \item \textbf{In $db/db$ (diabetic):} Control vs. 50 vs. 100 mg/kg $\implies$ Dramatic dose-dependent drop in MDA ($p < 0.001$).
+        \end{itemize}
+      \end{biobox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{B. Effect of Genotype at each Dose}
+        \small
+        Diabetes is evaluated conditionally at each dose:
+        \begin{itemize}
+          \item \textbf{At dose 0 (Control):} Severe basal oxidative stress ($db/db$ vs. WT).
+          \item \textbf{At dose 100 mg/kg:} Treatment normalizes diabetic MDA back toward healthy physiological levels!
+        \end{itemize}
+      \end{conceptbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ========================================================
+\section{Post-Hoc Multiple Comparisons}
+% ========================================================
+
+\begin{frame}{Concept 26: Why Repeated $t$-Tests Are Strictly Forbidden}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{warnbox}{The Scourge of $\alpha$-Risk Inflation}
+        If 3 doses are compared pairwise using standard Student $t$-tests (3 pairs), each test carries an error risk $\alpha = 0.05$.
+        For $m$ independent comparisons, the probability of at least one false positive becomes:
+        \begin{equation*}
+          \alpha_{\text{global}} = 1 - (1 - \alpha)^m
+        \end{equation*}
+        For 3 pairs: $\alpha_{\text{global}} = 1 - (0.95)^3 = \mathbf{14.3\%}$!\\
+        For 10 pairs: $\alpha_{\text{global}} = 1 - (0.95)^{10} = \mathbf{40.1\%}$!
+      \end{warnbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{The Rule of Post-Hoc Tests}
+        Post-hoc tests are specifically designed to compare all pairs while \textbf{keeping the family-wise error rate $\alpha$ strictly bounded at $5\%$}.
+        \begin{itemize}
+          \item \textbf{Tukey's HSD test:} All pairwise comparisons.
+          \item \textbf{Dunnett's test:} Comparisons exclusively against a single control group.
+          \item \textbf{Bonferroni:} Conservative adjustment $\alpha' = \alpha / m$.
+        \end{itemize}
+      \end{conceptbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept 27: Tukey's HSD Test (Honestly Significant Difference)}
+  \begin{conceptbox}{Definition \& HSD Threshold Formula}
+    Two means $\bar{Y}_i$ and $\bar{Y}_j$ are declared significantly different if their gap exceeds the critical threshold $HSD$:
+    \begin{equation*}
+      |\bar{Y}_i - \bar{Y}_j| \ge \text{HSD} = q_{\alpha, \, k, \, df_{\text{res}}} \times \sqrt{\frac{MS_{\text{res}}}{n}}
+    \end{equation*}
+  \end{conceptbox}
+
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{itemize}
+        \item $q_{\alpha}$: Critical value from the Studentized Range distribution.
+        \item $k$: Total number of groups compared.
+        \item $df_{\text{res}}$: Residual degrees of freedom from the ANOVA ($24$).
+        \item $n$: Number of replicates per group ($5$).
+        \item $MS_{\text{res}}$: Residual noise from the overall ANOVA.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{biobox}{Major Advantage for the Biologist}
+        By using $MS_{\text{res}}$ (pooled across all animals) rather than variance restricted to just the two groups compared, Tukey's test achieves \textbf{maximum statistical power} while eliminating false positives.
+      \end{biobox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept 28: Dunnett's Test (Comparisons vs. Single Control)}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{When to Use Dunnett's Test?}
+        In pharmacology, we often do not want to compare Dose 50 vs. Dose 100, but solely \textbf{each active dose against the vehicle (Control)}:
+        \begin{itemize}
+          \item Dose 50 vs. Control
+          \item Dose 100 vs. Control
+        \end{itemize}
+        Number of comparisons reduced to $k - 1$ (instead of $k(k-1)/2$).
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{takeawaybox}{Substantial Gain in Statistical Power}
+        Because it performs fewer tests than Tukey's HSD, Dunnett's test applies a less severe correction:
+        \begin{itemize}
+          \item The critical significance threshold is lower.
+          \item It is easier to detect biologically active molecules without risking false negatives.
+        \end{itemize}
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ========================================================
+\section{Checking Assumptions \& Residual Diagnostics}
+% ========================================================
+
+\begin{frame}{Concept 29: The Three Mandatory ANOVA Assumptions}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.32\linewidth}
+      \begin{conceptbox}{1. Independence}
+        \small
+        Independent measurements across animals:
+        \begin{itemize}
+          \item No mutual influence.
+          \item Rigorous randomization of group allocation.
+        \end{itemize}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.34\linewidth}
+      \begin{conceptbox}{2. Normality}
+        \small
+        Gaussian residuals:
+        \begin{equation*}
+          \varepsilon_{ijk} \sim \mathcal{N}(0, \sigma^2)
+        \end{equation*}
+        Verified by Shapiro-Wilk and Q-Q plot.
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.32\linewidth}
+      \begin{conceptbox}{3. Homoscedasticity}
+        \small
+        Equality of variances:
+        \begin{equation*}
+          \sigma_{11}^2 = \dots = \sigma_{IJ}^2
+        \end{equation*}
+        Verified by Levene's test ($p > 0.05$).
+      \end{conceptbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Concept 30: What to Do When Assumptions Are Violated?}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{biobox}{1. Common Variable Transformations}
+        To restore normality and equality of variances:
+        \begin{itemize}
+          \item \textbf{Logarithmic ($Y' = \log_{10}(Y)$):} Effective for enzyme concentrations, cytokines, and positively skewed data.
+          \item \textbf{Square root ($Y' = \sqrt{Y}$):} Recommended for counts (colonies, cells).
+          \item \textbf{Arcsine ($Y' = \arcsin\sqrt{p}$):} For percentages and proportions.
+        \end{itemize}
+      \end{biobox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{warnbox}{2. Non-Parametric \& Robust Methods}
+        If transformations fail:
+        \begin{itemize}
+          \item \textbf{Scheirer-Ray-Hare test:} Rank-based non-parametric extension of two-way ANOVA (analogous to Kruskal-Wallis).
+          \item \textbf{Permutation / Bootstrap ANOVA:} Computational resampling without distributional assumptions.
+        \end{itemize}
+      \end{warnbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ========================================================
+\section{Complete Step-by-Step Real Case Study}
+% ========================================================
+
+\begin{frame}{Preclinical Study: Real Raw Data (MDA Oxidative Stress)}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.35\linewidth}
+      \begin{biobox}{Biological Context}
+        Hepatic lipid peroxidation is measured via Malondialdehyde (\textbf{MDA, $\mu\text{mol/g}$ tissue}):
+        \begin{itemize}
+          \item Factor A: Treatment ($I = 3$: Control, Dose 50, Dose 100 mg/kg).
+          \item Factor B: Genotype ($J = 2$: WT vs. $db/db$).
+          \item $K = 5$ mice per group ($N = 30$).
+        \end{itemize}
+      \end{biobox}
+    \end{column}
+    \begin{column}{0.63\linewidth}
+      \begin{table}[h]
+        \centering
+        \scriptsize
+        \resizebox{\linewidth}{!}{%
+        \begin{tabular}{llcccccc}
+          \toprule
+          \textbf{Genotype (B)} & \textbf{Treatment (A)} & \textbf{M1} & \textbf{M2} & \textbf{M3} & \textbf{M4} & \textbf{M5} & \textbf{Total ($T_{ij}$)} \\
+          \midrule
+          \textbf{WT Mice} & Control & 5.0 & 5.5 & 4.8 & 5.4 & 5.3 & \textbf{26.0} \\
+          & Dose 50 & 4.6 & 5.0 & 4.7 & 5.1 & 4.6 & \textbf{24.0} \\
+          & Dose 100 & 4.5 & 4.8 & 4.4 & 4.7 & 4.6 & \textbf{23.0} \\
+          \midrule
+          \textbf{$db/db$ Mice} & Control & 18.0 & 19.2 & 17.5 & 18.8 & 18.5 & \textbf{92.0} \\
+          & Dose 50 & 11.5 & 12.8 & 11.8 & 12.4 & 11.5 & \textbf{60.0} \\
+          & Dose 100 & 7.2 & 8.0 & 7.4 & 7.9 & 7.5 & \textbf{38.0} \\
+          \bottomrule
+        \end{tabular}%
+        }
+      \end{table}
+      \vspace{-2mm}
+      \begin{takeawaybox}{Marginal Totals}
+        $T_{\text{Ctrl}} = 118.0$, $T_{\text{D50}} = 84.0$, $T_{\text{D100}} = 61.0$.\\
+        $T_{\text{WT}} = 73.0$, $T_{db/db} = 190.0 \implies \mathbf{T_{\dots} = 263.0\,\mu\text{mol/g}}$.
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Step 1: Correction Term $C$ \& $SS_{\text{Total}}$}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{1. Correction Term ($C$)}
+        \small
+        With $N = 30$ mice and grand total $T_{\dots} = 263.0$:
+        \begin{align*}
+          C &= \frac{T_{\dots}^2}{N} = \frac{(263.0)^2}{30} \\
+          &= \frac{69169.0}{30} = \mathbf{2305.633}
+        \end{align*}
+        The grand mean of the study is:
+        \begin{equation*}
+          \bar{Y}_{\dots} = \frac{263.0}{30} = \mathbf{8.767\,\mu\text{mol/g}}
+        \end{equation*}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{2. Total Sum of Squares ($SS_{\text{Total}}$)}
+        \small
+        We square all 30 individual values:
+        \begin{align*}
+          \sum Y_{ijk}^2 &= 5.0^2 + 5.5^2 + \dots \\
+          &= \mathbf{3062.04} \\[1mm]
+          SS_{\text{Total}} &= \sum Y_{ijk}^2 - C \\
+          &= 3062.04 - 2305.633 = \mathbf{756.407}
+        \end{align*}
+        Degrees of freedom: $df_{\text{Total}} = 30 - 1 = \mathbf{29}$.
+      \end{conceptbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Step 2: Detailed Calculation of $SS_A$ (Treatment) \& $SS_B$ (Genotype)}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{Factor A Sum of Squares (Dose)}
+        \small
+        Each dose includes $J \cdot K = 2 \times 5 = 10$ mice:
+        \begin{align*}
+          SS_A &= \frac{T_{\text{Ctrl}}^2 + T_{\text{D50}}^2 + T_{\text{D100}}^2}{10} - C \\
+          &= \frac{118^2 + 84^2 + 61^2}{10} - 2305.633 \\
+          &= \frac{24701}{10} - 2305.633 = \mathbf{164.467}
+        \end{align*}
+        $df_A = 3 - 1 = \mathbf{2}$.
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{Factor B Sum of Squares (Genotype)}
+        \small
+        Each genotype includes $I \cdot K = 3 \times 5 = 15$ mice:
+        \begin{align*}
+          SS_B &= \frac{T_{\text{WT}}^2 + T_{db/db}^2}{15} - C \\
+          &= \frac{73^2 + 190^2}{15} - 2305.633 \\
+          &= \frac{41429}{15} - 2305.633 = \mathbf{456.300}
+        \end{align*}
+        $df_B = 2 - 1 = \mathbf{1}$.
+      \end{conceptbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Step 3: Calculation of $SS_{AB}$ (Interaction) \& $SS_{\text{res}}$ (Residual)}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{Interaction Sum of Squares ($SS_{AB}$)}
+        \small
+        Sum over the 6 cells ($K=5$, $\sum T_{ij}^2 = 15289$):
+        \begin{align*}
+          SS_{\text{Cell}} &= \frac{\sum T_{ij}^2}{K} - C = \frac{15289}{5} - 2305.633 \\
+          &= 3057.80 - 2305.633 = \mathbf{752.167} \\[1mm]
+          SS_{AB} &= SS_{\text{Cell}} - SS_A - SS_B \\
+          &= 752.167 - 164.467 - 456.300 \\
+          &= \mathbf{131.400} \quad (df_{AB} = \mathbf{2})
+        \end{align*}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{Residual Sum of Squares ($SS_{\text{res}}$)}
+        \small
+        By subtraction from the total:
+        \begin{align*}
+          SS_{\text{res}} &= SS_{\text{Total}} - SS_{\text{Cell}} \\
+          &= 756.407 - 752.167 = \mathbf{4.240}
+        \end{align*}
+        Residual degrees of freedom:
+        \begin{equation*}
+          df_{\text{res}} = 3 \times 2 \times (5 - 1) = 6 \times 4 = \mathbf{24}
+        \end{equation*}
+        \textbf{Residual Mean Square ($MS_{\text{res}}$):}
+        \begin{equation*}
+          MS_{\text{res}} = \frac{4.240}{24} = \mathbf{0.1767}
+        \end{equation*}
+      \end{conceptbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Final Numerical ANOVA Table \& Statistical Decisions}
+  \begin{table}[h]
+    \centering
+    \small
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{lcccccc}
+      \toprule
+      \textbf{Source of Variation} & \textbf{$df$} & \textbf{Sum of Squares ($SS$)} & \textbf{Mean Square ($MS$)} & \textbf{$F_{\text{obs}}$} & \textbf{$F_{\text{critical}}$ ($\alpha=0.05$)} & \textbf{$p$-value} \\
+      \midrule
+      Treatment (A) & 2 & 164.467 & 82.233 & 465.47 & 3.40 & $< 0.0001$ \\
+      Genotype (B) & 1 & 456.300 & 456.300 & 2582.83 & 4.26 & $< 0.0001$ \\
+      \textbf{Interaction $A \times B$} & \textbf{2} & \textbf{131.400} & \textbf{65.700} & \cellcolor{BioTeal!25}\textbf{371.89} & \textbf{3.40} & \cellcolor{BioTeal!25}\textbf{$< 0.0001$} \\
+      Residual & 24 & 4.240 & 0.1767 & --- & --- & --- \\
+      \midrule
+      \textbf{Total} & 29 & 756.407 & --- & --- & --- & --- \\
+      \bottomrule
+    \end{tabular}%
+    }
+  \end{table}
+  \vspace{-1mm}
+  \begin{takeawaybox}{Mandatory Diagnostic}
+    \small
+    $F_{\text{Interaction}} = 371.89 \gg 3.40$ ($p < 0.0001$): \textbf{The interaction is massively significant!}
+    $\implies$ Drawing conclusions on overall main effects is strictly forbidden. We proceed to simple effects analysis and Tukey's HSD post-hoc test.
+  \end{takeawaybox}
+\end{frame}
+
+\begin{frame}{Step-by-Step Calculation of Tukey's HSD Post-Hoc Test}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{1. Calculating the Critical HSD Threshold}
+        \small
+        With $k = 3$ doses, $df_{\text{res}} = 24$, $MS_{\text{res}} = 0.1767$, $n = 5$:
+        Tukey's table gives $q_{0.05, \, 3, \, 24} = \mathbf{3.53}$.
+        \begin{align*}
+          \text{HSD} &= q \times \sqrt{\frac{MS_{\text{res}}}{n}} \\
+          &= 3.53 \times \sqrt{\frac{0.1767}{5}} \\
+          &= 3.53 \times 0.1880 = \mathbf{0.664}
+        \end{align*}
+        \textbf{Rule:} Significant difference if $|\bar{y}_i - \bar{y}_j| \ge 0.664$.
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{biobox}{2. Comparisons in Diabetic Mice ($db/db$)}
+        \small
+        \begin{itemize}
+          \item $|\bar{y}_{\text{Ctrl}} - \bar{y}_{\text{D50}}| = 18.4 - 12.0 = \mathbf{6.40} \ge 0.664$ ($p < 0.001$).
+          \item $|\bar{y}_{\text{Ctrl}} - \bar{y}_{\text{D100}}| = 18.4 - 7.6 = \mathbf{10.80} \ge 0.664$ ($p < 0.001$).
+          \item $|\bar{y}_{\text{D50}} - \bar{y}_{\text{D100}}| = 12.0 - 7.6 = \mathbf{4.40} \ge 0.664$ ($p < 0.001$).
+        \end{itemize}
+        $\implies$ Major dose-dependent drop in MDA!
+      \end{biobox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Comparisons in Healthy Control Mice (WT)}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{biobox}{Post-Hoc Test Results in WT}
+        \small
+        \begin{itemize}
+          \item $|\bar{y}_{\text{Ctrl}} - \bar{y}_{\text{D50}}| = 5.2 - 4.8 = \mathbf{0.40} < 0.664 \implies \text{NS } (p > 0.05)$.
+          \item $|\bar{y}_{\text{Ctrl}} - \bar{y}_{\text{D100}}| = 5.2 - 4.6 = \mathbf{0.60} < 0.664 \implies \text{NS } (p > 0.05)$.
+          \item $|\bar{y}_{\text{D50}} - \bar{y}_{\text{D100}}| = 4.8 - 4.6 = \mathbf{0.20} < 0.664 \implies \text{NS } (p > 0.05)$.
+        \end{itemize}
+        $\implies$ No metabolic change in healthy mice.
+      \end{biobox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{takeawaybox}{Major Therapeutic Conclusion}
+        \small
+        The antioxidant exhibits an exceptional safety and efficacy profile:
+        \begin{itemize}
+          \item Specifically targets pathological lipid peroxidation in diabetics.
+          \item Leaves physiological redox status unaltered in healthy controls.
+          \item Classic signature of a \textbf{specific interaction}.
+        \end{itemize}
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{How to Report These Results in an International Journal}
+  \begin{conceptbox}{Standardized Format Required by International Journals}
+    \footnotesize
+    \begin{quote}
+      \textit{``A two-way analysis of variance (ANOVA) revealed a highly significant interaction between antioxidant treatment and mouse genotype on hepatic MDA levels ($F(2, 24) = 371.89, \; p < 0.0001, \; \eta_p^2 = 0.969$). Post-hoc pairwise comparisons using Tukey's HSD test demonstrated that the extract significantly and dose-dependently reduced MDA levels in diabetic $db/db$ mice (50 mg/kg: $-34.8\%$; 100 mg/kg: $-58.7\%$; $p < 0.001$), whereas no significant variation was detected in healthy wild-type animals ($p > 0.05$).''}
+    \end{quote}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{takeawaybox}{The 4 Mandatory Reporting Elements}
+    \small
+    1. Exact test name $\cdot$ 2. Degrees of freedom $F(df_{\text{effect}}, df_{\text{res}})$ $\cdot$ 3. $F_{\text{obs}}$ value and exact $p$-value $\cdot$ 4. Effect size ($\eta_p^2$) and post-hoc test.
+  \end{takeawaybox}
+\end{frame}
+
+% ========================================================
+\section{Conclusion \& Transition to Chapter II}
+% ========================================================
+
+\begin{frame}{Pedagogical Summary of Chapter I}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{Skills Acquired}
+        \small
+        \begin{enumerate}
+          \item Master interaction vs. additivity.
+          \item Manually compute $SS$, $MS$, and $df$.
+          \item Construct and interpret the ANOVA table.
+          \item Apply the simple effects procedure.
+          \item Use Tukey and Dunnett post-hoc tests.
+        \end{enumerate}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{takeawaybox}{Toward Chapter II: Nested Designs}
+        \small
+        In Chapter I, factors were \textbf{crossed}: every dose was tested in every genotype.\\
+        \vspace{1mm}
+        \textbf{What happens when B is nested within A?}
+        \begin{itemize}
+          \item Example: 3 Bioreactors (A), each containing 4 distinct culture flasks (nested B).
+          \item Flask 1 from A has nothing to do with Flask 1 from B!
+          \item $\implies$ \textbf{Nested ANOVA} in Chapter II.
+        \end{itemize}
+      \end{takeawaybox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,403 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../common/polycopie_style_en}
+
+\begin{document}
+
+\makepolycopieheader{Fundamentals, Descriptive Statistics \& Experimental Design}{Core Concepts, Biological Variability \& Student's $t$-Test}{CHAPTER 0}
+
+\section{Introduction: Why Biostatistics in Biology?}
+
+In biochemistry and cell biology, the experimenter constantly faces a fundamental challenge: \textbf{living systems are inherently variable}. Unlike theoretical physics, where two identical steel spheres react in a strictly reproducible manner, two genetically identical cells from the same culture or two inbred mice treated with the same dose of a compound will never yield an identical measurement.
+
+\begin{conceptbox}{The Fundamental Equation of Laboratory Measurement}
+Every value $Y$ measured at the bench is the sum of three distinct components:
+\begin{equation*}
+Y = \text{True Biological Signal} + \text{Natural Biological Variability} + \text{Random Technical Error}
+\end{equation*}
+\textbf{The role of biostatistics} is not to recite abstract mathematical formulas, but to provide a rigorous framework to \textbf{separate the true biological signal from background noise}.
+\end{conceptbox}
+
+\subsection{Biological Variability vs Technical Error}
+\begin{itemize}[leftmargin=*, label=\faAngleRight]
+  \item \textbf{Biological Variability (Inherent):} Arises from cell age, individual metabolic state, circadian rhythm, or stochastic fluctuations in gene expression. This variability is the \textit{very subject} of our research.
+  \item \textbf{Technical Error (Measurement Noise):} Arises from pipetting uncertainty, optical drift in the spectrophotometer, or slight temperature fluctuations during incubation.
+\end{itemize}
+
+\begin{warnbox}{Biological Replicates ($N$) vs Technical Replicates ($k$)}
+\begin{itemize}
+  \item \textbf{Technical replicates ($k$):} Assaying the same tube of protein extract 3 times in spectrophotometric triplicate only measures instrument precision. The mean of these 3 wells constitutes \textbf{a single biological data point} ($n=1$).
+  \item \textbf{Biological replicates ($N$):} Administering a treatment to 5 independent animals or 5 separate culture flasks constitutes a sample of size $N=5$.
+  \item \textbf{Golden rule:} Statistical tests \textbf{always} operate on biological replicates ($N$). Confusing technical and biological replicates is called \textbf{pseudoreplication} and completely invalidates a scientific study.
+\end{itemize}
+\end{warnbox}
+
+\section{Variable Types \& Data Structuring}
+
+Before running any calculation, a biologist must identify the \textbf{nature of the variables} measured:
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{lXp{4.5cm}}
+\toprule
+\textbf{Variable Type} & \textbf{Definition \& Properties} & \textbf{Concrete Laboratory Examples} \\
+\midrule
+\textbf{Continuous Quantitative} & Measured on a continuous scale, admitting arbitrary decimals. & Blood glucose (g/L), Enzyme activity (U/mg), Absorbance ($A_{595}$). \\
+\textbf{Discrete Quantitative} & Result of a count (non-negative integers $\ge 0$). & Number of bacterial CFUs, Number of necrotic lesions. \\
+\textbf{Nominal Qualitative} & Categories with no mathematical order or hierarchy. & Genotype (Wild-Type / Mutant), Sex (Male / Female), Medium (A / B). \\
+\textbf{Ordinal Qualitative} & Categories with a natural biological ordering. & Tumor stage (I, II, III, IV), Inflammation score (None, Mild, Severe). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Descriptive Statistics: Location \& Dispersion}
+
+To summarize a series of $n$ biological measurements $x_1, x_2, \dots, x_n$:
+
+\subsection{Measures of Central Tendency (Location)}
+\begin{itemize}[leftmargin=*, label=\faCircle]
+  \item \textbf{Arithmetic Mean ($\bar{X}$):} Center of gravity of the data.
+  \begin{equation*}
+    \bar{X} = \frac{1}{n}\sum_{i=1}^n x_i = \frac{x_1 + x_2 + \dots + x_n}{n}
+  \end{equation*}
+  \textit{Property:} Highly sensitive to outliers and skewed distributions.
+  \item \textbf{Median ($Med$):} Central value that splits the ordered series into two equal halves (50\% above, 50\% below). It is robust to extreme values.
+\end{itemize}
+
+\subsection{Measures of Dispersion (Variability)}
+\begin{conceptbox}{Bessel's Correction ($n-1$): Why Divide by $n-1$?}
+The sample variance estimates the variance of the entire population:
+\begin{equation*}
+s^2 = \frac{1}{n-1}\sum_{i=1}^n (x_i - \bar{X})^2 \quad \text{and Standard Deviation:} \quad s = SD = \sqrt{s^2}
+\end{equation*}
+We divide by $n-1$ rather than $n$ because the sample mean $\bar{X}$ is itself estimated from the data, which consumes \textbf{one degree of freedom}. Dividing by $n$ would systematically underestimate true biological variability (a biased estimator).
+\end{conceptbox}
+
+\begin{warnbox}{Common Confusion: Standard Deviation (SD) vs Standard Error of the Mean (SEM)}
+\begin{center}
+\begin{tabularx}{\linewidth}{p{6.5cm}X}
+\toprule
+\textbf{Standard Deviation ($SD = s$)} & \textbf{Standard Error ($SEM = \frac{SD}{\sqrt{n}}$)} \\
+\midrule
+\faCheck\ Measures the actual \textbf{biological dispersion} of individuals around the mean. & \faCheck\ Measures the \textbf{precision of the estimate} of the sample mean. \\
+\faTimes\ Does not decrease as sample size $n$ increases. & \faTimes\ Decreases proportionally to $\sqrt{n}$. \\
+\textbf{Recommended use:} Describing natural variability within a group of animals or patients. & \textbf{Recommended use:} Error bars on plots when comparing group means. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\end{warnbox}
+
+\begin{figurebox}{Fundamental Visual Distinction: $SD$ vs $SEM$}
+\begin{center}
+  \includegraphics[width=0.84\linewidth]{../../sources/figures_en/fig00_distributions_sd_sem.png}
+\end{center}
+\textbf{Interpretation for the biologist:} The left panel shows intrinsic biological dispersion ($SD$), which characterizes natural variability among individuals of the same species. The right panel shows the sampling distribution of the mean ($SEM = SD/\sqrt{n}$): as sample size $n$ increases, uncertainty on the mean shrinks. In scientific papers, error bars must always explicitly state whether they represent $\bar{X} \pm SD$ or $\bar{X} \pm SEM$.
+\end{figurebox}
+
+\subsection{Anatomy of Tukey's Boxplot (Box-and-Whisker Plot)}
+To visualize a distribution without assuming normality:
+\begin{itemize}[leftmargin=*, label=\faAngleRight]
+  \item \textbf{The Box:} Lower edge = First Quartile ($Q_1$, 25\% of values); Central line = Median ($Q_2$); Upper edge = Third Quartile ($Q_3$, 75\% of values).
+  \item \textbf{Interquartile Range ($IQR$):} $IQR = Q_3 - Q_1$, containing the central 50\% of observations.
+  \item \textbf{The Whiskers:} Extend at most to $Q_1 - 1.5 \times IQR$ and $Q_3 + 1.5 \times IQR$.
+  \item \textbf{Outliers (Isolated points):} Any observation beyond the whiskers is flagged as a suspect or atypical value.
+\end{itemize}
+
+\begin{figurebox}{Anatomical Reading of a Tukey Boxplot \& Outlier Detection}
+\begin{center}
+  \includegraphics[width=0.84\linewidth]{../../sources/figures_en/fig00_boxplots_outliers_tukey.png}
+\end{center}
+\textbf{Laboratory rule:} Individual points lying beyond Tukey's fences ($1.5 \times IQR$) are candidate anomalies (pipetting error, air bubble in the optical cuvette, or exceptional genetic variant). They must be inspected before running a $t$-test or ANOVA.
+\end{figurebox}
+
+\section{Probability \& Biological Diagnostics (Sensitivity, Specificity \& Bayes)}
+
+When a laboratory develops a diagnostic kit (e.g., rapid antigen test, ELISA), test performance is characterized by two intrinsic probabilities:
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+& \textbf{Truly Diseased ($D^+$)} & \textbf{Truly Healthy ($D^-$)} \\
+\midrule
+\textbf{Positive Test ($T^+$)} & True Positives ($TP$) & False Positives ($FP$) \\
+\textbf{Negative Test ($T^-$)} & False Negatives ($FN$) & True Negatives ($TN$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{itemize}[leftmargin=*, label=\faCheckCircle]
+  \item \textbf{Sensitivity ($Se = P(T^+ | D^+)$):} Ability of the test to detect a diseased individual ($Se = \frac{TP}{TP+FN}$).
+  \item \textbf{Specificity ($Sp = P(T^- | D^-)$):} Ability of the test to classify a healthy individual as negative ($Sp = \frac{TN}{TN+FP}$).
+\end{itemize}
+
+\begin{conceptbox}{Bayes' Theorem \& Positive Predictive Value (PPV)}
+For a clinician receiving a patient with a positive test, the crucial question is: \textbf{``What is the probability that the patient is truly diseased?''} This is the \textbf{PPV} (with Negative Predictive Value $NPV = P(D^- | T^-)$):
+\begin{equation*}
+PPV = P(D^+ | T^+) = \frac{P(T^+ | D^+) \cdot P(D^+)}{P(T^+)} = \frac{Se \cdot \text{Prevalence}}{Se \cdot \text{Prevalence} + (1 - Sp) \cdot (1 - \text{Prevalence})}
+\end{equation*}
+\textbf{The Epidemiological Paradox:} Even with an excellent test ($Se=99\%, Sp=95\%$), if a disease is rare ($\text{Prevalence} = 0.1\% = 0.001$), the majority of positive tests will be false positives ($PPV \approx 2\%$)!
+\end{conceptbox}
+
+\begin{figurebox}{Bayesian Decision Tree \& Impact of Prevalence on Diagnostics}
+\begin{center}
+  \includegraphics[width=0.84\linewidth]{../../sources/figures_en/fig00_bayes_diagnostic_elisa.png}
+\end{center}
+\textbf{Clinical explanation:} This tree visually demonstrates why a laboratory test must never be interpreted in isolation from the disease prevalence in the target population.
+\end{figurebox}
+
+\section{The Normal Distribution \& Central Limit Theorem (CLT)}
+
+Most ``parametric'' tests (Student's $t$-test, ANOVA) rely on the assumption that the variable follows a \textbf{Gaussian Normal Distribution} $\mathcal{N}(\mu, \sigma^2)$:
+\begin{itemize}[leftmargin=*, label=\faAngleRight]
+  \item Symmetric bell-shaped curve centered on the mean $\mu$.
+  \item \textbf{Empirical rule:} $68.3\%$ of observations lie within $[\mu \pm 1\sigma]$; $95.4\%$ within $[\mu \pm 2\sigma]$; $99.7\%$ within $[\mu \pm 3\sigma]$.
+\end{itemize}
+
+\begin{conceptbox}{The Central Limit Theorem (CLT): The Pillar of Biostatistics}
+Regardless of the shape of the original population (even strongly skewed or unknown), the distribution of the \textbf{sample mean} of size $n$ converges to a normal distribution once $n$ is sufficiently large ($n \ge 30$):
+\begin{equation*}
+\bar{X} \sim \mathcal{N}\left(\mu, \frac{\sigma^2}{n}\right) \quad \text{hence} \quad SEM = \frac{\sigma}{\sqrt{n}}
+\end{equation*}
+Thanks to the CLT, tests on sample means can be applied reliably.
+\end{conceptbox}
+
+\section{The Statistical Hypothesis Testing Procedure}
+
+Testing a scientific hypothesis follows a proof-by-contradiction logic in 5 universal steps:
+
+\begin{enumerate}[leftmargin=*, label=\textbf{Step \arabic*:}]
+  \item \textbf{State the two competing hypotheses:}
+  \begin{itemize}
+    \item $H_0$ (\textbf{Null hypothesis}): Absence of effect, strict equality ($\mu_1 = \mu_2$). The treatment has no effect.
+    \item $H_1$ (\textbf{Alternative hypothesis}): Presence of a real effect ($\mu_1 \neq \mu_2$). The treatment has an effect.
+  \end{itemize}
+  \item \textbf{Set the significance level $\alpha$ (Type I Risk):}
+  Conventionally set at $\alpha = 0.05$ ($5\%$). This is the risk of falsely claiming an effect exists when only random chance is at play (false positive).
+  \item \textbf{Compute the observed test statistic} ($t_{\text{obs}}$ or $F_{\text{obs}}$) from bench data.
+  \item \textbf{Determine the rejection region:} Either by comparing the observed statistic to a theoretical critical value ($t_{\text{crit}}$ or $F_{\text{crit}}$), or by evaluating the $p$-value.
+  \item \textbf{Make the decision \& Draw biological conclusions:}
+  \begin{itemize}
+    \item If $p < 0.05$ (or $|t_{\text{obs}}| > t_{\text{crit}}$): Reject $H_0$ in favor of $H_1$ $\rightarrow$ Statistically significant difference.
+    \item If $p \ge 0.05$ (or $|t_{\text{obs}}| \le t_{\text{crit}}$): Fail to reject $H_0$ $\rightarrow$ The data do not provide sufficient evidence of a significant effect.
+  \end{itemize}
+\end{enumerate}
+
+\begin{figurebox}{The Two Risks in Hypothesis Testing ($\alpha$ vs $\beta$) \& Critical Regions}
+\begin{center}
+  \includegraphics[width=0.84\linewidth]{../../sources/figures_en/fig00_hypothesis_testing_alpha_beta.png}
+\end{center}
+\textbf{Biological meaning of the areas:} The distribution under $H_0$ defines the critical rejection region at $\alpha = 5\%$ (in red). The distribution under $H_1$ illustrates the Type II error probability $\beta$ (in blue, missing a true discovery). Statistical power $1-\beta$ represents the probability of rightly rejecting $H_0$.
+\end{figurebox}
+
+\section{Worked Numerical Example: Student's $t$-Test}
+
+\subsection{Biological Problem}
+A biochemist tests the efficacy of a new hypoglycemic plant extract in a mouse model of diabetes. Two independent groups of $n = 5$ mice are formed:
+\begin{itemize}[leftmargin=*, label=\faCheck]
+  \item \textbf{Group 1 (Controls):} Receive a placebo (vehicle).
+  \item \textbf{Group 2 (Treated):} Receive the plant extract ($100\,\text{mg/kg}$).
+\end{itemize}
+Fasting blood glucose (in g/L) is measured after 14 days of treatment.
+
+\begin{stepbox}{Raw Data Table}
+\begin{center}
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Group} & \textbf{Mouse 1} & \textbf{Mouse 2} & \textbf{Mouse 3} & \textbf{Mouse 4} & \textbf{Mouse 5} \\
+\midrule
+\textbf{Controls ($X_1$)} & 1.20 & 1.30 & 1.15 & 1.25 & 1.10 \\
+\textbf{Treated ($X_2$)} & 0.90 & 0.95 & 0.85 & 1.00 & 0.80 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{stepbox}
+
+\subsection{Step-by-Step Calculation}
+
+\begin{stepbox}{1. Compute the Means of the Two Groups}
+\begin{align*}
+\bar{x}_1 &= \frac{1.20 + 1.30 + 1.15 + 1.25 + 1.10}{5} = \frac{6.00}{5} = \mathbf{1.20\,\text{g/L}} \\[2mm]
+\bar{x}_2 &= \frac{0.90 + 0.95 + 0.85 + 1.00 + 0.80}{5} = \frac{4.50}{5} = \mathbf{0.90\,\text{g/L}}
+\end{align*}
+\end{stepbox}
+
+\begin{stepbox}{2. Compute the Sample Variances ($s_1^2$ and $s_2^2$)}
+For the Control Group ($n_1 = 5$, $\bar{x}_1 = 1.20$):
+\begin{align*}
+(1.20 - 1.20)^2 &= 0.0000 \\
+(1.30 - 1.20)^2 &= (+0.10)^2 = 0.0100 \\
+(1.15 - 1.20)^2 &= (-0.05)^2 = 0.0025 \\
+(1.25 - 1.20)^2 &= (+0.05)^2 = 0.0025 \\
+(1.10 - 1.20)^2 &= (-0.10)^2 = 0.0100 \\[1mm]
+\sum (x_{1i} - \bar{x}_1)^2 &= 0.0000 + 0.0100 + 0.0025 + 0.0025 + 0.0100 = 0.0250 \\[2mm]
+s_1^2 &= \frac{0.0250}{5 - 1} = \frac{0.0250}{4} = \mathbf{0.00625} \implies s_1 = \sqrt{0.00625} \approx 0.079\,\text{g/L}
+\end{align*}
+
+For the Treated Group ($n_2 = 5$, $\bar{x}_2 = 0.90$):
+\begin{align*}
+(0.90 - 0.90)^2 &= 0.0000 \\
+(0.95 - 0.90)^2 &= (+0.05)^2 = 0.0025 \\
+(0.85 - 0.90)^2 &= (-0.05)^2 = 0.0025 \\
+(1.00 - 0.90)^2 &= (+0.10)^2 = 0.0100 \\
+(0.80 - 0.90)^2 &= (-0.10)^2 = 0.0100 \\[1mm]
+\sum (x_{2i} - \bar{x}_2)^2 &= 0.0000 + 0.0025 + 0.0025 + 0.0100 + 0.0100 = 0.0250 \\[2mm]
+s_2^2 &= \frac{0.0250}{5 - 1} = \frac{0.0250}{4} = \mathbf{0.00625} \implies s_2 = \sqrt{0.00625} \approx 0.079\,\text{g/L}
+\end{align*}
+\end{stepbox}
+
+\begin{stepbox}{3. Compute the Pooled Variance ($s_p^2$)}
+Since the two variances are homogeneous ($s_1^2 = s_2^2$), we compute the pooled residual variance:
+\begin{equation*}
+s_p^2 = \frac{(n_1 - 1)s_1^2 + (n_2 - 1)s_2^2}{n_1 + n_2 - 2} = \frac{4(0.00625) + 4(0.00625)}{4 + 4} = \frac{0.050}{8} = \mathbf{0.00625}
+\end{equation*}
+The standard error of the difference between the two means is:
+\begin{equation*}
+SE_{\text{diff}} = \sqrt{s_p^2 \left(\frac{1}{n_1} + \frac{1}{n_2}\right)} = \sqrt{0.00625 \left(\frac{1}{5} + \frac{1}{5}\right)} = \sqrt{0.00625 \times 0.40} = \sqrt{0.0025} = \mathbf{0.050\,\text{g/L}}
+\end{equation*}
+\end{stepbox}
+
+\begin{stepbox}{4. Compute Student's $t_{\text{obs}}$ Statistic}
+\begin{equation*}
+t_{\text{obs}} = \frac{|\bar{x}_1 - \bar{x}_2|}{SE_{\text{diff}}} = \frac{|1.20 - 0.90|}{0.050} = \frac{0.30}{0.050} = \mathbf{6.00}
+\end{equation*}
+\end{stepbox}
+
+\begin{stepbox}{5. Statistical Decision Rule}
+\begin{itemize}[leftmargin=*, label=\faAngleRight]
+  \item Degrees of freedom: $df = n_1 + n_2 - 2 = 5 + 5 - 2 = 8$.
+  \item Significance level: $\alpha = 0.05$ (two-tailed test).
+  \item Critical value read from Student's $t$-table at 8 $df$:
+  \begin{equation*}
+    t_{\text{crit}} = t_{0.05}(8) = \mathbf{2.306}
+  \end{equation*}
+  \item \textbf{Comparison:}
+  \begin{equation*}
+    t_{\text{obs}} = 6.00 > t_{\text{crit}} = 2.306 \quad (p < 0.001)
+  \end{equation*}
+\end{itemize}
+\end{stepbox}
+
+\begin{takeawaybox}{Written Biological Conclusion}
+Because the observed statistic $t_{\text{obs}} = 6.00$ far exceeds the theoretical critical value $2.306$, \textbf{we reject the null hypothesis $H_0$ at the $\alpha = 5\%$ threshold}.
+
+\textbf{Biological meaning:} Administration of the plant extract induces a highly significant reduction in mean blood glucose in diabetic mice ($0.90 \pm 0.035\,\text{g/L}$ vs $1.20 \pm 0.035\,\text{g/L}$, $p < 0.001$). The extract therefore demonstrates a genuine hypoglycemic effect.
+\end{takeawaybox}
+
+\section{Practice Exercises with Detailed Solutions}
+
+\begin{exercicebox}{Exercise 1: Descriptive Parameters \& Precision ($SD$ vs $SEM$)}
+As part of quality control for a spectrophotometric Alpha-Amylase assay, a technician performs measurements in $n = 5$ healthy individuals. The measured enzyme activities (in $\text{U/mL}$) are:
+\begin{center}
+\textbf{24.0 \quad 28.0 \quad 25.0 \quad 27.0 \quad 26.0}
+\end{center}
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Calculate the arithmetic mean $\bar{X}$.
+  \item Calculate the Bessel-corrected variance $s^2$, explicitly showing each squared deviation $(x_i - \bar{X})^2$.
+  \item Deduce the standard deviation $SD$ and the standard error of the mean $SEM$.
+  \item Report the result in standard biological format ($\bar{X} \pm SD$) and explain the difference with $SEM$.
+\end{enumerate}
+\end{exercicebox}
+
+\begin{solutionbox}{Solution: Exercise 1}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Arithmetic mean:}
+  \begin{equation*}
+    \bar{X} = \frac{24.0 + 28.0 + 25.0 + 27.0 + 26.0}{5} = \frac{130.0}{5} = \mathbf{26.0\,\text{U/mL}}
+  \end{equation*}
+  \item \textbf{Corrected variance ($s^2$):}
+  Let us compute the 5 squared deviations:
+  \begin{align*}
+    (24.0 - 26.0)^2 &= (-2.0)^2 = 4.0 \\
+    (28.0 - 26.0)^2 &= (+2.0)^2 = 4.0 \\
+    (25.0 - 26.0)^2 &= (-1.0)^2 = 1.0 \\
+    (27.0 - 26.0)^2 &= (+1.0)^2 = 1.0 \\
+    (26.0 - 26.0)^2 &= (0.0)^2 = 0.0 \\[1mm]
+    \sum_{i=1}^5 (x_i - \bar{X})^2 &= 4.0 + 4.0 + 1.0 + 1.0 + 0.0 = \mathbf{10.0} \\[2mm]
+    s^2 &= \frac{\sum (x_i - \bar{X})^2}{n - 1} = \frac{10.0}{5 - 1} = \frac{10.0}{4} = \mathbf{2.50\,(\text{U/mL})^2}
+  \end{align*}
+  \item \textbf{Standard Deviation ($SD$) and Standard Error ($SEM$):}
+  \begin{align*}
+    SD &= \sqrt{s^2} = \sqrt{2.50} \approx \mathbf{1.58\,\text{U/mL}} \\[2mm]
+    SEM &= \frac{SD}{\sqrt{n}} = \frac{1.58}{\sqrt{5}} = \frac{1.58}{2.236} \approx \mathbf{0.71\,\text{U/mL}}
+  \end{align*}
+  \item \textbf{Reporting \& Biological Interpretation:}
+  \begin{itemize}
+    \item To describe the \textbf{biological dispersion} of amylase in the healthy population: $\mathbf{26.0 \pm 1.58\,\text{U/mL}}$ (the interval $[\bar{X} \pm 1 SD] = [24.42,\, 27.58]$ encompasses approximately $68\%$ of normal subjects).
+    \item The $SEM$ ($0.71\,\text{U/mL}$) quantifies the \textbf{uncertainty on the estimated mean} and is used when statistically comparing this group against a pathological group.
+  \end{itemize}
+\end{enumerate}
+\end{solutionbox}
+
+\begin{exercicebox}{Exercise 2: Complete Student's $t$-Test (Effect of a Low-Fat Diet)}
+We evaluate the impact of a low-fat diet on hepatic cholesterol content (in $\text{mg/g}$ of tissue) in rats. Two independent groups of $n = 4$ animals are compared:
+\begin{itemize}
+  \item \textbf{Control Group (Standard Diet):} 4.0, 4.4, 4.1, 4.3 (Mean $\bar{x}_1 = 4.20\,\text{mg/g}$).
+  \item \textbf{Treated Group (Low-Fat Diet):} 3.4, 3.6, 3.3, 3.7 (Mean $\bar{x}_2 = 3.50\,\text{mg/g}$).
+\end{itemize}
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item State the null hypothesis $H_0$ and alternative hypothesis $H_1$.
+  \item Calculate the variances $s_1^2$ and $s_2^2$, then the pooled variance $s_p^2$.
+  \item Calculate the standard error of the difference $SE_{\text{diff}}$ and the observed statistic $t_{\text{obs}}$.
+  \item Determine the degrees of freedom $df$ and the critical value $t_{0.05}$ from Student's $t$-table.
+  \item Conclude at the $\alpha = 5\%$ level in biological terms.
+\end{enumerate}
+\end{exercicebox}
+
+\begin{solutionbox}{Solution: Exercise 2}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Hypotheses:}
+  $H_0 : \mu_1 = \mu_2$ (No effect of the diet on hepatic cholesterol) vs $H_1 : \mu_1 \neq \mu_2$ (Real difference).
+  \item \textbf{Variances and pooled variance ($s_p^2$):}
+  \begin{align*}
+    \text{Control Group:} \quad & \sum (x_{1i} - 4.2)^2 = (-0.2)^2 + (0.2)^2 + (-0.1)^2 + (0.1)^2 = 0.10 \\
+    & s_1^2 = \frac{0.10}{4 - 1} = \frac{0.10}{3} \approx 0.0333 \\[1mm]
+    \text{Treated Group:} \quad & \sum (x_{2i} - 3.5)^2 = (-0.1)^2 + (0.1)^2 + (-0.2)^2 + (0.2)^2 = 0.10 \\
+    & s_2^2 = \frac{0.10}{4 - 1} = \frac{0.10}{3} \approx 0.0333 \\[2mm]
+    s_p^2 &= \frac{3(0.0333) + 3(0.0333)}{6} = \frac{0.20}{6} = \mathbf{0.0333}
+  \end{align*}
+  \item \textbf{Standard error of the difference \& $t_{\text{obs}}$ statistic:}
+  \begin{align*}
+    SE_{\text{diff}} &= \sqrt{s_p^2 \left(\frac{1}{n_1} + \frac{1}{n_2}\right)} = \sqrt{0.0333 \times \left(\frac{1}{4} + \frac{1}{4}\right)} \\
+    &= \sqrt{0.0333 \times 0.50} = \sqrt{0.01667} \approx \mathbf{0.129\,\text{mg/g}} \\[2mm]
+    t_{\text{obs}} &= \frac{|\bar{x}_1 - \bar{x}_2|}{SE_{\text{diff}}} = \frac{|4.20 - 3.50|}{0.129} = \frac{0.70}{0.129} \approx \mathbf{5.42}
+  \end{align*}
+  \item \textbf{Degrees of freedom \& Critical value:}
+  $df = n_1 + n_2 - 2 = 4 + 4 - 2 = \mathbf{6}$.\\
+  From the two-tailed Student's $t$-table at $\alpha = 0.05$ and $df = 6$: $\mathbf{t_{\text{crit}} = 2.447}$.
+  \item \textbf{Decision \& Biological Conclusion:}
+  Since $t_{\text{obs}} = 5.42 > t_{\text{crit}} = 2.447$ ($p < 0.01$), \textbf{we reject $H_0$ at the 5\% threshold}.\\
+  \textbf{Biological conclusion:} The low-fat diet induces a statistically highly significant decrease in hepatic cholesterol ($3.50\,\text{mg/g}$ vs $4.20\,\text{mg/g}$, a $-16.7\%$ reduction).
+\end{enumerate}
+\end{solutionbox}
+
+\section*{Appendix: Excerpt from Student's $t$-Table (Two-Tailed)}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{ccccccc}
+\toprule
+\textbf{Degrees of freedom ($df$)} & $\alpha = \mathbf{0.20}$ & $\alpha = \mathbf{0.10}$ & $\alpha = \mathbf{0.05}$ & $\alpha = \mathbf{0.02}$ & $\alpha = \mathbf{0.01}$ & $\alpha = \mathbf{0.001}$ \\
+\midrule
+1 & 3.078 & 6.314 & 12.706 & 31.821 & 63.657 & 636.619 \\
+2 & 1.886 & 2.920 & 4.303 & 6.965 & 9.925 & 31.599 \\
+3 & 1.638 & 2.353 & 3.182 & 4.541 & 5.841 & 12.924 \\
+4 & 1.533 & 2.132 & 2.776 & 3.747 & 4.604 & 8.610 \\
+5 & 1.476 & 2.015 & 2.571 & 3.365 & 4.032 & 6.869 \\
+\rowcolor{BioTealLight}
+\textbf{6 (Exercise 2)} & 1.440 & 1.943 & \textbf{2.447} & 3.143 & 3.707 & 5.959 \\
+7 & 1.415 & 1.895 & 2.365 & 2.998 & 3.499 & 5.408 \\
+\rowcolor{BioTealLight}
+\textbf{8 (Lecture)} & 1.397 & 1.860 & \textbf{2.306} & 2.896 & 3.355 & 5.041 \\
+9 & 1.383 & 1.833 & 2.262 & 2.821 & 3.250 & 4.781 \\
+10 & 1.372 & 1.812 & 2.228 & 2.764 & 3.169 & 4.587 \\
+12 & 1.356 & 1.782 & 2.179 & 2.681 & 3.055 & 4.318 \\
+15 & 1.341 & 1.753 & 2.131 & 2.602 & 2.947 & 4.073 \\
+20 & 1.325 & 1.725 & 2.086 & 2.528 & 2.845 & 3.850 \\
+30 & 1.310 & 1.697 & 2.042 & 2.457 & 2.750 & 3.646 \\
+$\infty$ & 1.282 & 1.645 & 1.960 & 2.326 & 2.576 & 3.291 \\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+
+\end{document}

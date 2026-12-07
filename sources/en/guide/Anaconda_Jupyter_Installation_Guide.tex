@@ -1,0 +1,132 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{fontawesome5}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins}
+
+\usepackage{qrcode}
+
+\definecolor{BioNavyLight}{HTML}{F0F4F8}
+\definecolor{BioNavy}{RGB}{26, 54, 93}
+\definecolor{BioTeal}{RGB}{13, 148, 136}
+\definecolor{BioAmber}{RGB}{217, 119, 6}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=BioNavy,
+    urlcolor=BioTeal
+}
+
+\begin{document}
+\thispagestyle{plain}
+
+\begin{tcolorbox}[
+  colback=BioNavyLight,
+  colframe=BioNavy,
+  arc=4mm,
+  boxrule=1.2pt,
+  left=12pt, right=12pt, top=10pt, bottom=10pt
+]
+  \begin{minipage}[c]{0.65\textwidth}
+    {\footnotesize \textbf{University M'Hamed Bougara of Boumerdès (UMBB)}}\\[1mm]
+    {\footnotesize Faculty of Sciences --- Department of Biology}\\[1mm]
+    {\footnotesize \textbf{Master:} Applied Biochemistry (M2, Semester 3)}\\[1mm]
+    {\footnotesize Module: \textbf{Biostatistics}}\\[1mm]
+    {\scriptsize \textbf{Academic Year 2026 -- 2027} \quad $\vert$ \quad \faUserTie\ \textbf{Dr. S. BENMOUMOU-HOSNI (Ph.D.)}}
+  \end{minipage}
+  \hfill
+  \begin{minipage}[c]{0.32\textwidth}
+    \centering
+    \qrcode[height=1.75cm]{https://hosniadilemp-a11y.github.io/BioStat/?lang=en}\\[1mm]
+    {\scriptsize \textcolor{BioNavy}{\textbf{\faMobile\ Interactive Web Portal}}}\\[-0.5mm]
+    {\tiny \textcolor{gray}{Scan for resources}}
+  \end{minipage}
+  
+  \vspace{2mm}
+  {\color{BioNavy}\hrule height 0.8pt}
+  \vspace{3mm}
+  
+  \begin{center}
+    {\LARGE \color{BioNavy}\textbf{Practical Installation \& Getting Started Guide}}\\[1.5mm]
+    {\normalsize \color{BioTeal}\textbf{Python 3, Anaconda \& Jupyter Notebook for Biologists}}
+  \end{center}
+\end{tcolorbox}
+\vspace{4mm}
+
+\section*{\faGraduationCap\hspace{0.5em}Welcome to Biological Scientific Computing!}
+Dear Students,\\
+As future researchers or specialists in biochemistry and biotechnology, you will handle increasingly complex datasets (enzyme kinetics, spectra, ELISA assays, metabolomic profiles).
+
+\textbf{Rest assured:} you need \textbf{zero prior computer science background}. Python and interactive \textbf{Jupyter Notebooks} were chosen for their extreme simplicity, readability, and ability to generate publication-ready scientific figures in just a few lines.
+
+\section*{\faDownload\hspace{0.5em}Step 1: Free Download of Anaconda}
+\textbf{Anaconda} is the world's leading scientific distribution. It installs in a single package:
+\begin{itemize}
+  \item Python 3.x and the user-friendly \textbf{Anaconda Navigator} interface.
+  \item The interactive \textbf{Jupyter Notebook} workspace.
+  \item All essential libraries for biochemistry: \texttt{pandas}, \texttt{scipy}, \texttt{matplotlib}, \texttt{seaborn}, \texttt{scikit-learn}.
+\end{itemize}
+
+\textbf{Official download link:} \url{https://www.anaconda.com/download}
+
+\section*{\faCogs\hspace{0.5em}Step 2: Step-by-Step Installation}
+\begin{itemize}
+  \item \textbf{Windows:} Double-click the downloaded \texttt{.exe} installer. Click \textit{Next}, accept the license (\textit{I Agree}), select \textit{Just Me (recommended)}, and keep all default settings.
+  \item \textbf{macOS:} Open the \texttt{.pkg} installer and follow the on-screen instructions.
+  \item \textbf{Linux:} Open a terminal and run \texttt{bash Anaconda3-xxxx-Linux-x86\_64.sh}.
+\end{itemize}
+
+\section*{\faRocket\hspace{0.5em}Step 3: Launching Jupyter Notebook}
+\begin{enumerate}
+  \item Open your Start menu (or Applications) and launch \textbf{Anaconda Navigator}.
+  \item In the application dashboard, locate \textbf{Jupyter Notebook} and click the green \textbf{Launch} button.
+  \item Your web browser opens automatically: you are ready to work!
+\end{enumerate}
+
+\section*{\faKeyboard\hspace{0.5em}Step 4: Essential Keyboard Shortcuts}
+\begin{center}
+\begin{tabular}{ll}
+  \toprule
+  \textbf{Desired Action} & \textbf{Keyboard Shortcut} \\
+  \midrule
+  \textbf{Run the selected cell} & \texttt{Shift + Enter} \\
+  Insert a new cell below & \texttt{Esc} then \texttt{B} \\
+  Convert cell to explanatory text (Markdown) & \texttt{Esc} then \texttt{M} \\
+  Convert cell to executable code & \texttt{Esc} then \texttt{Y} \\
+  Delete an unused cell & \texttt{Esc} then \texttt{D, D} \\
+  \bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{5mm}
+\begin{tcolorbox}[colback=BioTeal!10, colframe=BioTeal, title={\faFlask\hspace{0.5em}Immediate Example: Plotting a Standard Curve in 3 Lines}]
+\small
+\begin{verbatim}
+import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+# Load laboratory measurements
+df = pd.read_csv('../datasets/dosage_bradford.csv')
+
+# Automatic plot with linear regression fit
+sns.lmplot(data=df, x='BSA_ug_mL', y='Absorbance_595nm', color='#1A365D')
+plt.title("Bradford Standard Curve (BSA at 595 nm)")
+plt.show()
+\end{verbatim}
+\end{tcolorbox}
+
+\vspace{5mm}
+\begin{center}
+  \footnotesize
+  \color{gray}
+  Module: Biostatistics --- Academic Coordinator: Dr. Sarra BENMOUMOU-HOSNI (Ph.D.) --- UMBB (2026--2027)
+\end{center}
+
+\end{document}

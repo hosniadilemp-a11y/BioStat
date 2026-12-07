@@ -1,0 +1,134 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../common/td_style_en}
+
+\begin{document}
+
+\makeuniversityheader{Tutorial Solutions: Series 03}{Correlation \& Linear Regression in Biochemistry}{\textcolor{BioTeal}{\textbf{DETAILED SOLUTIONS}}}
+
+\begin{solutionbox}{Exercise 1: Bradford Protein Assay \& Pearson's Correlation Coefficient}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Elementary sums ($n = 5$):}
+  \begin{itemize}
+    \item $\sum x_i = 2.0 + 4.0 + 6.0 + 8.0 + 10.0 = \mathbf{30.0\,\mu\text{g/mL}}$ ($\bar{x} = 6.0$).
+    \item $\sum y_i = 0.125 + 0.245 + 0.380 + 0.495 + 0.635 = \mathbf{1.880\,\text{OD}}$ ($\bar{y} = 0.376$).
+    \item $\sum x_i^2 = 4 + 16 + 36 + 64 + 100 = \mathbf{220.0}$.
+    \item $\sum y_i^2 = 0.015625 + 0.060025 + 0.144400 + 0.245025 + 0.403225 = \mathbf{0.86830}$.
+    \item $\sum x_i y_i = (2 \times 0.125) + (4 \times 0.245) + (6 \times 0.380) + (8 \times 0.495) + (10 \times 0.635)$ \\
+    $= 0.250 + 0.980 + 2.280 + 3.960 + 6.350 = \mathbf{13.820}$.
+  \end{itemize}
+
+  \item \textbf{Corrected sums of squares:}
+  \begin{itemize}
+    \item $SS_{xx} = \sum x_i^2 - \frac{(\sum x_i)^2}{n} = 220.0 - \frac{30.0^2}{5} = 220.0 - 180.0 = \mathbf{40.00}$.
+    \item $SS_{yy} = \sum y_i^2 - \frac{(\sum y_i)^2}{n} = 0.86830 - \frac{1.880^2}{5} = 0.86830 - 0.70688 = \mathbf{0.16142}$.
+    \item $SP_{xy} = \sum x_i y_i - \frac{(\sum x_i)(\sum y_i)}{n} = 13.820 - \frac{30.0 \times 1.880}{5} = 13.820 - 11.280 = \mathbf{2.540}$.
+  \end{itemize}
+
+  \item \textbf{Pearson's linear correlation coefficient ($r$):}
+  \begin{equation*}
+    r = \frac{SP_{xy}}{\sqrt{SS_{xx} \cdot SS_{yy}}} = \frac{2.540}{\sqrt{40.0 \times 0.16142}} = \frac{2.540}{\sqrt{6.4568}} = \frac{2.540}{2.54102} = \mathbf{0.9996}
+  \end{equation*}
+
+  \item \textbf{Significance test for $r$ ($df = n - 2 = 3$):}
+  \begin{equation*}
+    t_{\text{obs}} = \frac{r \sqrt{n - 2}}{\sqrt{1 - r^2}} = \frac{0.9996 \times \sqrt{3}}{\sqrt{1 - 0.9992}} = \frac{0.9996 \times 1.73205}{\sqrt{0.0008}} = \frac{1.7314}{0.02828} = \mathbf{61.22}
+  \end{equation*}
+  Since $t_{\text{obs}} = 61.22 \gg t_{\text{crit}}(3) = 5.841$, the linear correlation between BSA concentration and absorbance is \textbf{extremely highly significant} ($p < 0.0001$).
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 2: Least-Squares Regression Line \& Coefficient of Determination $R^2$}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Equation of the regression line $\hat{y} = ax + b$:}
+  \begin{itemize}
+    \item Slope: $a = \frac{SP_{xy}}{SS_{xx}} = \frac{2.540}{40.00} = \mathbf{0.0635\,\text{OD}/(\mu\text{g/mL})}$.
+    \item Intercept: $b = \bar{y} - a \bar{x} = 0.376 - (0.0635 \times 6.0) = 0.376 - 0.381 = \mathbf{-0.005\,\text{OD}}$.
+  \end{itemize}
+  The equation is: $\mathbf{\hat{y} = 0.0635 \, x - 0.005}$.
+
+  \item \textbf{Biochemical meaning:}
+  \begin{itemize}
+    \item Slope $a = 0.0635$: This is the \textbf{analytical sensitivity} of the Bradford method. Each addition of $1\,\mu\text{g/mL}$ of BSA induces an increase of $0.0635$ absorbance units at $595\,\text{nm}$.
+    \item Intercept $b = -0.005$: Very close to 0 (not significantly different from 0), confirming the accuracy of the optical zero set against the reagent blank.
+  \end{itemize}
+
+  \item \textbf{Coefficient of determination $R^2$:}
+  $R^2 = r^2 = (0.9996)^2 = \mathbf{0.9992}$ (i.e., $\mathbf{99.92\%}$).
+  $99.92\%$ of the observed dispersion in absorbance values is rigorously explained by variations in protein concentration.
+
+  \item \textbf{Quality validation criterion:}
+  Since $R^2 = 0.9992 \ge 0.995$, the standard curve is formally validated for use in an accredited analytical laboratory.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 3: Assay of an Unknown Sample \& Confidence Interval}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Estimated concentration in the diluted sample ($\hat{x}_0$):}
+  \begin{equation*}
+    \hat{x}_0 = \frac{y_0 - b}{a} = \frac{0.410 - (-0.005)}{0.0635} = \frac{0.415}{0.0635} = \mathbf{6.535\,\mu\text{g/mL}}
+  \end{equation*}
+
+  \item \textbf{Inverse estimation standard error ($s_{\hat{x}_0}$):}
+  \begin{align*}
+    s_{\hat{x}_0} &= \frac{s_{y/x}}{a} \sqrt{1 + \frac{1}{n} + \frac{(y_0 - \bar{y})^2}{a^2 \cdot SS_{xx}}} \\
+    &= \frac{0.00894}{0.0635} \sqrt{1 + \frac{1}{5} + \frac{(0.410 - 0.376)^2}{(0.0635)^2 \times 40.0}} \\
+    &= 0.1408 \sqrt{1 + 0.20 + \frac{0.001156}{0.1613}} = 0.1408 \sqrt{1.2072} = 0.1408 \times 1.0987 = \mathbf{0.155\,\mu\text{g/mL}}
+  \end{align*}
+
+  \item \textbf{95\% Confidence Interval:}
+  \begin{align*}
+    \text{CI}_{95\%} &= \hat{x}_0 \pm t_{0.05, \, 3} \times s_{\hat{x}_0} \\
+    &= 6.535 \pm (3.182 \times 0.155) = 6.535 \pm 0.493 = \mathbf{[6.04, \, 7.03]\,\mu\text{g/mL}}
+  \end{align*}
+
+  \item \textbf{Native tissue concentration:}
+  Multiplying by the dilution factor of 100:
+  $C_{\text{liver}} = 6.535 \times 100 = 653.5\,\mu\text{g/mL} = \mathbf{0.654\,\text{mg/mL}}$ (or $\text{g/L}$).
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 4: Residual Diagnostics \& Limitations of the Linear Model}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Definition and property of residuals:}
+  $e_i = y_i - \hat{y}_i$ (difference between actual absorbance and absorbance predicted by the line). In least-squares regression with an intercept, the sum of residuals is necessarily zero: $\sum e_i = 0$.
+
+  \item \textbf{Inverted U-shape of residuals:}
+  This reveals \textbf{systematic nonlinearity}. In biochemistry, beyond a certain protein concentration, free Coomassie dye molecules become depleted or light scattering no longer obeys the Beer-Lambert law (optical saturation phenomenon). The linear model is then no longer valid over that range.
+
+  \item \textbf{Funnel-shaped residuals (Heteroscedasticity):}
+  The homoscedasticity assumption ($\sigma_e^2 = \text{constant}$) is violated: measurement uncertainty grows with concentration. Ordinary Least Squares (OLS) gives excessive weight to imprecise high concentrations. The solution is \textbf{Weighted Least Squares (WLS)} regression with weights inversely proportional to variance: $w_i = 1 / s_i^2$ or $w_i = 1 / x_i^2$.
+
+  \item \textbf{Use of Spearman's coefficient:}
+  Spearman's rank correlation coefficient should be preferred when:
+  \begin{itemize}
+    \item The relationship between variables is monotonic but not strictly linear (sigmoidal or hyperbolic curve).
+    \item Data contain extreme outliers or do not follow a normal distribution.
+  \end{itemize}
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 5: Analytical Limits of Detection (LOD) and Quantification (LOQ)}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Limit of Detection (LOD) calculation:}
+  \begin{equation*}
+    \text{LOD} = \frac{3.3 \cdot s_{y/x}}{a} = \frac{3.3 \times 0.00894}{0.0635} = \frac{0.02950}{0.0635} = \mathbf{0.465\,\mu\text{g/mL}}
+  \end{equation*}
+
+  \item \textbf{Limit of Quantification (LOQ) calculation:}
+  \begin{equation*}
+    \text{LOQ} = \frac{10 \cdot s_{y/x}}{a} = \frac{10 \times 0.00894}{0.0635} = \frac{0.0894}{0.0635} = \mathbf{1.408\,\mu\text{g/mL}}
+  \end{equation*}
+
+  \item \textbf{Biological and regulatory distinction:}
+  \begin{itemize}
+    \item \textbf{LOD ($0.46\,\mu\text{g/mL}$):} Lowest concentration distinguishable with certainty from blank background noise ($p < 0.01$), but without sufficient quantitative precision ($CV > 20\%$).
+    \item \textbf{LOQ ($1.41\,\mu\text{g/mL}$):} Lowest concentration quantifiable with acceptable precision and accuracy according to international standards (relative error $< 10\%$).
+  \end{itemize}
+
+  \item \textbf{Decision on the $0.80\,\mu\text{g/mL}$ sample:}
+  Since $\text{LOD} (0.46) < 0.80 < \text{LOQ} (1.41)$:
+  \textbf{No!} A quantitative numerical value cannot be reported. The presence of protein is formally detected, but the analytical report must state the regulatory notation: ``\textit{Proteins detected, below the limit of quantification ($< 1.41\,\mu\text{g/mL}$)}'', or the biochemist must repeat the assay using a less diluted sample.
+\end{enumerate}
+\end{solutionbox}
+
+\end{document}

@@ -1,0 +1,93 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../common/td_style_en}
+
+\begin{document}
+
+\makeuniversityheader{Tutorial Sheet: Series 05}{Principal Component Analysis (PCA) in Biology}{\textcolor{BioNavy}{\textbf{EXERCISE SHEET}}}
+
+\begin{exercicebox}{Exercise 1: Centering-Scaling \& Necessity of Standardization}
+A hospital metabolomics study measures 3 blood parameters in $N = 40$ patients:
+\begin{itemize}
+  \item Blood glucose ($X_1$): Mean $\bar{x}_1 = 1.10\,\text{g/L}$, standard deviation $s_1 = 0.25\,\text{g/L}$ ($s_1^2 = 0.0625$).
+  \item ALT transaminases ($X_2$): Mean $\bar{x}_2 = 45.0\,\text{IU/L}$, standard deviation $s_2 = 30.0\,\text{IU/L}$ ($s_2^2 = 900.0$).
+  \item Total cholesterol ($X_3$): Mean $\bar{x}_3 = 5.20\,\text{mmol/L}$, standard deviation $s_3 = 0.80\,\text{mmol/L}$ ($s_3^2 = 0.640$).
+\end{itemize}
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Give the formula for transformation into a centered and scaled variable ($Z$-score): $z_{ij} = \frac{x_{ij} - \bar{x}_j}{s_j}$.
+  \item A patient presents with: Glucose $= 1.60\,\text{g/L}$, ALT $= 105.0\,\text{IU/L}$, Cholesterol $= 6.80\,\text{mmol/L}$. Calculate their three standardized coordinates ($z_{i1}, z_{i2}, z_{i3}$). Which biological parameter is the most abnormal in this patient?
+  \item If a raw PCA were performed on the covariance matrix without centering and scaling, which variable would single-handedly dictate the first principal axis? Why would this completely distort the biological analysis?
+  \item Deduce why any PCA in biology/biochemistry must imperatively be a \textbf{standardized (normalized) PCA} (on the correlation matrix $R$).
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 2: Correlation Matrix, Eigenvalues \& Kaiser Scree Plot}
+In an omics study on $p = 5$ oxidative stress and inflammation biomarkers (MDA, Catalase, SOD, IL-6, TNF-$\alpha$), standardized PCA yields the following 5 ordered eigenvalues:
+\begin{center}
+  $\lambda_1 = 2.65, \quad \lambda_2 = 1.25, \quad \lambda_3 = 0.60, \quad \lambda_4 = 0.35, \quad \lambda_5 = 0.15$
+\end{center}
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item What is the total sum of eigenvalues $\sum_{j=1}^5 \lambda_j$? Justify this value from the trace of the correlation matrix $R$.
+  \item Calculate for each principal component the proportion of explained variance ($\% \text{ Inertia} = \lambda_k / p \times 100$) as well as the cumulative percentage.
+  \item According to the Kaiser criterion ($\lambda \ge 1.0$), how many principal components should be retained?
+  \item What cumulative percentage of total biological variability does the first factorial plane (PC1 -- PC2) summarize?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 3: Interpretation of the Correlation Circle \& Quality Metrics}
+On the correlation circle of the first factorial plane (PC1, PC2), the factor loadings (representing the linear correlations $r(X_j, \text{PC}_k)$) of the 5 biomarkers are:
+\begin{center}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{lccccc}
+    \toprule
+    \textbf{Biomarker} & \textbf{PC1 ($F_1$)} & \textbf{PC2 ($F_2$)} & \textbf{$\cos^2(\text{PC1})$} & \textbf{$\cos^2(\text{PC2})$} & \textbf{Overall Quality ($\cos^2_{1+2}$)} \\
+    \midrule
+    \textbf{MDA (Peroxidation)}       & $+0.88$ & $-0.20$ & ? & ? & ? \\
+    \textbf{IL-6 (Cytokine)}          & $+0.92$ & $-0.15$ & ? & ? & ? \\
+    \textbf{TNF-$\alpha$ (Cytokine)}  & $+0.85$ & $-0.25$ & ? & ? & ? \\
+    \textbf{Catalase (Antioxidant)}   & $-0.80$ & $-0.45$ & ? & ? & ? \\
+    \textbf{SOD (Antioxidant)}        & $-0.10$ & $+0.85$ & ? & ? & ? \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{center}
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Complete the table by computing for each variable its representation quality: $\cos^2(\text{PC}_k) = r^2(X_j, \text{PC}_k)$, as well as $\cos^2_{1+2} = \cos^2(\text{PC1}) + \cos^2(\text{PC2})$.
+  \item Which variable is best represented on the PC1 axis? Which one primarily defines the PC2 axis?
+  \item Interpret the angle close to $0^\circ$ between the IL-6 and MDA vectors: what is the biological relationship between these two molecules?
+  \item Interpret the obtuse angle ($\approx 180^\circ$) between the (MDA, IL-6) cluster and Catalase. Propose a clear biological label for the PC1 axis (e.g., ``Axis of inflammatory state and oxidative stress'').
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 4: Score Plot of Individuals \& Clinical Discrimination}
+PCA projects the 40 patients onto the factorial plane (PC1, PC2). The patients are distributed into 3 diagnostic groups:
+\begin{itemize}
+  \item Group 1 (Healthy controls, $n=15$): located mainly in the left quadrant ($\text{PC1} < -1.0$).
+  \item Group 2 (Controlled diabetics, $n=15$): located in the center ($-0.5 < \text{PC1} < +0.5$).
+  \item Group 3 (Patients with NASH steatohepatitis, $n=10$): located on the far right ($\text{PC1} > +1.5$).
+\end{itemize}
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Is PCA a supervised method (which uses diagnoses to classify) or an unsupervised method? Why is the spontaneous alignment of groups along PC1 a remarkable biological validation?
+  \item If a new unlabeled patient projects with coordinates $(\text{PC1} = +2.40, \, \text{PC2} = -0.30)$, what is their probable biological profile? Which confirmatory tests do you recommend?
+  \item Two patients have the same score $\text{PC1} = +1.80$, but one has $\text{PC2} = +1.50$ and the other $\text{PC2} = -1.20$. What specific enzymatic difference distinguishes them?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 5: Biomarker Selection \& Elimination of Redundancy}
+In order to design a low-cost rapid diagnostic kit (Point-of-Care) for healthcare centers, the hospital team wishes to reduce the number of biomarkers to assay from 5 down to 2 or 3 without losing major diagnostic information.
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Analyzing the correlation circle from Exercise 3, why does assaying both IL-6 and TNF-$\alpha$ simultaneously constitute redundant analytical waste?
+  \item Between IL-6 and TNF-$\alpha$, which one would you choose, justifying your choice by its representation quality $\cos^2(\text{PC1})$?
+  \item Propose the optimal minimal panel of 2 or 3 biomarkers that captures both the information on the PC1 axis and that on the PC2 axis.
+\end{enumerate}
+\end{exercicebox}
+
+\end{document}

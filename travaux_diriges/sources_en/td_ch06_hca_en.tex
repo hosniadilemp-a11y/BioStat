@@ -1,0 +1,88 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../common/td_style_en}
+
+\begin{document}
+
+\makeuniversityheader{Tutorial Sheet: Series 06}{Hierarchical Cluster Analysis (HCA)}{\textcolor{BioNavy}{\textbf{EXERCISE SHEET}}}
+
+\begin{exercicebox}{Exercise 1: Distance Metrics \& Dissimilarity Matrix (RT-qPCR)}
+The relative expression level ($\Delta\Delta Ct$, in arbitrary units) of 2 resistance genes ($G_1$: efflux, $G_2$: $\beta$-lactamase) is measured in 4 hospital bacterial isolates ($S_1, S_2, S_3, S_4$):
+\begin{center}
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Bacterial Isolate} & $S_1$ & $S_2$ & $S_3$ & $S_4$ \\
+    \midrule
+    \textbf{Gene $G_1$ (Efflux)}          & 1.0 & 2.0 & 5.0 & 6.0 \\
+    \textbf{Gene $G_2$ ($\beta$-lactamase)} & 2.0 & 1.0 & 5.0 & 4.0 \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Recall the formulas for Euclidean distance $d_E(A, B) = \sqrt{\sum (x_{Ai} - x_{Bi})^2}$ and Manhattan distance $d_M(A, B) = \sum |x_{Ai} - x_{Bi}|$.
+  \item Calculate the Euclidean distances between all pairs of isolates: $d(S_1, S_2)$, $d(S_1, S_3)$, $d(S_1, S_4)$, $d(S_2, S_3)$, $d(S_2, S_4)$, and $d(S_3, S_4)$.
+  \item Construct the lower-triangular dissimilarity matrix $D_0$ ($4 \times 4$).
+  \item Which two isolates will merge first during the initial step of the HCA algorithm?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 2: Linkage Strategies \& Ward's Criterion}
+Let two already-formed sample subgroups be $C_1 = \{S_1, S_2\}$ and $C_2 = \{S_3, S_4\}$.
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Define the four standard linkage methods for calculating the distance between two clusters $D(C_1, C_2)$:
+  \begin{itemize}
+    \item Single Linkage: $D_{\min} = \min d(x_i, y_j)$.
+    \item Complete Linkage: $D_{\max} = \max d(x_i, y_j)$.
+    \item Average Linkage (UPGMA): $D_{\text{avg}} = \frac{1}{|C_1||C_2|} \sum d(x_i, y_j)$.
+    \item Ward's Criterion (Minimum Variance Method).
+  \end{itemize}
+  \item Using the distances computed in Exercise 1, calculate the distance $D(C_1, C_2)$ according to Single Linkage, Complete Linkage, and Average Linkage.
+  \item What is the major flaw of Single Linkage in biology (the ``chaining effect'')?
+  \item Why is Ward's method the gold standard in biochemistry and medicine? What exactly does it minimize?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 3: Step-by-Step Merging \& Dendrogram Construction}
+Ward's criterion is applied to the data of the 4 isolates ($S_1, S_2, S_3, S_4$).
+The increase in within-cluster inertia upon merging two clusters $A$ and $B$ of sizes $n_A$ and $n_B$ and centroids $g_A$ and $g_B$ is given by:
+\begin{equation*}
+  \Delta I(A, B) = \frac{n_A \cdot n_B}{n_A + n_B} \, d_E^2(g_A, g_B)
+\end{equation*}
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Step 1:} Calculate $\Delta I(S_1, S_2)$ given that $d_E^2(S_1, S_2) = (2-1)^2 + (1-2)^2 = 2.0$.
+  \item \textbf{Step 2:} Calculate $\Delta I(S_3, S_4)$ given that $d_E^2(S_3, S_4) = (6-5)^2 + (4-5)^2 = 2.0$.
+  The first two clusters formed are therefore $C_1 = \{S_1, S_2\}$ and $C_2 = \{S_3, S_4\}$.
+  \item Calculate the centroids $g_1$ of cluster $C_1$ and $g_2$ of cluster $C_2$.
+  \item \textbf{Step 3:} Calculate the inertia jump $\Delta I(C_1, C_2)$ during the final merging of the two clusters.
+  \item Schematically draw the resulting dendrogram, labeling the vertical axis with the dissimilarity/inertia index values ($\Delta I$).
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 4: Determining the Cut Threshold \& Cluster Profiling}
+Based on the dendrogram constructed in Exercise 3:
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Where should the horizontal cut line be placed to obtain the most stable and biologically relevant partition?
+  \item What is the optimal number of clusters ($k$) suggested by the major inertia jump?
+  \item Calculate the average biological profile of each cluster (means of genes $G_1$ and $G_2$ in Cluster 1 and in Cluster 2).
+  \item Clinically characterize the two groups of isolates: which one corresponds to susceptible bacterial strains and which one corresponds to hospital multi-drug-resistant strains?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 5: Reading \& Interpreting a Clustermap (Bi-Clustered Heatmap)}
+In a metabolomics study of 30 patient sera tested across 20 amino acids and lipids, the team generates a Clustermap using the \texttt{seaborn.clustermap} package.
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Why does a Clustermap feature \textbf{two distinct dendrograms} (one above the columns, the other to the left of the rows)?
+  \item What does the horizontal dendrogram across columns allow us to identify?
+  \item What does the vertical dendrogram across rows allow us to identify?
+  \item If a compact bright red block (overexpression) is observed at the intersection of patient cluster 2 and a cluster of liver enzymes (ALT, AST, ALP), what immediate pathophysiological conclusion can the biochemist draw?
+\end{enumerate}
+\end{exercicebox}
+
+\end{document}

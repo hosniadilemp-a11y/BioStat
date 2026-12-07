@@ -1,0 +1,241 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../common/td_style_en}
+
+\begin{document}
+
+\makeuniversityheader{Tutorial Solutions: Series 01}{Two-Way Crossed ANOVA}{\textcolor{BioTeal}{\textbf{DETAILED SOLUTIONS}}}
+
+\begin{solutionbox}{Exercise 1: Factorial Design \& Factor Identification (Hepatic MDA)}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Type of experimental design:}
+  This is a \textbf{complete balanced two-way crossed factorial design ($2 \times 3$)}.
+  \begin{itemize}
+    \item ``Complete'' because every possible combination of the levels of Factors A and B is tested.
+    \item ``Balanced'' (or orthogonal) because each experimental cell has the exact same sample size ($n = 5$).
+  \end{itemize}
+
+  \item \textbf{Number of groups and total sample size:}
+  \begin{itemize}
+    \item Number of groups: $k = a \times b = 2 \times 3 = \mathbf{6\text{ experimental groups}}$.
+    \item Total sample size: $N = a \times b \times n = 2 \times 3 \times 5 = \mathbf{30\text{ rats}}$.
+  \end{itemize}
+
+  \item \textbf{The three simultaneous null hypotheses:}
+  \begin{enumerate}
+    \item $H_0^A$: The main effect of pathology is zero ($\mu_{WT} = \mu_{db/db}$).
+    \item $H_0^B$: The main effect of curcumin treatment is zero ($\mu_{\text{Vehicle}} = \mu_{\text{Dose 50}} = \mu_{\text{Dose 200}}$).
+    \item $H_0^{AB}$: The interaction is zero (the effect of curcumin treatment is strictly identical in healthy rats and in diabetic rats).
+  \end{enumerate}
+
+  \item \textbf{Degrees of freedom ($df$):}
+  \begin{itemize}
+    \item $df_A = a - 1 = 2 - 1 = \mathbf{1}$.
+    \item $df_B = b - 1 = 3 - 1 = \mathbf{2}$.
+    \item $df_{AB} = (a - 1)(b - 1) = 1 \times 2 = \mathbf{2}$.
+    \item $df_{\text{Residual}} = a \cdot b \cdot (n - 1) = 2 \times 3 \times 4 = \mathbf{24}$ (or $N - ab = 30 - 6 = 24$).
+    \item $df_{\text{Total}} = N - 1 = 30 - 1 = \mathbf{29}$.
+  \end{itemize}
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 2: Complete Calculation of the Two-Way ANOVA Table}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Calculation of Residual Sum of Squares:}
+  By additivity of variance:
+  \begin{align*}
+    SS_{\text{Residual}} &= SS_{\text{Total}} - (SS_A + SS_B + SS_{AB}) \\
+    &= 384.50 - (142.20 + 98.40 + 68.30) = 384.50 - 308.90 = \mathbf{75.60}
+  \end{align*}
+
+  \item \textbf{Completed ANOVA table ($N = 16$, $a=2, b=2, n=4$):}
+  \begin{center}
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{lcccccc}
+      \toprule
+      \textbf{Source of Variation} & \textbf{$SS$} & \textbf{$df$} & \textbf{Mean Square ($MS$)} & \textbf{$F_{\text{obs}}$} & \textbf{$F_{\text{crit}}(5\%)$} & \textbf{Conclusion} \\
+      \midrule
+      \textbf{Factor A (Diet)}         & 142.20 & 1  & $142.20 / 1 = 142.20$ & $\frac{142.20}{6.30} = \mathbf{22.57}$ & 4.75 & $p < 0.001$ (Signif.) \\
+      \textbf{Factor B (Vitamin E)}    & 98.40  & 1  & $98.40 / 1 = 98.40$   & $\frac{98.40}{6.30} = \mathbf{15.62}$  & 4.75 & $p < 0.01$ (Signif.) \\
+      \textbf{Interaction $A \times B$}& 68.30  & 1  & $68.30 / 1 = 68.30$   & $\frac{68.30}{6.30} = \mathbf{10.84}$  & 4.75 & $p < 0.01$ (Signif.) \\
+      \textbf{Residual Error}          & 75.60  & 12 & $75.60 / 12 = \mathbf{6.30}$ & --- & --- & --- \\
+      \midrule
+      \textbf{Total}                   & 384.50 & 15 & --- & --- & --- & --- \\
+      \bottomrule
+    \end{tabular}%
+    }
+  \end{center}
+
+  \item \textbf{Statistical and biological conclusions:}
+  \begin{itemize}
+    \item $F_{\text{obs}}(A) = 22.57 > 4.75$: The fructose-enriched diet significantly alters GPx activity ($p < 0.001$).
+    \item $F_{\text{obs}}(B) = 15.62 > 4.75$: Vitamin E supplementation has a highly significant overall effect ($p < 0.01$).
+    \item $F_{\text{obs}}(AB) = 10.84 > 4.75$: \textbf{The interaction is significant}. The effect of Vitamin E is not the same depending on whether or not animals receive the fructose diet. Interpretation must examine simple effects within subgroups.
+  \end{itemize}
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 3: Detection \& Biological Interpretation of Interactions}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Response profile plots:}
+  \begin{itemize}
+    \item \textbf{Study 1:} Perfectly parallel lines.
+    \item \textbf{Study 2:} Strongly diverging lines (small gap at low glucose, massive gap at high glucose).
+  \end{itemize}
+
+  \item \textbf{Absence of interaction (Study 1):}
+  \begin{itemize}
+    \item At Low Glucose: $\Delta = 25 - 10 = +15\,\text{ng/mL}$ with Incretin.
+    \item At High Glucose: $\Delta = 45 - 30 = +15\,\text{ng/mL}$ with Incretin.
+  \end{itemize}
+  The effect of the incretin is strictly constant ($+15\,\text{ng/mL}$) regardless of glucose level. The factors are purely \textbf{additive}: \textbf{Zero interaction}.
+
+  \item \textbf{Biological synergy (Study 2):}
+  \begin{itemize}
+    \item At Low Glucose: $\Delta = 12 - 10 = +2\,\text{ng/mL}$ (very modest effect).
+    \item At High Glucose: $\Delta = 85 - 30 = +55\,\text{ng/mL}$ (spectacular amplification).
+  \end{itemize}
+  There is a strong \textbf{positive synergy (cooperative effect)}. This is the key property of incretin hormones (GLP-1): they stimulate insulin \textit{only in the presence of elevated blood glucose}, thereby avoiding hypoglycemia in diabetic patients.
+
+  \item \textbf{Interpretation in the presence of a significant interaction:}
+  \textbf{No!} When a significant interaction exists, the so-called ``main'' average effects mask reality. For example, in Study 2, stating that ``incretin increases insulin on average by $28.5\,\text{ng/mL}$'' is misleading because this effect is near zero during fasting and huge postprandially.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 4: Post-Hoc Multiple Comparisons (Tukey HSD Test)}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Calculation of the HSD critical value:}
+  \begin{equation*}
+    \text{HSD} = q_{\alpha} \times \sqrt{\frac{MS_{\text{res}}}{n}} = 3.53 \times \sqrt{\frac{0.72}{5}} = 3.53 \times \sqrt{0.144} = 3.53 \times 0.3795 = \mathbf{1.340\,\mu\text{mol/g}}
+  \end{equation*}
+
+  \item \textbf{Calculation of observed pairwise differences:}
+  \begin{itemize}
+    \item $|\bar{y}_{\text{Control}} - \bar{y}_{\text{Dose 50}}| = |8.40 - 6.10| = \mathbf{2.30\,\mu\text{mol/g}}$
+    \item $|\bar{y}_{\text{Control}} - \bar{y}_{\text{Dose 200}}| = |8.40 - 3.90| = \mathbf{4.50\,\mu\text{mol/g}}$
+    \item $|\bar{y}_{\text{Dose 50}} - \bar{y}_{\text{Dose 200}}| = |6.10 - 3.90| = \mathbf{2.20\,\mu\text{mol/g}}$
+  \end{itemize}
+
+  \item \textbf{Comparisons and conclusions:}
+  All absolute differences ($2.30, \, 4.50, \, 2.20$) exceed the threshold $\text{HSD} = 1.340$:
+  \begin{itemize}
+    \item Control vs. Dose 50: Significant difference ($p < 0.05$).
+    \item Control vs. Dose 200: Highly significant difference ($p < 0.001$).
+    \item Dose 50 vs. Dose 200: Significant difference ($p < 0.05$).
+  \end{itemize}
+  \textbf{Biological conclusion:} The $50\,\text{mg/kg}$ dose already significantly lowers MDA compared to control, and the $200\,\text{mg/kg}$ dose provides a significant additional protective antioxidant benefit (confirmed dose-dependent effect).
+
+  \item \textbf{Why reject repeated $t$-tests (Risk of $\alpha$-error inflation):}
+  Running 3 $t$-tests at $\alpha = 0.05$ drives the overall false-positive risk up to:
+  $\alpha_{\text{global}} = 1 - (1 - 0.05)^3 = 1 - 0.95^3 = 1 - 0.857 = 14.3\%$.
+  The Tukey HSD method keeps the family-wise error rate strictly at 5\%.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 5: Diagnostic of Validity Assumptions \& Skewed Data}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Three validity conditions:}
+  \begin{enumerate}
+    \item \textbf{Normality of residuals:} $\epsilon_{ijk} \sim \mathcal{N}(0, \sigma^2)$ within each cell.
+    \item \textbf{Homoscedasticity:} Equality of residual variances ($\sigma_1^2 = \sigma_2^2 = \dots = \sigma_k^2$).
+    \item \textbf{Independence:} Residuals and experimental units are strictly independent.
+  \end{enumerate}
+
+  \item \textbf{Formal and visual checks:}
+  \begin{itemize}
+    \item Formal test: \textbf{Levene's test} (robust to moderate departures from normality) or Bartlett's test.
+    \item Visual plot: Plot of standardized residuals versus fitted values (\textit{Residuals vs. Fitted}). Points should form a horizontal band of constant width.
+  \end{itemize}
+
+  \item \textbf{Variance-stabilizing mathematical transformation:}
+  In biochemistry, the \textbf{logarithmic transformation} ($\log_{10}(y)$ or $\ln(y)$) is most effective for stabilizing variance when the standard deviation is proportional to the mean (constant relative variability). Other options include the square root $\sqrt{y}$ (for counts) or Box-Cox.
+
+  \item \textbf{Non-parametric alternative:}
+  The non-parametric \textbf{Scheirer-Ray-Hare} ANOVA (a rank-based two-way extension of the Kruskal-Wallis test) or Generalized Linear Models (GLMs).
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 6: Full Manual Calculation of a Crossed ANOVA from Raw Data}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Correction factor $C$ and grand mean:}
+  \begin{align*}
+    C &= \frac{T_{\dots}^2}{N} = \frac{(384)^2}{18} = \frac{147456}{18} = \mathbf{8192} \\
+    \bar{Y}_{\dots} &= \frac{384}{18} = \mathbf{21.333\,\text{U/mg protein}}
+  \end{align*}
+
+  \item \textbf{Total Sum of Squares ($SS_{\text{Total}}$):}
+  \begin{align*}
+    SS_{\text{Total}} &= \sum_{i,j,k} Y_{ijk}^2 - C = 8706 - 8192 = \mathbf{514.00} \\
+    df_{\text{Total}} &= N - 1 = 18 - 1 = \mathbf{17}
+  \end{align*}
+
+  \item \textbf{Factor Sums of Squares $SS_A$ and $SS_B$:}
+  \begin{itemize}
+    \item \textbf{Factor A (Oxygenation, $I=2$):} $J \cdot K = 3 \times 3 = 9$ mice per level.
+    \begin{align*}
+      T_{\text{Normoxia}} &= 66 + 75 + 81 = 222, \quad T_{\text{Hypoxia}} = 33 + 57 + 72 = 162 \\
+      SS_A &= \frac{222^2 + 162^2}{9} - C = \frac{75528}{9} - 8192 = 8392 - 8192 = \mathbf{200.00} \\
+      df_A &= I - 1 = 2 - 1 = \mathbf{1}
+    \end{align*}
+    \item \textbf{Factor B (Treatment, $J=3$):} $I \cdot K = 2 \times 3 = 6$ mice per level.
+    \begin{align*}
+      T_{\text{Vehicle}} &= 66 + 33 = 99, \quad T_{\text{NAC}} = 75 + 57 = 132, \quad T_{\text{RESV}} = 81 + 72 = 153 \\
+      SS_B &= \frac{99^2 + 132^2 + 153^2}{6} - C = \frac{50634}{6} - 8192 = 8439 - 8192 = \mathbf{247.00} \\
+      df_B &= J - 1 = 3 - 1 = \mathbf{2}
+    \end{align*}
+  \end{itemize}
+
+  \item \textbf{Calculation of $SS_{\text{Cell}}$, Interaction $SS_{AB}$, and Residual $SS_{\text{res}}$:}
+  \begin{align*}
+    \sum T_{ij}^2 &= 66^2 + 75^2 + 81^2 + 33^2 + 57^2 + 72^2 = 26064 \\
+    SS_{\text{Cell}} &= \frac{26064}{3} - 8192 = 8688 - 8192 = \mathbf{496.00} \\
+    SS_{AB} &= SS_{\text{Cell}} - SS_A - SS_B = 496.00 - 200.00 - 247.00 = \mathbf{49.00} \quad (df_{AB} = \mathbf{2}) \\
+    SS_{\text{res}} &= SS_{\text{Total}} - SS_{\text{Cell}} = 514.00 - 496.00 = \mathbf{18.00} \quad (df_{\text{res}} = \mathbf{12})
+  \end{align*}
+
+  \item \textbf{Complete ANOVA table:}
+  \begin{center}
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{lcccccc}
+      \toprule
+      \textbf{Source of Variation} & \textbf{$SS$} & \textbf{$df$} & \textbf{Mean Square ($MS$)} & \textbf{$F_{\text{obs}}$} & \textbf{$F_{\text{crit}}(5\%)$} & \textbf{Decision ($p$-value)} \\
+      \midrule
+      \textbf{Oxygenation (A)} & 200.00 & 1  & $200.00 / 1 = 200.00$ & $\frac{200.00}{1.50} = \mathbf{133.33}$ & 4.75 & $p < 0.0001$ (Significant) \\
+      \textbf{Treatment (B)}   & 247.00 & 2  & $247.00 / 2 = 123.50$ & $\frac{123.50}{1.50} = \mathbf{82.33}$  & 3.89 & $p < 0.0001$ (Significant) \\
+      \textbf{Interaction $A \times B$} & \textbf{49.00} & \textbf{2} & $49.00 / 2 = \mathbf{24.50}$ & $\frac{24.50}{1.50} = \mathbf{16.33}$ & \textbf{3.89} & \textbf{$p = 0.0004$ (Significant)} \\
+      \textbf{Residual}        & 18.00  & 12 & $18.00 / 12 = \mathbf{1.50}$ & --- & --- & --- \\
+      \midrule
+      \textbf{Total}           & 514.00 & 17 & --- & --- & --- & --- \\
+      \bottomrule
+    \end{tabular}%
+    }
+  \end{center}
+
+  \item \textbf{Conclusion and analytical approach:}
+  $F_{AB} = 16.33 > 3.89$ ($p < 0.001$): \textbf{The interaction is highly significant.}
+  It is therefore strictly inappropriate to draw global conclusions about the treatment or hypoxia main effects alone. One must imperatively perform a \textbf{simple effects analysis}: testing the efficacy of antioxidants separately within each oxygenation level.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 7: Effect Size, Dunnett vs. Tukey Contrast, and Scientific Writing}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Effect size calculations for the $A \times B$ interaction:}
+  \begin{align*}
+    \eta_p^2 &= \frac{SS_{AB}}{SS_{AB} + SS_{\text{res}}} = \frac{49.00}{49.00 + 18.00} = \frac{49}{67} = \mathbf{0.731} \quad (73.1\%\text{ variance explained}) \\
+    \omega^2 &= \frac{SS_{AB} - df_{AB} \cdot MS_{\text{res}}}{SS_{\text{Total}} + MS_{\text{res}}} = \frac{49.00 - 2 \times 1.50}{514.00 + 1.50} = \frac{46.00}{515.50} = \mathbf{0.089}
+  \end{align*}
+  \textbf{Interpretation:} According to Cohen's thresholds ($\eta_p^2 \ge 0.14$), this effect is classified as \textbf{large} (major biological impact).
+
+  \item \textbf{Dunnett's test vs. Tukey's test:}
+  \begin{itemize}
+    \item \textbf{Suitable test:} \textbf{Dunnett's post-hoc test}. It is specifically formulated to simultaneously compare multiple experimental treatments ($k-1$) against a single reference control group (here, Vehicle).
+    \item \textbf{Gain in statistical power:} Whereas Tukey's test compares all possible pairs ($\frac{k(k-1)}{2} = 3$ comparisons) and applies a conservative correction, Dunnett's test only tests $k-1 = 2$ pairs. The critical threshold $q_{\text{Dunnett}}$ is less stringent than $q_{\text{Tukey}}$, providing \textbf{higher statistical power} to detect a real difference relative to the control.
+  \end{itemize}
+
+  \item \textbf{Standardized wording for international publication (Elsevier / Nature):}
+  \begin{quote}
+    \textit{``A two-way ANOVA revealed a highly significant interaction between oxygenation status and antioxidant therapy on renal SOD activity ($F(2, 12) = 16.33, \; p = 0.0004, \; \eta_p^2 = 0.731$). Post-hoc analysis using Dunnett's test demonstrated that while both NAC and Resveratrol preserved normal enzyme activity under normoxia, they significantly and robustly prevented hypoxia-induced SOD collapse compared to the vehicle group (NAC: $+72.7\%$; Resveratrol: $+118.2\%$, both $p < 0.001$).''}
+  \end{quote}
+\end{enumerate}
+\end{solutionbox}
+
+\end{document}

@@ -1,0 +1,213 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../common/polycopie_style_en}
+
+\begin{document}
+
+\makepolycopieheader{Principal Component Analysis (PCA)}{Dimensionality Reduction, Spectral Decomposition \& Omics Phenotyping}{CHAPTER 5}
+
+\section{Introduction: The Challenge of High-Dimensional Omics Data}
+
+In modern biochemistry, researchers no longer measure one variable at a time:
+\begin{itemize}[leftmargin=*, label=\faAngleRight]
+  \item \textbf{Proteomics and Metabolomics:} Dozens of metabolites or cytokines are quantified simultaneously in the same patients.
+  \item \textbf{Multiparametric phenotyping:} Blood, enzymatic, histological, and imaging parameters.
+\end{itemize}
+
+Faced with a data matrix of $n$ samples and $p$ correlated variables ($p > 3$), the human mind cannot visualize a $p$-dimensional space. \textbf{Principal Component Analysis (PCA)} is the premier unsupervised method that projects this multidimensional point cloud onto an optimal 2D plane while \textbf{preserving as much biological variability (inertia) as possible}.
+
+\begin{conceptbox}{The Core Principle of PCA}
+PCA constructs new synthetic variables called \textbf{Principal Components} ($\text{PC}_1, \text{PC}_2, \dots$), which are linear combinations of the original variables:
+\begin{enumerate}
+  \item They are \textbf{strictly orthogonal (uncorrelated)} to one another (zero correlation).
+  \item They are ordered by \textbf{decreasing explained variance}: $\text{PC}_1$ captures the largest axis of data spread, then $\text{PC}_2$ captures the second orthogonal axis, and so on.
+\end{enumerate}
+\end{conceptbox}
+
+\begin{figurebox}{Orthogonal Rotation \& Construction of Principal Axes}
+\begin{center}
+\includegraphics[width=0.86\linewidth]{../../sources/figures_en/fig05_mice_pca_axes_rotation.png}
+\end{center}
+\textbf{Geometric intuition of spectral decomposition:}
+\begin{itemize}[leftmargin=*, label=\faAngleRight]
+  \item \textbf{Correlated original space:} Initial biological variables (e.g., blood glucose and insulinemia) exhibit strong oblique correlation, creating information redundancy.
+  \item \textbf{Optimal rotation to $\text{PC}_1$ and $\text{PC}_2$:} PCA performs a rigid rotation of the axes without distorting inter-individual distances. The first axis $\text{PC}_1$ aligns directly along the major elongation axis of the dispersion ellipse, capturing maximum possible variance.
+  \item \textbf{Strict orthogonality:} The second axis $\text{PC}_2$ is oriented at $90^\circ$ to the first. It captures independent residual variability, eliminating redundant correlation between components.
+\end{itemize}
+\end{figurebox}
+
+\section{Centering and Scaling: The Necessity of Standardized PCA}
+
+In biology, variables are measured in radically heterogeneous units and scales:
+\begin{itemize}[leftmargin=*, label=\faTimesCircle]
+  \item Blood glucose: $\approx 1.10 \pm 0.25\,\text{g/L}$ (variance $\sigma^2 = 0.0625$).
+  \item ALT transaminases: $\approx 45 \pm 30\,\text{IU/L}$ (variance $\sigma^2 = 900$).
+\end{itemize}
+
+\begin{warnbox}{The Scale-Effect Trap in Biology}
+If PCA were run on raw unscaled data, ALT alone would capture over $99\%$ of total variance simply because its unit yields large numbers! To give every variable an equal weight of 1, we must \textbf{center and scale (standardize)} every measurement:
+\begin{equation*}
+  z_{ij} = \frac{x_{ij} - \bar{x}_j}{s_j}
+\end{equation*}
+PCA performed on standardized data is called \textbf{standardized (correlation-matrix) PCA} (it diagonalizes the correlation matrix $R$, whose trace equals $\sum \lambda_j = p$).
+\end{warnbox}
+
+\section{Eigenvalues ($\lambda_k$) \& Selecting the Number of Axes}
+
+The total inertia of the standardized point cloud equals the total number of variables $p$. Each principal component $\text{PC}_k$ is associated with an \textbf{eigenvalue} $\lambda_k$ obtained by diagonalizing the correlation matrix $R \cdot u_k = \lambda_k \cdot u_k$:
+\begin{equation*}
+  \% \text{ Inertia}(\text{PC}_k) = \frac{\lambda_k}{p} \times 100 \qquad\qquad \sum_{k=1}^p \lambda_k = p
+\end{equation*}
+
+To select the optimal number of factorial axes to retain:
+\begin{enumerate}[leftmargin=*, label=\faCheck\ \textbf{\arabic*.}]
+  \item \textbf{The Kaiser-Guttman Rule:} Retain only axes whose eigenvalue exceeds the average ($\lambda_k \ge 1.0$). An axis with $\lambda < 1$ carries less information than a single standardized raw variable.
+  \item \textbf{The Elbow Criterion (Cattell's Scree Plot):} Plot eigenvalues in descending order. Retain axes to the left of the inflection point (the ``elbow''), beyond which the scree reflects only residual statistical noise.
+\end{enumerate}
+
+\begin{figurebox}{Scree Plot of Eigenvalues \& Kaiser Threshold}
+\begin{center}
+\includegraphics[width=0.86\linewidth]{../../sources/figures_en/fig05_scree_plot_kaiser.png}
+\end{center}
+\textbf{Analysis of the spectral scree plot:}
+\begin{itemize}[leftmargin=*, label=\faAngleRight]
+  \item \textbf{Horizontal Kaiser threshold ($\lambda = 1.0$):} The dashed red line marks the objective cutoff. Only axes above this line are retained for in-depth biological interpretation.
+  \item \textbf{Elbow rule:} The major drop occurs after the 2\textsuperscript{nd} axis. Components $\text{PC}_1$ and $\text{PC}_2$ suffice to capture most of the omics information, reducing dimensionality without sacrificing biological signal.
+\end{itemize}
+\end{figurebox}
+
+\section{The Factorial Plane: Correlation Circle \& Individual Score Plot}
+
+Joint interpretation of PCA relies on two complementary plots:
+
+\subsection{1. The Correlation Circle (Variable Space)}
+On the unit circle ($r = 1$) in the $(\text{PC}_1, \text{PC}_2)$ plane:
+\begin{itemize}[leftmargin=*, label=\faAngleRight]
+  \item The coordinate of a variable $X_j$ on axis $\text{PC}_k$ is its linear correlation coefficient: $F_{jk} = r(X_j, \text{PC}_k)$.
+  \item \textbf{Quality of representation ($\cos^2$):} $\cos^2_{1+2} = r^2(X_j, \text{PC}_1) + r^2(X_j, \text{PC}_2)$. An arrow reaching the circumference ($\cos^2 \approx 1$) is faithfully represented on this plane.
+  \item \textbf{Relative contribution ($\text{CTR}_j$):} Fraction of $\text{PC}_k$ variance attributable to variable $X_j$:
+  \begin{equation*}
+    \text{CTR}_j(\text{PC}_k) = \frac{r^2(X_j, \text{PC}_k)}{\lambda_k} \times 100
+  \end{equation*}
+  A variable contributes substantially if its contribution exceeds the average threshold $100/p\,\%$.
+\end{itemize}
+
+\subsection{2. The Individual Score Plot (Factorial Scores)}
+Each biological sample $i$ receives score coordinates: $s_{ik} = \sum_{j=1}^p z_{ij} \cdot u_{jk}$.
+Two samples close together on the map share nearly identical biochemical profiles.
+
+\begin{figurebox}{Correlation Circle (Variables) \& 2D Projection of Individuals (Scores)}
+\begin{center}
+\includegraphics[width=0.88\linewidth]{../../sources/figures_en/fig05_pca_correlation_and_scores.png}
+\end{center}
+\textbf{Cross-reading biomedical PCA:}
+\begin{itemize}[leftmargin=*, label=\faAngleRight]
+  \item \textbf{Correlation Circle (Left):} The bundle of vectors pointing right tightly associates pro-inflammatory and oxidative biomarkers, whereas antioxidant enzymes point in the opposite direction, revealing direct functional antagonism.
+  \item \textbf{Individual Score Plot (Right):} Points representing animals or patients separate cleanly into distinct clusters (Controls vs Diabetic vs Treated) along $\text{PC}_1$, demonstrating PCA's ability to phenotype pathological states without prior supervision.
+\end{itemize}
+\end{figurebox}
+
+\section{Practice Exercises \& Solutions}
+
+\begin{exercicebox}{Exercise 1: Standardization \& Kaiser Criterion}
+An omics study measures $p = 5$ oxidative stress and inflammation biomarkers (MDA, Catalase, SOD, IL-6, TNF-$\alpha$) in $N = 40$ patients.
+Diagonalizing the correlation matrix $R$ yields the 5 ordered eigenvalues:
+\begin{center}
+  $\lambda_1 = 2.65, \quad \lambda_2 = 1.25, \quad \lambda_3 = 0.60, \quad \lambda_4 = 0.35, \quad \lambda_5 = 0.15$
+\end{center}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Calculate the sum of the eigenvalues $\sum_{j=1}^5 \lambda_j$. Why is it equal to exactly 5?
+  \item Calculate the percentage of variance explained by each axis and the cumulative percentage.
+  \item According to the Kaiser rule ($\lambda \ge 1.0$), how many factorial axes should be retained?
+  \item What cumulative percentage of total biological information does the first factorial plane (PC1 -- PC2) summarize?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{solutionbox}{Solution: Exercise 1}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Sum of eigenvalues:}
+  \begin{equation*}
+    \sum_{j=1}^5 \lambda_j = 2.65 + 1.25 + 0.60 + 0.35 + 0.15 = \mathbf{5.00}
+  \end{equation*}
+  It equals exactly $p = 5$ because in standardized PCA, each standardized variable has variance 1, and the trace of the correlation matrix equals the sum of its diagonal elements: $\text{Tr}(R) = \sum_{j=1}^p 1 = 5$.
+  \item \textbf{Percentage of variance per axis:}
+  \begin{align*}
+    \text{PC}_1 &: \frac{2.65}{5} \times 100 = \mathbf{53.0\%} \quad (\text{Cumulative: } 53.0\%) \\
+    \text{PC}_2 &: \frac{1.25}{5} \times 100 = \mathbf{25.0\%} \quad (\text{Cumulative: } 78.0\%) \\
+    \text{PC}_3 &: \frac{0.60}{5} \times 100 = \mathbf{12.0\%} \quad (\text{Cumulative: } 90.0\%) \\
+    \text{PC}_4 &: \frac{0.35}{5} \times 100 = \mathbf{7.0\%} \quad (\text{Cumulative: } 97.0\%) \\
+    \text{PC}_5 &: \frac{0.15}{5} \times 100 = \mathbf{3.0\%} \quad (\text{Cumulative: } 100.0\%)
+  \end{align*}
+  \item \textbf{Kaiser rule:}
+  Only axes with $\lambda_k \ge 1.0$ are retained:
+  $\lambda_1 = 2.65 \ge 1.0$ and $\lambda_2 = 1.25 \ge 1.0$, whereas $\lambda_3 = 0.60 < 1.0$.
+  We therefore retain exactly \textbf{2 factorial axes ($\text{PC}_1$ and $\text{PC}_2$)}.
+  \item \textbf{Overall quality of the 2D summary:}
+  The $(\text{PC}_1, \text{PC}_2)$ factorial plane captures $\mathbf{78.0\%}$ of total biological inertia in the study (information loss limited to $22\%$).
+\end{enumerate}
+\end{solutionbox}
+
+\begin{exercicebox}{Exercise 2: Interpreting the Correlation Circle}
+On the correlation circle of the first factorial plane $(\text{PC}_1, \text{PC}_2)$, the coordinates of the 5 biomarkers are:
+\begin{center}
+\small
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Biomarker} & \textbf{$\text{PC}_1$ ($r$)} & \textbf{$\text{PC}_2$ ($r$)} & \textbf{$\cos^2(\text{PC}_1)$} & \textbf{$\cos^2(\text{PC}_2)$} \\
+\midrule
+\textbf{MDA (Peroxidation)} & $+0.88$ & $-0.20$ & $0.774$ & $0.040$ \\
+\textbf{IL-6 (Cytokine)} & $+0.92$ & $-0.15$ & $0.846$ & $0.023$ \\
+\textbf{TNF-$\alpha$ (Cytokine)} & $+0.85$ & $-0.25$ & $0.723$ & $0.063$ \\
+\textbf{Catalase (Antioxidant)} & $-0.80$ & $-0.45$ & $0.640$ & $0.203$ \\
+\textbf{SOD (Antioxidant)} & $-0.10$ & $+0.85$ & $0.010$ & $0.723$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Calculate the overall representation quality $\cos^2_{1+2}$ for cytokine IL-6 and for SOD. Are they well represented?
+  \item Which biomarkers are strongly positively correlated with one another along $\text{PC}_1$? What is their pathological significance?
+  \item Interpret the opposition between the inflammatory cluster (MDA, IL-6, TNF-$\alpha$) and Catalase.
+  \item Provide a concise biological meaning for axis $\text{PC}_1$ and axis $\text{PC}_2$.
+\end{enumerate}
+\end{exercicebox}
+
+\begin{solutionbox}{Solution: Exercise 2}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Representation quality ($\cos^2_{1+2}$):}
+  \begin{align*}
+    \text{For IL-6:} \quad \cos^2_{1+2} &= 0.846 + 0.023 = \mathbf{0.869} \quad (86.9\%) \\
+    \text{For SOD:} \quad \cos^2_{1+2} &= 0.010 + 0.723 = \mathbf{0.733} \quad (73.3\%)
+  \end{align*}
+  Both are well above $0.50$: they are very faithfully represented in this first factorial plane.
+  \item \textbf{Positive correlations on $\text{PC}_1$:}
+  IL-6 ($+0.92$), MDA ($+0.88$), and TNF-$\alpha$ ($+0.85$) point together toward the positive side of $\text{PC}_1$.
+  \textbf{Biological meaning:} There is a tight association between the inflammatory cytokine storm and lipid peroxidation of cell membranes.
+  \item \textbf{Antioxidant vs Inflammatory opposition:}
+  Catalase has a large negative coordinate on $\text{PC}_1$ ($-0.80$), diametrically opposite to MDA and IL-6 (angle close to $180^\circ$).
+  \textbf{Biological meaning:} Collapse of enzymatic antioxidant defenses is directly correlated with surging tissue inflammation.
+  \item \textbf{Biological naming of the factorial axes:}
+  \begin{itemize}
+    \item \textbf{Axis $\text{PC}_1$ (53\% of inertia):} \textit{Inflammatory damage and oxidative stress axis} (separates heavily inflamed patients on the right from protected patients on the left).
+    \item \textbf{Axis $\text{PC}_2$ (25\% of inertia):} \textit{SOD enzymatic status axis} (differentiates superoxide dismutase regulation profiles).
+  \end{itemize}
+\end{enumerate}
+\end{solutionbox}
+
+\section*{Summary Formula Sheet: Standardized PCA Metrics}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lll}
+\toprule
+\textbf{PCA Metric} & \textbf{Formula} & \textbf{Biological Meaning} \\
+\midrule
+Standardization ($Z$-score) & $z_{ij} = (x_{ij} - \bar{x}_j) / s_j$ & Equalizes the weight of all variables \\
+Total inertia & $\sum_{k=1}^p \lambda_k = p$ & Sum of variances across all variables \\
+Proportion of variance & $\% = (\lambda_k / p) \times 100$ & Information weight of a factorial axis \\
+Kaiser rule & Retain if $\lambda_k \ge 1.0$ & Statistical relevance threshold \\
+Factorial loading & $F_{jk} = r(X_j, \text{PC}_k)$ & Correlation of the variable with the axis \\
+Quality of representation & $\cos^2(\text{PC}_k) = r^2(X_j, \text{PC}_k)$ & Share of variable variance captured by the axis \\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+
+\end{document}

@@ -1,0 +1,133 @@
+\ProvidesPackage{beamer_theme_bio_en}[2025/09/23 Beamer Theme for Biostatistics M2 Biochemistry (English)]
+
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{amsmath,amssymb,amsfonts}
+\RequirePackage{booktabs}
+\RequirePackage{colortbl}
+\RequirePackage{tikz}
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{fontawesome5}
+\RequirePackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+% --- Color Palette "Life Sciences & Biochemistry" ---
+\definecolor{BioNavy}{RGB}{26, 54, 93}      % Deep Sapphire / Navy (Titles, header bar)
+\definecolor{BioTeal}{RGB}{13, 148, 136}    % Teal / Emerald (Accents, bio blocks)
+\definecolor{BioGreen}{RGB}{46, 125, 50}    % Leaf Green (Validation)
+\definecolor{BioAmber}{RGB}{217, 119, 6}    % Warm Amber (Warnings, tips)
+\definecolor{BioRed}{RGB}{225, 29, 72}      % Ruby Red (Errors, H0 rejections)
+\definecolor{BioLight}{RGB}{248, 250, 252}  % Soft background
+\definecolor{BioDark}{RGB}{30, 41, 59}      % Readable main text
+
+% --- Margins and Anti-Overflow Geometry ---
+\setbeamersize{text margin left=7mm, text margin right=7mm}
+
+% --- Global Beamer Configuration ---
+\usefonttheme{professionalfonts}
+\setbeamercolor{normal text}{fg=BioDark,bg=white}
+\setbeamercolor{structure}{fg=BioNavy}
+\setbeamercolor{title}{fg=white,bg=BioNavy}
+\setbeamercolor{frametitle}{fg=white,bg=BioNavy}
+\setbeamercolor{section in toc}{fg=BioNavy}
+\setbeamercolor{subsection in toc}{fg=BioTeal}
+\setbeamercolor{item}{fg=BioTeal}
+\setbeamercolor{subitem}{fg=BioNavy}
+
+% Disable distracting navigation symbols
+\setbeamertemplate{navigation symbols}{}
+
+% --- Slide Title Style (Anti-Overflow Frametitle) ---
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=4.2ex,dp=1.8ex,leftskip=7mm,rightskip=7mm]{frametitle}%
+    {\fontsize{12}{14}\selectfont\textbf{\insertframetitle}}%
+    \ifx\insertframesubtitle\@empty\else%
+      \par\vspace{1pt}%
+      {\fontsize{8.5}{10}\selectfont\color{BioTeal!40}\textbf{\insertframesubtitle}}%
+    \fi%
+  \end{beamercolorbox}%
+  \vspace{1.5mm}%
+}
+
+% --- Clean & Informative Footline ---
+\setbeamertemplate{footline}{%
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.5ex,dp=1ex,left,leftskip=7mm]{author in head/foot}%
+      \fontsize{7}{9}\selectfont\color{BioNavy}\textbf{Dr. Sarra BENMOUMOU-HOSNI}
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.5ex,dp=1ex,center]{title in head/foot}%
+      \fontsize{7}{9}\selectfont\color{BioTeal}\textbf{Biostatistics --- M2 Biochemistry (UMBB)}
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[wd=.333333\paperwidth,ht=2.5ex,dp=1ex,right,rightskip=7mm]{date in head/foot}%
+      \fontsize{7}{9}\selectfont\color{BioNavy}\insertframenumber{} / \inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+  \vskip1ex%
+}
+
+% --- Custom Anti-Overflow Boxes (width=\linewidth) ---
+
+% 1. Biochemistry / Biology Case Study Box
+\newtcolorbox{biobox}[1]{
+  enhanced,
+  width=\linewidth,
+  colback=BioTeal!6,
+  colframe=BioTeal,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title={\faFlask\hspace{0.5em}Biochemistry Case Study: #1},
+  arc=1.5mm,
+  boxrule=0.8pt,
+  top=3pt,bottom=3pt,left=5pt,right=5pt,
+  before skip=4pt,after skip=4pt
+}
+
+% 2. Definition / Theoretical Concept Box
+\newtcolorbox{conceptbox}[1]{
+  enhanced,
+  width=\linewidth,
+  colback=BioNavy!5,
+  colframe=BioNavy,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title={\faBook\hspace{0.5em}Definition / Key Concept: #1},
+  arc=1.5mm,
+  boxrule=0.8pt,
+  top=3pt,bottom=3pt,left=5pt,right=5pt,
+  before skip=4pt,after skip=4pt
+}
+
+% 3. Warning / Common Pitfall Box
+\newtcolorbox{warnbox}[1]{
+  enhanced,
+  width=\linewidth,
+  colback=BioAmber!8,
+  colframe=BioAmber!90!black,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title={\faExclamationTriangle\hspace{0.5em}Common Pitfall in Biology: #1},
+  arc=1.5mm,
+  boxrule=0.8pt,
+  top=3pt,bottom=3pt,left=5pt,right=5pt,
+  before skip=4pt,after skip=4pt
+}
+
+% 4. Key Takeaway Box
+\newtcolorbox{takeawaybox}[1]{
+  enhanced,
+  width=\linewidth,
+  colback=BioGreen!6,
+  colframe=BioGreen!90!black,
+  coltitle=white,
+  fonttitle=\bfseries\small,
+  title={\faLightbulb\hspace{0.5em}Key Takeaway: #1},
+  arc=1.5mm,
+  boxrule=0.8pt,
+  top=3pt,bottom=3pt,left=5pt,right=5pt,
+  before skip=4pt,after skip=4pt
+}
+
+\endinput

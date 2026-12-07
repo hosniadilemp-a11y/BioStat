@@ -1,0 +1,237 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../common/polycopie_style_en}
+
+\begin{document}
+
+\makepolycopieheader{Methodological Choice, Power \& Best Practices}{Decision Tree, Experimental Ethics \& Publication Standards}{CHAPTER 7}
+
+\section{Introduction: The Reproducibility Crisis in Biology}
+
+In recent years, over 70\% of biomedical researchers reported failing to reproduce results published in prestigious journals. The primary causes of this crisis are not deliberate fraud, but \textbf{fundamental methodological flaws}:
+\begin{itemize}[leftmargin=*, label=\faAngleRight]
+  \item Severely underpowered animal sample sizes ($n = 3$ mice per group).
+  \item Multiple statistical testing without controlling the overall error rate.
+  \item Early stopping of experiments as soon as $p < 0.05$ is reached by chance.
+  \item Misleading graphical representations that conceal the true distribution of data.
+\end{itemize}
+
+This chapter equips the future biochemist with the methodological toolkit to \textbf{design valid, ethical, and reproducible experiments}.
+
+\section{The Biologist's Statistical Decision Tree}
+
+Given an experimental dataset, selecting the appropriate statistical test follows a strict decision algorithm:
+
+\begin{figurebox}{Decision Tree of Statistical Tests in Biology}
+\begin{center}
+\includegraphics[width=0.86\linewidth]{../../sources/figures_en/fig00_decision_tree_tests.png}
+\end{center}
+\textbf{Methodological workflow for choosing the right test:}
+\begin{itemize}[leftmargin=*, label=\faAngleRight]
+  \item \textbf{Variable type:} Determine whether the response is continuous quantitative (absorbance, concentration, weight) or discrete qualitative (survival, presence/absence).
+  \item \textbf{Assumption checks:} Test normality (Shapiro-Wilk) and equality of variances (Levene/Bartlett). If $p < 0.05$ or sample sizes are very small ($n < 6$), strictly switch to non-parametric tests (Wilcoxon, Mann-Whitney, Kruskal-Wallis).
+  \item \textbf{Experimental structure:} Identify whether measurements are independent (separate batches) or paired/repeated (same animal tracked over time).
+\end{itemize}
+\end{figurebox}
+
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+\textbf{Biological Question} & \textbf{Normal Conditions (Parametric)} & \textbf{Non-Normality / Small Samples} \\
+\midrule
+Compare 1 group to a theoretical value & One-sample Student's $t$-test & Wilcoxon signed-rank test \\
+Compare 2 independent groups (Control vs Treated) & Independent-samples Student's $t$-test & Mann-Whitney $U$ test \\
+Compare 2 paired measurements (Before vs After) & Paired Student's $t$-test & Wilcoxon matched-pairs signed-rank test \\
+Compare $\ge 3$ groups across 1 factor & One-Way ANOVA & Kruskal-Wallis test \\
+Compare repeated measures ($\ge 3$ time points) & Repeated-measures ANOVA & Friedman test \\
+Test 2 crossed factors and their interaction & Two-Way Crossed ANOVA & Linear Mixed Models / Aligned Rank Transform \\
+Nested factor (batches, tanks, subsamples) & Nested ANOVA & Hierarchical Mixed Models \\
+Relationship between two continuous variables & Linear Regression / Pearson Correlation & Spearman's rank correlation \\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+
+\section{Statistical Power ($1-\beta$) \& Sample Size Calculation ($N$)}
+
+A statistical test is subject to two types of error:
+\begin{itemize}[leftmargin=*, label=\faCheck]
+  \item \textbf{Type I Error ($\alpha$, False Positive):} Concluding a biological effect exists when there is none (conventionally fixed at $\alpha = 0.05$).
+  \item \textbf{Type II Error ($\beta$, False Negative):} Missing a real biological effect due to insufficient experimental sensitivity.
+  \item \textbf{Statistical Power ($1 - \beta$):} The probability of detecting a genuine existing effect (international standard: $1 - \beta \ge 80\%$).
+\end{itemize}
+
+\begin{conceptbox}{Standardized Effect Size (Cohen's $d$)}
+To properly size a study, we calculate the expected biological effect size:
+\begin{equation*}
+  d = \frac{|\mu_1 - \mu_2|}{\sigma}
+\end{equation*}
+The required sample size per group for $\alpha = 0.05$ and $80\%$ power is given by Lehr's formula:
+\begin{equation*}
+  n = \frac{2 \cdot (Z_{\alpha/2} + Z_\beta)^2}{d^2} \approx \frac{2 \cdot (1.960 + 0.842)^2}{d^2} \approx \frac{15.7}{d^2}
+\end{equation*}
+\end{conceptbox}
+
+\begin{figurebox}{Statistical Power Curves ($1 - \beta$) vs Sample Size ($N$)}
+\begin{center}
+\includegraphics[width=0.86\linewidth]{../../sources/figures_en/fig07_power_sample_size_curve.png}
+\end{center}
+\textbf{Analysis of power profiles and the 80\% target threshold:}
+\begin{itemize}[leftmargin=*, label=\faAngleRight]
+  \item \textbf{Impact of effect size ($d$):} For a modest effect ($d = 0.2$), even $N = 50$ subjects is insufficient to reach 80\% power. For a large effect ($d = 0.8$), $N = 25$ is more than adequate.
+  \item \textbf{Danger of tiny sample sizes ($N \le 5$):} Regardless of theoretical power, working with minuscule sample sizes dooms the study to a massive false-negative risk ($\beta > 70\%$).
+\end{itemize}
+\end{figurebox}
+
+\begin{warnbox}{The Small-Sample Trap \& the ``Winner's Curse''}
+With $n = 3$ mice per group, statistical power is often below $20\%$. In this underpowered regime:
+\begin{enumerate}
+  \item The experiment has a 4-in-5 chance of failing to detect an actually active molecule.
+  \item The rare studies that cross $p < 0.05$ by pure random fluctuation massively overestimate the true biological effect size (\textit{Winner's Curse}).
+\end{enumerate}
+\end{warnbox}
+
+\section{Multiple Comparisons \& False Discovery Rate (FDR) Control}
+
+When a researcher simultaneously tests $m = 20$ genes or metabolites without correction:
+\begin{equation*}
+  \alpha_{\text{global}} = 1 - (1 - 0.05)^{20} = 1 - (0.95)^{20} \approx 1 - 0.358 = \mathbf{64.2\%}
+\end{equation*}
+There is over a 64\% chance of falsely declaring at least one variable significant by pure coincidence!
+
+\subsection{The Step-by-Step Benjamini-Hochberg (FDR) Algorithm}
+\begin{enumerate}[leftmargin=*, label=\faCalculator\ \textbf{\arabic*.}]
+  \item Rank the $m$ raw $p$-values in ascending order: $p_{(1)} \le p_{(2)} \le \dots \le p_{(m)}$.
+  \item For each rank $i \in \{1, \dots, m\}$, compute the proportional critical threshold: $q_i = \frac{i}{m} \times Q$ (where $Q$ is the tolerated false discovery rate, typically $Q = 0.05$).
+  \item Identify the largest rank $k$ such that $p_{(k)} \le \frac{k}{m} \times Q$.
+  \item Reject all null hypotheses for ranks $1, 2, \dots, k$ (declared biologically significant).
+\end{enumerate}
+
+\section{Graphical Transparency: Abandoning ``Dynamite'' Barplots}
+
+For decades, biology represented quantitative data as solid bar charts topped with an error bar.
+
+\begin{figurebox}{Graphical Transparency: Dynamite Barplot vs Tukey Boxplot + Jitter}
+\begin{center}
+\includegraphics[width=0.86\linewidth]{../../sources/figures_en/fig07_barplot_vs_boxplot_transparency.png}
+\end{center}
+\textbf{Unambiguous comparison between the two representations:}
+\begin{itemize}[leftmargin=*, label=\faAngleRight]
+  \item \textbf{``Dynamite'' Barplot (Left):} Creates a deceptive illusion of homogeneity. Two populations with radically opposite distributions (one normal, the other bimodal with two clinical subgroups) produce the exact same barplot!
+  \item \textbf{Boxplot + Jitter Plot (Right):} Immediately reveals the true data structure: the median, interquartile range, extreme values, and the presence of two distinct responder patient subpopulations.
+\end{itemize}
+\end{figurebox}
+
+\begin{takeawaybox}{Publication Rule: Boxplot Overlaid with Individual Data Points}
+Major journals (\textit{Nature, Cell, PLOS}) strictly prohibit barplots for small sample sizes ($n < 30$) because a solid bar:
+\begin{enumerate}
+  \item Completely hides bimodality (non-responder vs hyper-responder subpopulations).
+  \item Conceals outliers and distributional skewness.
+\end{enumerate}
+\textbf{Gold standard:} Always plot a \textbf{Tukey Boxplot} (median, quartiles $Q_1, Q_3$, whiskers) overlaid with \textbf{all raw experimental data points} (\textit{jitter plot}).
+\end{takeawaybox}
+
+\section{Practice Exercises \& Solutions}
+
+\begin{exercicebox}{Exercise 1: Effect Size (Cohen's $d$) \& Experimental Sizing}
+A team evaluates the hepatoprotective effect of a molecule on hepatic MDA ($\mu\text{mol/g}$) in rats:
+\begin{itemize}
+  \item Baseline level in controls: $\mu_1 = 8.5\,\mu\text{mol/g}$, standard deviation $s = 2.0\,\mu\text{mol/g}$.
+  \item Minimum biologically relevant improvement: $\mu_2 = 6.5\,\mu\text{mol/g}$ ($\Delta = 2.0\,\mu\text{mol/g}$).
+  \item Required parameters: $\alpha = 0.05$ ($Z_{\alpha/2} = 1.960$), desired power $1 - \beta = 80\%$ ($Z_\beta = 0.842$).
+\end{itemize}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Calculate the standardized effect size (Cohen's $d$).
+  \item Determine the required number of animals per group ($n$).
+  \item If the experimenter uses only $n = 3$ rats per group, what happens to statistical power?
+  \item Explain the ethical and scientific consequences of working with an underpowered sample size.
+\end{enumerate}
+\end{exercicebox}
+
+\begin{solutionbox}{Solution: Exercise 1}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Cohen's effect size ($d$):}
+  \begin{equation*}
+    d = \frac{|\mu_1 - \mu_2|}{s} = \frac{|8.5 - 6.5|}{2.0} = \frac{2.0}{2.0} = \mathbf{1.00} \quad (\text{Large biological effect})
+  \end{equation*}
+  \item \textbf{Required number of animals ($n$):}
+  \begin{align*}
+    n &= \frac{2 \cdot (Z_{\alpha/2} + Z_\beta)^2}{d^2} = \frac{2 \cdot (1.960 + 0.842)^2}{1.00^2} \\
+    &= 2 \times (2.802)^2 = 2 \times 7.851 = \mathbf{15.7} \implies \mathbf{n = 16 \text{ rats/group}}
+  \end{align*}
+  Thus $16$ animals per group (i.e., $N = 32$ rats in total) are needed to guarantee an 80\% chance of detecting this effect at $\alpha = 5\%$.
+  \item \textbf{Consequence with $n = 3$ rats:}
+  With $n = 3$, $Z_\beta = d \sqrt{n/2} - Z_{\alpha/2} = 1.0 \times \sqrt{1.5} - 1.960 = 1.225 - 1.960 = -0.735$.
+  The corresponding power is only $\mathbf{23\%}$ (more than a 3-in-4 chance of failing to observe significance!).
+  \item \textbf{Scientific and ethical consequences:}
+  \begin{itemize}
+    \item \textbf{Ethical waste (3Rs principle):} Sacrificing 6 animals for a study doomed to statistical inconclusiveness violates animal research ethics.
+    \item \textbf{Irreproducibility:} If the test happens to turn out significant ($p < 0.05$), it is due to an extreme sampling fluctuation that other laboratories will never replicate.
+  \end{itemize}
+\end{enumerate}
+\end{solutionbox}
+
+\begin{exercicebox}{Exercise 2: Multiple Comparisons \& Benjamini-Hochberg FDR Procedure}
+A metabolomics study compares $m = 10$ plasma amino acids between controls and diabetic patients. The 10 $t$-tests yield the following sorted raw $p$-values:
+\begin{center}
+\small
+\begin{tabular}{ccccccccccc}
+\toprule
+\textbf{Rank ($i$)} & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
+\midrule
+\textbf{Raw $p$-value} & 0.002 & 0.008 & 0.012 & 0.021 & 0.039 & 0.055 & 0.082 & 0.120 & 0.250 & 0.640 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Without correction, how many metabolites appear ``statistically significant'' at the classical $\alpha = 0.05$ threshold?
+  \item Apply the conservative Bonferroni correction at $\alpha = 0.05$ ($\alpha' = 0.05 / 10 = 0.005$). Which metabolites remain significant?
+  \item Apply the Benjamini-Hochberg FDR procedure at false discovery rate $Q = 0.05$ by comparing each $p$-value against the sliding critical threshold:
+  \begin{equation*}
+    p_{(i)} \le \frac{i}{m} \cdot Q = \frac{i}{10} \times 0.05
+  \end{equation*}
+  \item Compare the results of both methods and conclude biologically.
+\end{enumerate}
+\end{exercicebox}
+
+\begin{solutionbox}{Solution: Exercise 2}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Without correction ($\alpha = 0.05$):}
+  All $p$-values $< 0.05$ are retained: ranks 1, 2, 3, 4, and 5 $\implies$ \textbf{5 metabolites} declared significant. However, the risk of at least one false positive among them is $1 - (0.95)^{10} = \mathbf{40.1\%}$!
+  \item \textbf{Bonferroni correction ($\alpha' = 0.005$):}
+  Only the rank-1 $p$-value ($p = 0.002 \le 0.005$) passes the threshold.
+  $\implies$ \textbf{Only 1 metabolite} retained (metabolites 2, 3, 4, and 5 are lost due to excessive stringency).
+  \item \textbf{Benjamini-Hochberg FDR procedure ($Q = 0.05$):}
+  Let us compute the critical threshold for each rank $i$:
+  \begin{itemize}
+    \item Rank 1: $p_{(1)} = 0.002 \le \frac{1}{10} \times 0.05 = \mathbf{0.005}$ \quad (True)
+    \item Rank 2: $p_{(2)} = 0.008 \le \frac{2}{10} \times 0.05 = \mathbf{0.010}$ \quad (True)
+    \item Rank 3: $p_{(3)} = 0.012 \le \frac{3}{10} \times 0.05 = \mathbf{0.015}$ \quad (True)
+    \item Rank 4: $p_{(4)} = 0.021 \le \frac{4}{10} \times 0.05 = \mathbf{0.020}$ \quad (\textbf{False}: $0.021 > 0.020$)
+  \end{itemize}
+  The largest rank $k$ such that $p_{(k)} \le \frac{k}{m} Q$ is \textbf{$k = 3$} ($p_{(3)} = 0.012 \le 0.015$).
+  We therefore retain all metabolites of rank $1 \le i \le 3$: \textbf{metabolites 1, 2, and 3}.
+  \item \textbf{Biological synthesis:}
+  The FDR method recovers metabolites 2 and 3 (wrongly discarded by Bonferroni) while filtering out metabolites 4 and 5, which were mere sampling noise. It strikes the ideal balance between biological discovery and statistical rigor.
+\end{enumerate}
+\end{solutionbox}
+
+\section*{Summary Formula Sheet: Laboratory Best Practices}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lll}
+\toprule
+\textbf{Key Concept} & \textbf{Formula / Reference} & \textbf{Practical Consequence in Research} \\
+\midrule
+Standardized effect size & $d = |\mu_1 - \mu_2| / \sigma$ & Quantifies true biological importance independently of $N$ \\
+Sample size formula (Lehr) & $n \approx 15.7 / d^2$ & Computes minimum animals needed for 80\% power \\
+Family-wise error rate & $\alpha_{\text{global}} = 1 - (1 - \alpha)^m$ & Shows rapid inflation of false positives in multiple testing \\
+Bonferroni threshold & $\alpha' = \alpha / m$ & Strict Family-Wise Error Rate control (very conservative) \\
+Benjamini-Hochberg FDR & $p_{(i)} \le \frac{i}{m} Q$ & Omics standard: controls the false discovery rate \\
+Data visualization & Boxplot + Jitter plot & Replaces barplots to reveal the full distribution \\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+
+\end{document}

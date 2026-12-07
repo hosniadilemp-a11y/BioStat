@@ -447,6 +447,11 @@
       </div>
 
       <div class="admin-header-actions">
+        <div style="display: flex; align-items: center; gap: 0.4rem; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: var(--radius-full); padding: 0.25rem 0.5rem;">
+          <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted); padding-left: 0.3rem;"><i class="fas fa-language"></i> Langue :</span>
+          <button type="button" class="btn btn-small btn-teal admin-lang-btn" data-admin-lang="fr" onclick="setAdminLang('fr')">FR</button>
+          <button type="button" class="btn btn-small btn-outline admin-lang-btn" data-admin-lang="en" onclick="setAdminLang('en')">EN</button>
+        </div>
         <a href="website/index.html" target="_blank" class="btn btn-outline" title="Ouvrir le portail étudiant dans un nouvel onglet">
           <i class="fas fa-external-link-alt"></i> Voir le Site Étudiant
         </a>
@@ -706,6 +711,48 @@
   <script>
     // Variables d'état
     let isActionRunning = false;
+    let currentAdminLang = "fr";
+
+    const PDF_PATHS_BY_LANG = {
+      fr: {
+        "00": "website/downloads/cours/Chapitre_00_Introduction_Biostatistiques.pdf",
+        "01": "website/downloads/cours/Chapitre_01_ANOVA_Croisee.pdf",
+        "02": "website/downloads/cours/Chapitre_02_ANOVA_Hierarchisee.pdf",
+        "03": "website/downloads/cours/Chapitre_03_Regression_Lineaire.pdf",
+        "04": "website/downloads/cours/Chapitre_04_Regression_Non_Lineaire.pdf",
+        "05": "website/downloads/cours/Chapitre_05_ACP.pdf",
+        "06": "website/downloads/cours/Chapitre_06_CAH.pdf",
+        "07": "website/downloads/cours/Chapitre_07_Interpretation_Analyse.pdf"
+      },
+      en: {
+        "00": "website/downloads/en/cours/Chapter_00_Introduction_Biostatistics.pdf",
+        "01": "website/downloads/en/cours/Chapter_01_Two_Way_ANOVA.pdf",
+        "02": "website/downloads/en/cours/Chapter_02_Nested_ANOVA.pdf",
+        "03": "website/downloads/en/cours/Chapter_03_Linear_Regression.pdf",
+        "04": "website/downloads/en/cours/Chapter_04_Nonlinear_Regression.pdf",
+        "05": "website/downloads/en/cours/Chapter_05_PCA.pdf",
+        "06": "website/downloads/en/cours/Chapter_06_HCA.pdf",
+        "07": "website/downloads/en/cours/Chapter_07_Interpretation_Analysis.pdf"
+      }
+    };
+
+    function setAdminLang(lang) {
+      currentAdminLang = lang === "en" ? "en" : "fr";
+      document.querySelectorAll(".admin-lang-btn").forEach(btn => {
+        const isSelected = btn.getAttribute("data-admin-lang") === currentAdminLang;
+        btn.classList.toggle("btn-teal", isSelected);
+        btn.classList.toggle("btn-outline", !isSelected);
+      });
+      const chKeys = ["00", "01", "02", "03", "04", "05", "06", "07"];
+      document.querySelectorAll(".chapter-admin-item").forEach((item, idx) => {
+        const link = item.querySelector("a[target='_blank']");
+        const ch = chKeys[idx];
+        if (link && ch && PDF_PATHS_BY_LANG[currentAdminLang][ch]) {
+          link.setAttribute("href", PDF_PATHS_BY_LANG[currentAdminLang][ch]);
+        }
+      });
+      logMessage(`Langue de compilation sélectionnée : ${currentAdminLang.toUpperCase()}`);
+    }
 
     function logMessage(msg) {
       const term = document.getElementById("logTerminal");
@@ -750,19 +797,21 @@
 
       isActionRunning = true;
       disableAllButtons(true);
+      const reqPayload = { ...payload, lang: currentAdminLang };
+      const langTag = currentAdminLang.toUpperCase();
 
       if (action === "compile_course") {
-        setProgress(20, `<i class="fas fa-spinner fa-spin"></i> Compilation Beamer du Chapitre ${payload.chapter}...`);
-        logMessage(`Début de la régénération du Chapitre ${payload.chapter}...`);
+        setProgress(20, `<i class="fas fa-spinner fa-spin"></i> Compilation Beamer (${langTag}) du Chapitre ${payload.chapter}...`);
+        logMessage(`Début de la régénération (${langTag}) du Chapitre ${payload.chapter}...`);
       } else if (action === "compile_all_courses") {
-        setProgress(15, `<i class="fas fa-spinner fa-spin"></i> Régénération de l'ensemble des 8 cours Beamer...`);
-        logMessage(`Démarrage de la compilation complète des 8 cours...`);
+        setProgress(15, `<i class="fas fa-spinner fa-spin"></i> Régénération (${langTag}) de l'ensemble des 8 cours Beamer...`);
+        logMessage(`Démarrage de la compilation complète (${langTag}) des 8 cours...`);
       } else if (action === "compile_td") {
-        setProgress(25, `<i class="fas fa-spinner fa-spin"></i> Compilation des séries de Travaux Dirigés (${payload.type})...`);
-        logMessage(`Compilation des TD (${payload.type})...`);
+        setProgress(25, `<i class="fas fa-spinner fa-spin"></i> Compilation (${langTag}) des séries de Travaux Dirigés (${payload.type})...`);
+        logMessage(`Compilation (${langTag}) des TD (${payload.type})...`);
       } else if (action === "generate_figures") {
-        setProgress(30, `<i class="fas fa-spinner fa-spin"></i> Calcul et tracé des 13 figures scientifiques 300 DPI...`);
-        logMessage(`Exécution du script Python de génération des graphiques scientifiques...`);
+        setProgress(30, `<i class="fas fa-spinner fa-spin"></i> Calcul et tracé des figures scientifiques 300 DPI (${langTag})...`);
+        logMessage(`Exécution des scripts Python (${langTag}) de génération des graphiques scientifiques...`);
       } else if (action === "publish_github") {
         setProgress(20, `<i class="fas fa-spinner fa-spin"></i> Étape 1/3 : Enregistrement de vos modifications locales...`);
         logMessage(`Préparation de la publication sur GitHub...`);
@@ -772,7 +821,7 @@
         const response = await fetch(`/api/${action}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(reqPayload)
         });
 
         const data = await response.json();

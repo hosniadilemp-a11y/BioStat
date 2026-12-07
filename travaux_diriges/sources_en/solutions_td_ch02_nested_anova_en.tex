@@ -1,0 +1,131 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../common/td_style_en}
+
+\begin{document}
+
+\makeuniversityheader{Tutorial Solutions: Series 02}{Nested ANOVA}{\textcolor{BioTeal}{\textbf{DETAILED SOLUTIONS}}}
+
+\begin{solutionbox}{Exercise 1: Recognizing Nested Structures \& Pseudoreplication}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Nested character of the structure ($B \subset A$):}
+  Bioreactor \#1 cultured with Line 1 is physically distinct and bears no relation to Bioreactor \#1 of Line 2. It is impossible to cross Line 1 with the vessels of Line 2: each level of Factor B exists only \textit{within} a single level of Factor A. The factors are therefore not crossed but \textbf{nested}: $B \subset A$ (``Bioreactors nested within Cell Lines'').
+
+  \item \textbf{The methodological error of pseudoreplication:}
+  Treating $N = 24$ as independent units considers the 4 vials drawn from the same vessel as distinct biological replicates. However, those 4 vials share the exact same medium, temperature, and metabolites: they are merely \textbf{technical replicates} of measurement.
+  \begin{itemize}
+    \item This mistake artificially inflates the degrees of freedom ($df = 22$ instead of $df = 4$).
+    \item It artificially shrinks the standard error and generates a massive false-positive rate (illusory $p < 0.05$).
+  \end{itemize}
+
+  \item \textbf{True independent experimental unit:}
+  It is the \textbf{bioreactor} ($b = 3$ per group, i.e., $N = 6$ true biological replicates). To compare the two cell lines, the unit of randomization and biological independence is the culture vessel.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 2: Hierarchy Tree \& Degrees of Freedom Calculation}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Description of the hierarchy tree:}
+  \begin{itemize}
+    \item Top: Overall experiment.
+    \item Level 1 (Factor A): 3 Treatments ($a = 3$).
+    \item Level 2 (Factor $B \subset A$): 4 Rats per treatment ($b = 4$, i.e., $3 \times 4 = 12$ rats).
+    \item Level 3 (Subsamples): 3 Technical assays per rat ($n = 3$).
+  \end{itemize}
+
+  \item \textbf{Number of animals and total measurements:}
+  \begin{itemize}
+    \item Total number of rats: $a \times b = 3 \times 4 = \mathbf{12\text{ animals}}$.
+    \item Total number of assays: $N = a \times b \times n = 3 \times 4 \times 3 = \mathbf{36\text{ measurements}}$.
+  \end{itemize}
+
+  \item \textbf{Calculation of degrees of freedom ($df$):}
+  \begin{itemize}
+    \item Treatment effect: $df_A = a - 1 = 3 - 1 = \mathbf{2}$.
+    \item Rats within Treatments effect: $df_{B(A)} = a(b - 1) = 3 \times (4 - 1) = 3 \times 3 = \mathbf{9}$.
+    \item Residual error (within-rat): $df_{\text{Residual}} = ab(n - 1) = 3 \times 4 \times (3 - 1) = 12 \times 2 = \mathbf{24}$.
+    \item Total degrees of freedom: $df_{\text{Total}} = N - 1 = 36 - 1 = \mathbf{35}$.
+  \end{itemize}
+  \textit{Additivity check:} $2 + 9 + 24 = 35$.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 3: Nested ANOVA Table \& Complete Calculation}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Total Sum of Squares:}
+  $SS_{\text{Total}} = SS_A + SS_{B(A)} + SS_{\text{Residual}} = 128.00 + 48.00 + 36.00 = \mathbf{212.00}$.
+
+  \item \textbf{Calculation of Mean Squares ($MS$):}
+  \begin{itemize}
+    \item $df_A = a - 1 = 2 - 1 = 1 \implies MS_A = \frac{128.00}{1} = \mathbf{128.00}$.
+    \item $df_{B(A)} = a(b - 1) = 2 \times (3 - 1) = 4 \implies MS_{B(A)} = \frac{48.00}{4} = \mathbf{12.00}$.
+    \item $df_{\text{Residual}} = ab(n - 1) = 2 \times 3 \times (4 - 1) = 18 \implies MS_{\text{Residual}} = \frac{36.00}{18} = \mathbf{2.00}$.
+  \end{itemize}
+
+  \item \textbf{Nested ANOVA Table ($N = 24$):}
+  \begin{center}
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{lcccccc}
+      \toprule
+      \textbf{Source of Variation} & \textbf{$SS$} & \textbf{$df$} & \textbf{Mean Square ($MS$)} & \textbf{$F_{\text{obs}}$} & \textbf{$F_{\text{crit}}(5\%)$} & \textbf{Significance} \\
+      \midrule
+      \textbf{Processes (Factor A)}          & 128.00 & 1  & 128.00 & $\frac{128.00}{12.00} = \mathbf{10.67}$ & $F(1, 4) = 7.71$ & $p < 0.05$ (Signif.) \\
+      \textbf{Batches in Processes $B(A)$}   & 48.00  & 4  & 12.00  & $\frac{12.00}{2.00} = \mathbf{6.00}$   & $F(4, 18) = 2.93$ & $p < 0.01$ (Signif.) \\
+      \textbf{Residual (Vials)}              & 36.00  & 18 & 2.00   & --- & --- & --- \\
+      \midrule
+      \textbf{Total}                         & 212.00 & 23 & ---    & --- & --- & --- \\
+      \bottomrule
+    \end{tabular}%
+    }
+  \end{center}
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 4: The Crucial Choice of Denominator for the $F$-Test}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Theoretically valid $F$-test:}
+  \begin{equation*}
+    F_{\text{obs}}(A) = \frac{MS_A}{MS_{B(A)}} = \frac{128.00}{12.00} = \mathbf{10.67}
+  \end{equation*}
+  We compare against $F_{\text{crit}}(1, 4) = 7.71$. Since $10.67 > 7.71$, the process effect is \textbf{statistically significant} at $\alpha = 0.05$.
+
+  \item \textbf{Calculation with the wrong denominator (pseudoreplication):}
+  \begin{equation*}
+    F_{\text{wrong}}(A) = \frac{MS_A}{MS_{\text{Residual}}} = \frac{128.00}{2.00} = \mathbf{64.00}
+  \end{equation*}
+  Compared to $F_{\text{crit}}(1, 18) = 4.41$, one would obtain $p < 0.0001$. The test statistic is artificially inflated by a factor of 6! In a real experiment with a modest effect, this leads to declaring a process ``breakthrough'' when it is actually not reproducible from batch to batch.
+
+  \item \textbf{Biological justification:}
+  If a new process provides a higher yield, that superiority must be demonstrated \textbf{above and beyond the natural manufacturing variability between different batches}. If batches are highly heterogeneous, the difference cannot be attributed to the process. Thus, the inter-batch variance $MS_{B(A)}$ is the relevant biological background noise.
+
+  \item \textbf{Inter-batch variability test:}
+  $F_{\text{obs}}(B(A)) = \frac{MS_{B(A)}}{MS_{\text{Residual}}} = \frac{12.00}{2.00} = 6.00 > F_{\text{crit}}(4, 18) = 2.93$ ($p < 0.01$).
+  There is \textbf{significant heterogeneity among industrial batches}, confirming the absolute necessity of this intermediate error term.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 5: Variance Component Estimation \& Industrial Decision}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Pure analytical variance ($s_e^2$):}
+  \begin{equation*}
+    s_e^2 = MS_{\text{Residual}} = \mathbf{2.00}
+  \end{equation*}
+
+  \item \textbf{Inter-batch variance ($s_B^2$):}
+  Since $E(MS_{B(A)}) = \sigma_e^2 + n \cdot \sigma_B^2$ with $n = 4$:
+  \begin{equation*}
+    s_B^2 = \frac{MS_{B(A)} - MS_{\text{Residual}}}{n} = \frac{12.00 - 2.00}{4} = \frac{10.00}{4} = \mathbf{2.50}
+  \end{equation*}
+
+  \item \textbf{Proportion of variance attributable to batches:}
+  \begin{equation*}
+    \% \text{ Batch Variance} = \frac{s_B^2}{s_B^2 + s_e^2} \times 100 = \frac{2.50}{2.50 + 2.00} \times 100 = \frac{2.50}{4.50} \times 100 = \mathbf{55.56\%}
+  \end{equation*}
+  More than $55\%$ of the variability not explained by the process stems from inconsistency across manufacturing batches!
+
+  \item \textbf{Industrial quality recommendation:}
+  The company should prioritize \textbf{standardizing the preparation of fermentation batches} (raw materials, inoculation, pH/temperature control).
+  \textit{Reasoning:} Even with an infinitely precise HPLC instrument ($s_e^2 \to 0$), total variance would only decrease by 44\%. Conversely, stabilizing fermentation batches eliminates the predominant source of dispersion ($55.6\%$).
+\end{enumerate}
+\end{solutionbox}
+
+\end{document}

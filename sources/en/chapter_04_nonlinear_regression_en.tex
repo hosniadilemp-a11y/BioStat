@@ -1,0 +1,149 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{../common/beamer_theme_bio_en}
+\graphicspath{{../figures_en/}}
+
+\title{\textbf{Applied Biostatistics}}
+\subtitle{Chapter IV: Nonlinear Regression in Biochemistry \& Kinetic Modeling}
+\author{\textbf{Dr. Sarra BENMOUMOU (Ph.D.)}}
+\institute{
+  Faculty of Sciences --- Department of Biology\\
+  Master 2: Applied Biochemistry\\
+  \textbf{M'Hamed Bougara University of Boumerdes (UMBB)}
+}
+\date{Academic Year 2024 -- 2025}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Chapter IV Outline}
+  \tableofcontents
+\end{frame}
+
+% ========================================================
+\section{Why Nonlinear Regression?}
+% ========================================================
+
+\begin{frame}{The Historical Pitfall of Graphical Linearizations}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{warnbox}{The Lineweaver-Burk Trap ($1/v = f(1/[S])$)}
+        Once indispensable before computers for drawing lines with a ruler:
+        \begin{itemize}
+          \item Takes the reciprocal of the measurements ($1/v$).
+          \item Dramatically distorts the experimental error distribution (which is no longer normal).
+          \item Gives disproportionate statistical weight to the least precise measurements (very low velocities at very low $[S]$).
+        \end{itemize}
+      \end{warnbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{The Modern Standard: Direct NLLS Fitting}
+        Fit the hyperbolic equation directly to the raw data:
+        \begin{equation*}
+          \min_{V_{\max}, K_m} \sum_{i=1}^n \left( v_i - \frac{V_{\max} [S]_i}{K_m + [S]_i} \right)^2
+        \end{equation*}
+        \textbf{Standard algorithm:} \textbf{Levenberg-Marquardt} (iterative; preserves the homoscedasticity of real measurements).
+      \end{conceptbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Experimental Demonstration: Direct NLLS vs. Lineweaver-Burk}
+  \begin{center}
+    \includegraphics[width=0.86\linewidth]{../figures_en/fig04_nlls_vs_lineweaver_burk.png}
+  \end{center}
+  \vspace{-2mm}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      {\footnotesize \textbf{Left (Direct NLLS):} Hyperbolic curve fitted to experimental points with robust estimation of $V_{\max}$ and $K_m$.}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      {\footnotesize \textbf{Right (Lineweaver-Burk):} Low-concentration points shoot off to the right and bias the slope by 35\%!}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ========================================================
+\section{Saturation \& Allosteric Models}
+% ========================================================
+
+\begin{frame}{Monod / Michaelis-Menten Model \& Hill Cooperativity}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{1. Michaelis-Menten (Hyperbolic)}
+        \begin{equation*}
+          v = \frac{V_{\max} \cdot [S]}{K_m + [S]}
+        \end{equation*}
+        \begin{itemize}
+          \item \textbf{$V_{\max}$:} Maximum catalytic capacity when all active sites are saturated.
+          \item \textbf{$K_m$:} Substrate concentration at which $v = V_{\max} / 2$ (reflects apparent affinity).
+        \end{itemize}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{2. Hill Equation (Allosteric Enzymes)}
+        \begin{equation*}
+          v = \frac{V_{\max} \cdot [S]^h}{K_{0.5}^h + [S]^h}
+        \end{equation*}
+        \begin{itemize}
+          \item \textbf{$h > 1$:} Positive cooperativity (sigmoidal curve, e.g., Hemoglobin, Phosphofructokinase).
+          \item \textbf{$h < 1$:} Negative cooperativity.
+          \item \textbf{$h = 1$:} Reduces to the classical Michaelis-Menten model.
+        \end{itemize}
+      \end{conceptbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ========================================================
+\section{Sigmoidal (4PL) \& Exponential Models}
+% ========================================================
+
+\begin{frame}{The 4-Parameter Logistic (4PL) Sigmoidal Model for ELISA}
+  \begin{center}
+    \includegraphics[height=0.38\textheight, keepaspectratio]{../figures_en/fig04_sigmoidal_4pl_elisa.png}
+  \end{center}
+  \vspace{-2mm}
+  \begin{conceptbox}{4PL Model Equation (Pharmacology \& Immunology)}
+    \footnotesize
+    $$Y = \text{Bottom} + \frac{\text{Top} - \text{Bottom}}{1 + 10^{(\log IC_{50} - X) \cdot \text{HillSlope}}}$$
+    \begin{itemize}
+      \item \textbf{Bottom / Top:} Minimum (background noise) and maximum (antibody saturation) absorbance plateaus.
+      \item \textbf{$IC_{50}$ / $EC_{50}$:} Median inhibitory or effective concentration at the inflection point.
+    \end{itemize}
+  \end{conceptbox}
+\end{frame}
+
+\begin{frame}{Exponential, Beta \& Gamma Models}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \textbf{\color{BioNavy}1. Exponential Models}
+      \begin{itemize}
+        \item \textbf{Bacterial growth:} $N(t) = N_0 e^{\mu t}$ (doubling time $t_d = \frac{\ln 2}{\mu}$).
+        \item \textbf{Elimination pharmacokinetics:} $C(t) = C_0 e^{-k_e t}$ (half-life $t_{1/2} = \frac{\ln 2}{k_e}$).
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \textbf{\color{BioTeal}2. Beta \& Gamma Models}
+      \begin{itemize}
+        \item \textbf{Gamma model:} Models enzyme kinetics with a lag phase or asymmetric cell survival times.
+        \item \textbf{Beta model:} Well suited for asymmetric bell-shaped enzyme activity curves as a function of pH or temperature.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{center}
+    \vspace{1.8cm}
+    {\Huge\color{BioNavy}\textbf{End of Chapter IV}}\\[0.8cm]
+    {\large Next step: Principal Component Analysis (PCA)}\\[1.2cm]
+    \textbf{Dr. Sarra BENMOUMOU (Ph.D.)}\\
+    \small Faculty of Sciences --- Department of Biology\\
+    \textbf{M'Hamed Bougara University of Boumerdes (UMBB)}
+  \end{center}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,86 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../common/td_style_en}
+
+\begin{document}
+
+\makeuniversityheader{Tutorial Sheet: Series 03}{Correlation \& Linear Regression in Biochemistry}{\textcolor{BioNavy}{\textbf{EXERCISE SHEET}}}
+
+\begin{exercicebox}{Exercise 1: Bradford Protein Assay \& Pearson's Correlation Coefficient}
+To calibrate a spectrophotometer during a Coomassie Blue G-250 Bradford protein assay, a standard series of bovine serum albumin (BSA) is prepared at 5 concentrations ($x_i$, in $\mu\text{g/mL}$). The absorbance at $595\,\text{nm}$ ($y_i$) is read against a reagent blank:
+\begin{center}
+  \small
+  \begin{tabular}{lccccc}
+    \toprule
+    \textbf{Standard Tube} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} \\
+    \midrule
+    \textbf{BSA Concentration ($x_i$, $\mu\text{g/mL}$)} & 2.0 & 4.0 & 6.0 & 8.0 & 10.0 \\
+    \textbf{Absorbance at $595\,\text{nm}$ ($y_i$)}      & 0.125 & 0.245 & 0.380 & 0.495 & 0.635 \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Calculate the elementary sums: $\sum x_i$, $\sum y_i$, $\sum x_i^2$, $\sum y_i^2$, and $\sum x_i y_i$.
+  \item Calculate the corrected sums of squares and cross-products: $SS_{xx} = \sum x_i^2 - \frac{(\sum x_i)^2}{n}$, $SS_{yy} = \sum y_i^2 - \frac{(\sum y_i)^2}{n}$, and $SP_{xy} = \sum x_i y_i - \frac{(\sum x_i)(\sum y_i)}{n}$.
+  \item Determine Pearson's linear correlation coefficient ($r$).
+  \item Test the statistical significance of this coefficient at the $\alpha = 0.01$ level, given $t_{\text{crit}}(3) = 5.841$.
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 2: Least-Squares Regression Line \& Coefficient of Determination $R^2$}
+Using the Bradford standard curve data from Exercise 1:
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Calculate the slope $a$ and the $y$-intercept $b$ of the ordinary least squares (OLS) regression line: $\hat{y} = ax + b$.
+  \item Give the biochemical meaning of the slope $a$ (method sensitivity) and the $y$-intercept $b$ (residual blank absorbance).
+  \item Calculate the coefficient of determination $R^2 = r^2$. What proportion of the optical variance in absorbance is explained by protein concentration?
+  \item Does this assay meet the analytical validation criterion of accredited laboratories ($R^2 \ge 0.995$)?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 3: Assay of an Unknown Sample \& Confidence Interval}
+We wish to determine the total protein concentration of a rat liver homogenate extract.
+The extract is diluted $1/100$. The absorbance measured on the spectrophotometer at $595\,\text{nm}$ is $y_0 = 0.410$.
+The calculated residual variance of the calibration line is $s_{y/x}^2 = 0.000080$ ($s_{y/x} = 0.00894$), with $n = 5$, $\bar{x} = 6.0\,\mu\text{g/mL}$, and $SS_{xx} = 40.0$.
+The Student's critical value at $\alpha = 0.05$ for $df = 3$ is $t_{0.05, \, 3} = 3.182$.
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Estimate the BSA concentration of the diluted sample $\hat{x}_0$.
+  \item Calculate the inverse estimation standard error for a single measurement ($m = 1$):
+  \begin{equation*}
+    s_{\hat{x}_0} = \frac{s_{y/x}}{a} \sqrt{1 + \frac{1}{n} + \frac{(y_0 - \bar{y})^2}{a^2 \cdot SS_{xx}}}
+  \end{equation*}
+  \item Establish the 95\% confidence interval for this concentration: $\hat{x}_0 \pm t_{0.05, \, 3} \times s_{\hat{x}_0}$.
+  \item Accounting for the dilution factor ($1/100$), what is the protein concentration in the native hepatic tissue (in mg/mL)?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 4: Residual Diagnostics \& Limitations of the Linear Model}
+To formally validate a calibration curve, the biologist inspects the 4 classical residual plots.
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Define the ordinary residual $e_i$ for experimental point $i$. What must the sum of residuals $\sum e_i$ equal in a least-squares linear regression?
+  \item If the plot of residuals versus predicted values ($e_i$ vs. $\hat{y}_i$) displays an inverted U-shaped parabola, what physicochemical anomaly does this reveal (e.g., receptor saturation or deviation from the Beer-Lambert law)?
+  \item If the residuals fan out in a funnel shape (dispersion increasing with concentration), which assumption is violated? Why is simple linear regression no longer optimal? Which weighted regression method (WLS) should be used?
+  \item Under what circumstances should Spearman's rank correlation coefficient be preferred over Pearson's coefficient?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 5: Analytical Limits of Detection (LOD) and Quantification (LOQ)}
+According to the international ICH (Q2R1) guidelines for the validation of bioanalytical methods, the limit of detection (LOD) and limit of quantification (LOQ) are estimated from the slope $a$ of the calibration curve and the residual standard deviation of the responses $s_{y/x}$:
+\begin{equation*}
+  \text{LOD} = \frac{3.3 \cdot s_{y/x}}{a}, \qquad \text{LOQ} = \frac{10 \cdot s_{y/x}}{a}
+\end{equation*}
+Using the parameters determined previously ($a = 0.0635\,\text{OD}/(\mu\text{g/mL})$ and $s_{y/x} = 0.00894\,\text{OD}$):
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Calculate the numerical value of LOD (in $\mu\text{g/mL}$).
+  \item Calculate the numerical value of LOQ (in $\mu\text{g/mL}$).
+  \item What is the major biological and analytical distinction between LOD and LOQ?
+  \item If a cellular extract gives an absorbance corresponding to a calculated concentration of $0.80\,\mu\text{g/mL}$, can this result be quantified and recorded in an official laboratory report? Justify.
+\end{enumerate}
+\end{exercicebox}
+
+\end{document}

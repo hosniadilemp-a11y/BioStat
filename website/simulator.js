@@ -7,6 +7,13 @@
 (function () {
   'use strict';
 
+  function getSimT() {
+    if (typeof window.getI18nPack === 'function') {
+      return window.getI18nPack().sim;
+    }
+    return null;
+  }
+
   // Palette de couleurs scientifiques harmonieuses
   function getThemeColors() {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -267,11 +274,12 @@
     }
 
     // Vraie moyenne de population (Or/Navy)
-    drawMarker(trueMeanPop, colors.gold, `Vraie Moy. Pop. μ (${trueMeanPop.toFixed(1)})`, true, 12);
+    const sT = getSimT();
+    drawMarker(trueMeanPop, colors.gold, `${sT ? sT.skewTrueMean : 'Vraie Moy. Pop. μ'} (${trueMeanPop.toFixed(1)})`, true, 12);
     // Moyenne échantillon (Rouge)
-    drawMarker(sampleMean, colors.red, `Moyenne Éch. x̄ (${sampleMean.toFixed(1)})`, false, 0);
+    drawMarker(sampleMean, colors.red, `${sT ? sT.skewSampleMean : 'Moyenne Éch. x̄'} (${sampleMean.toFixed(1)})`, false, 0);
     // Médiane échantillon (Verte)
-    drawMarker(sampleMedian, colors.green, `Médiane Éch. (${sampleMedian.toFixed(1)})`, false, 0);
+    drawMarker(sampleMedian, colors.green, `${sT ? sT.skewSampleMed : 'Médiane Éch.'} (${sampleMedian.toFixed(1)})`, false, 0);
 
     // Axe
     ctx.beginPath();
@@ -285,7 +293,7 @@
     ctx.font = '10px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('0 pg/mL', padX, padY + plotH + 8);
-    ctx.fillText('Dosage Cytokines IL-6 (pg/mL) — Points bleus : mesures individuelles prélevées', padX + plotW / 2, padY + plotH + 8);
+    ctx.fillText(sT ? sT.skewXAxis : 'Dosage Cytokines IL-6 (pg/mL) — Points bleus : mesures individuelles prélevées', padX + plotW / 2, padY + plotH + 8);
     ctx.fillText(`${xMax.toFixed(0)} pg/mL`, padX + plotW, padY + plotH + 8);
 
     // Mise à jour métriques
@@ -361,6 +369,7 @@
     ctx.stroke();
 
     // Barres de dispersion
+    const sT = getSimT();
     const midY = padY + plotH * 0.45;
     ctx.beginPath();
     ctx.moveTo(toX(mu - sigma), midY);
@@ -371,7 +380,7 @@
     ctx.fillStyle = colors.teal;
     ctx.font = 'bold 11px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`± 1 SD = ${sigma.toFixed(1)} g/L (Dispersion Biologique)`, toX(mu), midY - 8);
+    ctx.fillText(`± 1 SD = ${sigma.toFixed(1)} g/L (${sT ? sT.sdBar : 'Dispersion Biologique'})`, toX(mu), midY - 8);
 
     const semY = padY + plotH * 0.65;
     ctx.beginPath();
@@ -381,7 +390,7 @@
     ctx.lineWidth = 3;
     ctx.stroke();
     ctx.fillStyle = colors.red;
-    ctx.fillText(`± 1 SEM = ${sem.toFixed(2)} g/L (Précision de la Moyenne)`, toX(mu), semY - 8);
+    ctx.fillText(`± 1 SEM = ${sem.toFixed(2)} g/L (${sT ? sT.semBar : 'Précision de la Moyenne'})`, toX(mu), semY - 8);
 
     // Axe
     ctx.beginPath();
@@ -391,7 +400,7 @@
     ctx.stroke();
 
     ctx.fillStyle = colors.textMuted;
-    ctx.fillText('Concentration Protéique Sérique (g/L)', toX(mu), padY + plotH + 24);
+    ctx.fillText(sT ? sT.sdXAxis : 'Concentration Protéique Sérique (g/L)', toX(mu), padY + plotH + 24);
 
     if (document.getElementById('metric-sd')) document.getElementById('metric-sd').textContent = sigma.toFixed(1) + ' g/L';
     if (document.getElementById('metric-sem')) document.getElementById('metric-sem').textContent = sem.toFixed(2) + ' g/L';
@@ -508,6 +517,7 @@
     }
 
     // Outliers
+    const sT = getSimT();
     ctx.fillStyle = colors.red;
     ctx.strokeStyle = colors.navy;
     for (let out of outliers) {
@@ -520,7 +530,7 @@
       ctx.font = 'bold 10px system-ui, sans-serif';
       ctx.fillStyle = colors.red;
       ctx.textAlign = 'center';
-      ctx.fillText('Outlier !', outX, boxY - 12);
+      ctx.fillText(sT ? sT.boxOutlier : 'Outlier !', outX, boxY - 12);
     }
 
     // Axe
@@ -530,7 +540,7 @@
     ctx.strokeStyle = colors.textMuted;
     ctx.stroke();
     ctx.fillStyle = colors.textMuted;
-    ctx.fillText('Activité Enzymatique (U/mg de protéine)', padX + plotW / 2, padY + plotH + 20);
+    ctx.fillText(sT ? sT.boxXAxis : 'Activité Enzymatique (U/mg de protéine)', padX + plotW / 2, padY + plotH + 20);
 
     if (document.getElementById('metric-q1')) document.getElementById('metric-q1').textContent = q1.toFixed(1);
     if (document.getElementById('metric-med')) document.getElementById('metric-med').textContent = med.toFixed(1);
@@ -578,11 +588,18 @@
     const plotW = width - padX * 2;
     const plotH = height - padY * 2;
 
+    const sT = getSimT();
+    const bLbls = sT ? sT.bayesBars : [
+      { short: 'Vrais Positifs', sub: 'Malades +' },
+      { short: 'Faux Positifs', sub: 'Sains +' },
+      { short: 'Faux Négatifs', sub: 'Malades -' },
+      { short: 'Vrais Négatifs', sub: 'Sains -' }
+    ];
     const barData = [
-      { label: 'Vrais Positifs (VP)', val: vp, col: colors.green, sub: `Malades + (${Math.round(vp)})` },
-      { label: 'Faux Positifs (FP)', val: fp, col: colors.red, sub: `Sains + (${Math.round(fp)})` },
-      { label: 'Faux Négatifs (FN)', val: fn, col: colors.amber, sub: `Malades - (${Math.round(fn)})` },
-      { label: 'Vrais Négatifs (VN)', val: Math.min(vn, nTotal * 0.15), col: colors.navy, sub: `Sains - (${Math.round(vn)})` }
+      { label: bLbls[0].short, val: vp, col: colors.green, sub: `${bLbls[0].sub} (${Math.round(vp)})` },
+      { label: bLbls[1].short, val: fp, col: colors.red, sub: `${bLbls[1].sub} (${Math.round(fp)})` },
+      { label: bLbls[2].short, val: fn, col: colors.amber, sub: `${bLbls[2].sub} (${Math.round(fn)})` },
+      { label: bLbls[3].short, val: Math.min(vn, nTotal * 0.15), col: colors.navy, sub: `${bLbls[3].sub} (${Math.round(vn)})` }
     ];
 
     const maxVal = Math.max(vp, fp, fn) * 1.35 || 100;
@@ -606,7 +623,7 @@
 
       ctx.font = '10px system-ui, sans-serif';
       ctx.fillStyle = colors.textMuted;
-      ctx.fillText(b.label.split(' ')[0], bx + barW / 2, padY + plotH + 16);
+      ctx.fillText(b.label, bx + barW / 2, padY + plotH + 16);
       ctx.fillText(b.sub, bx + barW / 2, padY + plotH + 28);
     }
 
@@ -619,22 +636,25 @@
     ctx.fillStyle = colors.navy;
     ctx.font = 'bold 12px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`Cohorte Simulée : N = 10 000 Sujets Dépistés`, width / 2, padY - 14);
+    ctx.fillText(sT ? sT.bayesTitle : 'Cohorte Simulée : N = 10 000 Sujets Dépistés', width / 2, padY - 14);
 
     if (document.getElementById('metric-vpp')) document.getElementById('metric-vpp').textContent = vpp.toFixed(1) + ' %';
     if (document.getElementById('metric-vpn')) document.getElementById('metric-vpn').textContent = vpn.toFixed(1) + ' %';
-    if (document.getElementById('metric-fp-ratio')) document.getElementById('metric-fp-ratio').textContent = `${Math.round(fp)} sains testés positifs`;
+    if (document.getElementById('metric-fp-ratio')) document.getElementById('metric-fp-ratio').textContent = `${Math.round(fp)} ${sT ? sT.bayesFpSuffix : 'sains testés positifs'}`;
 
     // Dérivation mathématique pas-à-pas affichée sous le graphique
     const calcBox = document.getElementById('bayes-calc-breakdown');
     if (calcBox) {
       const pPlusM = se * prev;
       const pPlusSain = (1 - sp) * (1 - prev);
-      const pPlusTotal = pPlusM + pPlusSain;
+      const calcTitle = sT ? sT.bayesCalcTitle : 'Calcul Pas-à-Pas de la Probabilité Postérieure $P(M \\mid +)$ :';
+      const calcConcl = sT
+        ? sT.bayesCalcConclusion(Math.round(vp + fp), Math.round(vp), vpp.toFixed(1), Math.round(fp))
+        : `$\\implies$ Sur $\\mathbf{${Math.round(vp + fp)}}$ sujets testés positifs dans la cohorte, seulement $\\mathbf{${Math.round(vp)}}$ sont réellement malades (${vpp.toFixed(1)}\\%) et $\\mathbf{${Math.round(fp)}}$ sont de faux positifs (${(100 - vpp).toFixed(1)}\\%) !`;
       calcBox.innerHTML = `
         <div class="bayes-math-step">
           <div style="font-weight: 700; color: var(--accent-teal); margin-bottom: 0.35rem;">
-            <i class="fas fa-calculator"></i> Calcul Pas-à-Pas de la Probabilité Postérieure $P(M \\mid +)$ :
+            <i class="fas fa-calculator"></i> ${calcTitle}
           </div>
           <div style="font-size: 0.95rem; margin: 0.4rem 0;">
             $$P(M \\mid +) = \\frac{P(+ \\mid M) \\cdot P(M)}{P(+)} = \\frac{Se \\cdot P(M)}{Se \\cdot P(M) + (1 - Sp) \\cdot (1 - P(M))}$$
@@ -643,7 +663,7 @@
             $$P(M \\mid +) = \\frac{${se.toFixed(3)} \\times ${prev.toFixed(4)}}{(${se.toFixed(3)} \\times ${prev.toFixed(4)}) + (${(1-sp).toFixed(3)} \\times ${(1-prev).toFixed(4)})} = \\frac{${pPlusM.toFixed(5)}}{${pPlusM.toFixed(5)} + ${pPlusSain.toFixed(5)}} = \\mathbf{${vpp.toFixed(2)}\\%}$$
           </div>
           <div style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin-top: 0.35rem;">
-            $\\implies$ Sur $\\mathbf{${Math.round(vp + fp)}}$ sujets testés positifs dans la cohorte, seulement $\\mathbf{${Math.round(vp)}}$ sont réellement malades (${vpp.toFixed(1)}\\%) et $\\mathbf{${Math.round(fp)}}$ sont de faux positifs (${(100 - vpp).toFixed(1)}\\%) !
+            ${calcConcl}
           </div>
         </div>
       `;
@@ -654,13 +674,16 @@
   // ==========================================================================
   // ONGLET 5 : LOI NORMALE ANCRÉE SUR UN EXEMPLE BIOLOGIQUE RÉEL
   // ==========================================================================
-  const BIO_NORMAL_PRESETS = {
-    height_m: { name: 'Taille Adulte (Hommes)', mu: 175, sigma: 7.0, unit: 'cm', label: 'Taille en cm', step: 1 },
-    height_f: { name: 'Taille Adulte (Femmes)', mu: 163, sigma: 6.5, unit: 'cm', label: 'Taille en cm', step: 1 },
-    albumin: { name: 'Albuminémie Sérique', mu: 42.0, sigma: 3.5, unit: 'g/L', label: 'Albumine sérique (g/L)', step: 0.5 },
-    glucose: { name: 'Glycémie à Jeun', mu: 0.95, sigma: 0.08, unit: 'g/L', label: 'Glycémie (g/L)', step: 0.01 },
-    custom: { name: 'Paramètre Personnalisé', mu: 100, sigma: 15, unit: 'unités', label: 'Valeur numérique', step: 1 }
-  };
+  function getBioNormalPresets() {
+    const sT = getSimT();
+    return (sT && sT.normPresets) ? sT.normPresets : {
+      height_m: { name: 'Taille Adulte (Hommes)', mu: 175, sigma: 7.0, unit: 'cm', label: 'Taille en cm', step: 1 },
+      height_f: { name: 'Taille Adulte (Femmes)', mu: 163, sigma: 6.5, unit: 'cm', label: 'Taille en cm', step: 1 },
+      albumin: { name: 'Albuminémie Sérique', mu: 42.0, sigma: 3.5, unit: 'g/L', label: 'Albumine sérique (g/L)', step: 0.5 },
+      glucose: { name: 'Glycémie à Jeun', mu: 0.95, sigma: 0.08, unit: 'g/L', label: 'Glycémie (g/L)', step: 0.01 },
+      custom: { name: 'Paramètre Personnalisé', mu: 100, sigma: 15, unit: 'unités', label: 'Valeur numérique', step: 1 }
+    };
+  }
 
   function drawNormal() {
     const canvas = document.getElementById('canvas-normale');
@@ -668,10 +691,12 @@
     if (!setup) return;
     const { ctx, width, height } = setup;
     const colors = getThemeColors();
+    const sT = getSimT();
+    const presets = getBioNormalPresets();
 
     const bioSelect = document.getElementById('select-norm-biomarker');
     const selectedKey = bioSelect ? bioSelect.value : 'height_m';
-    const preset = BIO_NORMAL_PRESETS[selectedKey] || BIO_NORMAL_PRESETS.height_m;
+    const preset = presets[selectedKey] || presets.height_m;
 
     const muSlider = document.getElementById('slider-norm-mu');
     const sigSlider = document.getElementById('slider-norm-sig');
@@ -687,7 +712,7 @@
     const ruleVal = ruleRadio ? ruleRadio.value : '1.96';
     let kSigma = 1;
     let probText = "68.27%";
-    if (ruleVal === '1.96') { kSigma = 1.96; probText = "95.00% (Normes Biologiques)"; }
+    if (ruleVal === '1.96') { kSigma = 1.96; probText = sT ? sT.normBioStd : "95.00% (Normes Biologiques)"; }
     if (ruleVal === '2') { kSigma = 2; probText = "95.45%"; }
     if (ruleVal === '3') { kSigma = 3; probText = "99.73%"; }
 
@@ -767,7 +792,7 @@
     // Titre intérieur
     ctx.fillStyle = colors.navy;
     ctx.font = 'bold 15px system-ui, sans-serif';
-    ctx.fillText(`${probText} de la population`, toX(mu), padY + plotH * 0.50);
+    ctx.fillText(`${probText} ${sT ? sT.normOfPop : 'de la population'}`, toX(mu), padY + plotH * 0.50);
 
     // Axe
     ctx.beginPath();
@@ -907,10 +932,11 @@
       ctx.stroke();
     }
 
+    const sT = getSimT();
     ctx.fillStyle = colors.navy;
     ctx.font = 'bold 11px system-ui, sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(`1. Population Parente (${distType.toUpperCase()}) — ${tclLastSamplePoints.length} points tirés en vert`, padX + 8, topY + 14);
+    ctx.fillText(sT ? sT.tclTopTitle(distType, tclLastSamplePoints.length) : `1. Population Parente (${distType.toUpperCase()}) — ${tclLastSamplePoints.length} points tirés en vert`, padX + 8, topY + 14);
 
     // 2. DESSIN DU BAS : HISTOGRAMME DES MOYENNES ACCUMULÉES
     const means = tclAccumulatedMeans;
@@ -968,11 +994,11 @@
     ctx.fillStyle = colors.navy;
     ctx.font = 'bold 11px system-ui, sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(`2. Distribution des Moyennes d'Échantillons (K = ${means.length} échantillons prélevés)`, padX + 8, botY + 14);
+    ctx.fillText(sT ? sT.tclBotTitle(means.length) : `2. Distribution des Moyennes d'Échantillons (K = ${means.length} échantillons prélevés)`, padX + 8, botY + 14);
 
     if (document.getElementById('metric-tcl-mean')) document.getElementById('metric-tcl-mean').textContent = grandMean.toFixed(2);
     if (document.getElementById('metric-tcl-sd')) document.getElementById('metric-tcl-sd').textContent = grandSd.toFixed(2);
-    if (document.getElementById('metric-tcl-k')) document.getElementById('metric-tcl-k').textContent = `${means.length} échantillons`;
+    if (document.getElementById('metric-tcl-k')) document.getElementById('metric-tcl-k').textContent = `${means.length} ${sT ? sT.tclSamplesUnit : 'échantillons'}`;
   }
 
   // ==========================================================================
@@ -1040,10 +1066,11 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
+    const sT = getSimT();
     ctx.fillStyle = colors.navy;
     ctx.font = 'bold 11px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`Vraie Moyenne μ = ${muTrue}`, trueX, padY - 8);
+    ctx.fillText(`${sT ? sT.ciTrueMean : 'Vraie Moyenne μ ='} ${muTrue}`, trueX, padY - 8);
 
     let coveredCount = 0;
     const rowH = plotH / studies.length;
@@ -1193,16 +1220,17 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
+    const sT = getSimT();
     ctx.fillStyle = colors.red;
     ctx.font = 'bold 11px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`Seuil Critique (Z = ${zCrit.toFixed(2)})`, toX(zCrit), padY - 8);
+    ctx.fillText(`${sT ? sT.hypoCrit : 'Seuil Critique'} (Z = ${zCrit.toFixed(2)})`, toX(zCrit), padY - 8);
 
     // Titres
     ctx.fillStyle = colors.navy;
-    ctx.fillText("Distribution sous H0 (Pas d'effet)", toX(0), padY + 14);
+    ctx.fillText(sT ? sT.hypoH0 : "Distribution sous H0 (Pas d'effet)", toX(0), padY + 14);
     ctx.fillStyle = colors.teal;
-    ctx.fillText("Distribution sous H1 (Effet Réel)", toX(shiftH1), padY + 14);
+    ctx.fillText(sT ? sT.hypoH1 : "Distribution sous H1 (Effet Réel)", toX(shiftH1), padY + 14);
 
     ctx.beginPath();
     ctx.moveTo(padX, padY + plotH);
@@ -1265,8 +1293,9 @@
     const yMin = 0, yMax = Math.max(45, mu + effB + effA + Math.abs(effAB) + 10);
     const toY = val => padY + plotH - ((val - yMin) / (yMax - yMin)) * plotH;
 
+    const sT = getSimT();
     const xPositions = [padX + plotW * 0.18, padX + plotW * 0.50, padX + plotW * 0.82];
-    const xLabels = ['Témoin (0 mg/kg)', 'Dose 50 mg/kg', 'Dose 100 mg/kg'];
+    const xLabels = sT ? sT.anovaXLabels : ['Témoin (0 mg/kg)', 'Dose 50 mg/kg', 'Dose 100 mg/kg'];
 
     // Lignes de profil de réponse
     // 1. Profil Souris Sauvages WT (Bleu)
@@ -1342,19 +1371,19 @@
     // Légende
     ctx.fillStyle = colors.navy;
     ctx.fillRect(padX + 10, padY + 10, 16, 4);
-    ctx.fillText("Souris Sauvages (WT)", padX + 85, padY + 14);
+    ctx.fillText(sT ? sT.anovaWT : "Souris Sauvages (WT)", padX + 85, padY + 14);
 
     ctx.fillStyle = colors.red;
     ctx.fillRect(padX + 170, padY + 10, 16, 4);
-    ctx.fillText("Souris Diabétiques (db/db)", padX + 265, padY + 14);
+    ctx.fillText(sT ? sT.anovaDB : "Souris Diabétiques (db/db)", padX + 265, padY + 14);
 
     // Diagnostic d'Interaction
     const isParallel = Math.abs(effAB) < 0.8;
     const diagText = isParallel
-      ? "Droites Parallèles : Pas d'interaction (Modèle Additif Validé). Les effets des facteurs sont indépendants."
+      ? (sT ? sT.anovaDiagParallel : "Droites Parallèles : Pas d'interaction (Modèle Additif Validé). Les effets des facteurs sont indépendants.")
       : (effAB > 0
-        ? "Droites Divergentes / Non Parallèles : Interaction Synergique significative (p < 0.05) !"
-        : "Croisement des Droites : Interaction Antagoniste significative !");
+        ? (sT ? sT.anovaDiagSynergy : "Droites Divergentes / Non Parallèles : Interaction Synergique significative (p < 0.05) !")
+        : (sT ? sT.anovaDiagAntag : "Croisement des Droites : Interaction Antagoniste significative !"));
 
     // Calcul de la table ANOVA simplifiée
     const ssA = 2 * K * Math.pow(effA * 0.45, 2);
@@ -1370,13 +1399,17 @@
     if (document.getElementById('metric-anova-ssab')) document.getElementById('metric-anova-ssab').textContent = ssAB.toFixed(1);
     if (document.getElementById('metric-anova-fab')) document.getElementById('metric-anova-fab').textContent = fAB.toFixed(2);
     if (document.getElementById('metric-anova-pab')) document.getElementById('metric-anova-pab').textContent = pValAB < 0.001 ? '< 0.001' : pValAB.toFixed(3);
-    if (document.getElementById('metric-anova-status')) document.getElementById('metric-anova-status').textContent = isParallel ? 'Modèle Additif' : 'Interaction Significative';
+    if (document.getElementById('metric-anova-status')) {
+      document.getElementById('metric-anova-status').textContent = isParallel
+        ? (sT ? sT.anovaStatusParallel : 'Modèle Additif')
+        : (sT ? sT.anovaStatusInter : 'Interaction Significative');
+    }
 
     const diagCard = document.getElementById('anova-diag-insight');
     if (diagCard) {
       diagCard.innerHTML = `
         <h5 class="sim-insight-title" style="color: ${isParallel ? 'var(--accent-teal)' : 'var(--accent-red, #e11d48)'};">
-          <i class="fas ${isParallel ? 'fa-check-circle' : 'fa-exclamation-triangle'}"></i> ${isParallel ? 'Absence d\'Interaction' : 'Présence d\'Interaction Significative'}
+          <i class="fas ${isParallel ? 'fa-check-circle' : 'fa-exclamation-triangle'}"></i> ${isParallel ? (sT ? sT.anovaNoInterTitle : "Absence d'Interaction") : (sT ? sT.anovaHasInterTitle : "Présence d'Interaction Significative")}
         </h5>
         <p class="sim-insight-desc">${diagText}</p>
       `;
@@ -1458,7 +1491,7 @@
     if (selBioNorm) {
       selBioNorm.addEventListener('change', () => {
         const key = selBioNorm.value;
-        const p = BIO_NORMAL_PRESETS[key];
+        const p = getBioNormalPresets()[key];
         if (p && sNormMu && sNormSig) {
           sNormMu.value = p.mu;
           sNormSig.value = p.sigma;
@@ -1495,17 +1528,19 @@
     }
     if (btnTclAnim) {
       btnTclAnim.addEventListener('click', () => {
+        const sT = getSimT();
         if (tclAnimInterval) {
           clearInterval(tclAnimInterval);
           tclAnimInterval = null;
-          btnTclAnim.innerHTML = '<i class="fas fa-play"></i> Animation Continue';
+          btnTclAnim.innerHTML = sT ? sT.tclAnimStart : '<i class="fas fa-play"></i> Animation Continue';
         } else {
-          btnTclAnim.innerHTML = '<i class="fas fa-pause"></i> Pause';
+          btnTclAnim.innerHTML = sT ? sT.tclAnimPause : '<i class="fas fa-pause"></i> Pause';
           tclAnimInterval = setInterval(() => {
+            const sTLoop = getSimT();
             if (tclAccumulatedMeans.length >= 2500) {
               clearInterval(tclAnimInterval);
               tclAnimInterval = null;
-              btnTclAnim.innerHTML = '<i class="fas fa-play"></i> Animation Continue';
+              btnTclAnim.innerHTML = sTLoop ? sTLoop.tclAnimStart : '<i class="fas fa-play"></i> Animation Continue';
               return;
             }
             addOneTclSample();
@@ -1557,6 +1592,16 @@
     const activeBtn = document.querySelector('.sim-tab-btn.active');
     const firstTab = activeBtn ? activeBtn.getAttribute('data-tab') : 'sim-skew';
     triggerDraw(firstTab);
+
+    window.addEventListener('biostat:langchange', () => {
+      const ch1Section = document.getElementById('section-ch1');
+      if (ch1Section && ch1Section.classList.contains('active')) {
+        drawAnova();
+      } else {
+        const curBtn = document.querySelector('.sim-tab-btn.active');
+        if (curBtn) triggerDraw(curBtn.getAttribute('data-tab'));
+      }
+    });
 
     // Rendu mathématique immédiat et après léger délai pour s'assurer du rendu complet
     triggerKatex(document.body);

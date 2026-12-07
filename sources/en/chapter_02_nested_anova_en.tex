@@ -1,0 +1,189 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{../common/beamer_theme_bio_en}
+\graphicspath{{../figures_en/}}
+
+\title{\textbf{Applied Biostatistics}}
+\subtitle{Chapter II: Nested Analysis of Variance (Nested ANOVA) \& Hierarchical Designs}
+\author{\textbf{Dr. Sarra BENMOUMOU (Ph.D.)}}
+\institute{
+  Faculty of Sciences --- Department of Biology\\
+  Master 2: Applied Biochemistry\\
+  \textbf{M'Hamed Bougara University of Boumerdes (UMBB)}
+}
+\date{Academic Year 2024 -- 2025}
+
+\AtBeginSection[]{
+  \begin{frame}[plain]
+    \vspace{1mm}
+    \begin{tcolorbox}[colback=BioNavy,coltext=white,boxrule=0pt,arc=2mm,left=6pt,right=6pt,top=3pt,bottom=3pt]
+      \centering\bfseries\normalsize Course Pedagogical Roadmap
+    \end{tcolorbox}
+    \vspace{1mm}
+    {\small\tableofcontents[currentsection, hideothersubsections]}
+  \end{frame}
+}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\begin{frame}{Detailed Outline of Chapter II}
+  \tableofcontents
+\end{frame}
+
+% ========================================================
+\section{Concepts of Nested Factors}
+% ========================================================
+
+\begin{frame}{Why Use Nested Designs in Biology?}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{Crossed Factors (Review)}
+        All possible combinations exist:
+        \begin{equation*}
+          \text{Dose } (1, 2, 3) \times \text{ Sex } (\text{M}, \text{F})
+        \end{equation*}
+        A male animal can receive any dose.
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{Nested Factors ($B \subset A$)}
+        The levels of B are \textbf{unique} to a given level of A:
+        \begin{equation*}
+          \text{Vial } j \subset \text{ Industrial Batch } i
+        \end{equation*}
+        Vial \#1 sampled from Batch A has \textbf{no relationship} with Vial \#1 from Batch B!
+      \end{conceptbox}
+    \end{column}
+  \end{columns}
+  \vspace{1mm}
+  \begin{warnbox}{Absence of Interaction in a Nested Model}
+    Since the levels of B never appear inside the other levels of A, it is \textbf{mathematically and biologically impossible} to compute an interaction term $(\alpha\beta)$.
+  \end{warnbox}
+\end{frame}
+
+\begin{frame}{Visual Architecture of a Nested Design}
+  \begin{center}
+    \includegraphics[width=0.88\linewidth, height=4.2cm, keepaspectratio]{../figures_en/fig02_nested_design_tree.png}
+  \end{center}
+  \vspace{-2mm}
+  \begin{takeawaybox}{3-Level Hierarchical Structure}
+    \small
+    Each lower level is contained within the upper level:
+    $$\text{Main Treatment } (A) \longrightarrow \text{Biological Unit } B(A) \longrightarrow \text{Technical Replicates } (k)$$
+  \end{takeawaybox}
+\end{frame}
+
+% ========================================================
+\section{Modeling \& Crucial Choice of Error Term}
+% ========================================================
+
+\begin{frame}{Mathematical Formulation of the Hierarchical Model}
+  \begin{conceptbox}{Model Equation}
+    For the $k$-th measurement on subunit $j$ nested within main level $i$:
+    \begin{equation*}
+      Y_{ijk} = \mu + \alpha_i + \beta_{j(i)} + \varepsilon_{k(ij)}
+    \end{equation*}
+  \end{conceptbox}
+
+  \begin{itemize}
+    \item $\mu$: Overall grand mean.
+    \item $\alpha_i$: Effect of level $i$ of \textbf{Main Factor A} ($i = 1, \dots, I$) [typically fixed effects].
+    \item $\beta_{j(i)}$: Effect of subunit $j$ \textbf{nested} within level $i$ ($j = 1, \dots, J$) [typically random effects $\sim \mathcal{N}(0, \sigma_B^2)$].
+    \item $\varepsilon_{k(ij)}$: Pure technical measurement error ($k = 1, \dots, K$) [$\sim \mathcal{N}(0, \sigma^2)$].
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The Golden Rule: Choosing the Right $F$-Test Denominator}
+  \begin{table}[h]
+    \centering
+    \small
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{lcccc}
+      \toprule
+      \textbf{Source of Variation} & \textbf{$df$} & \textbf{Sum of Squares ($SS$)} & \textbf{Mean Square ($MS$)} & \textbf{$F_{\text{obs}}$ Statistic} \\
+      \midrule
+      Main Factor A & $I - 1$ & $SS_A$ & $MS_A$ & \cellcolor{BioTeal!25}\textbf{$F_A = \frac{MS_A}{MS_{B(A)}}$} \\
+      Nested Factor $B(A)$ & $I(J - 1)$ & $SS_{B(A)}$ & $MS_{B(A)}$ & \cellcolor{BioNavy!10}$F_{B(A)} = \frac{MS_{B(A)}}{MS_{\text{res}}}$ \\
+      Technical Residual Error & $IJ(K - 1)$ & $SS_{\text{res}}$ & $MS_{\text{res}}$ & --- \\
+      \midrule
+      \textbf{Total} & $IJK - 1$ & $SS_{\text{Total}}$ & --- & --- \\
+      \bottomrule
+    \end{tabular}%
+    }
+  \end{table}
+
+  \begin{takeawaybox}{Why $F_A = MS_A / MS_{B(A)}$ and NOT $MS_A / MS_{\text{res}}$?}
+    To prove that Main Factor A (e.g., Treatment) has a real effect, its variability $MS_A$ must exceed the \textbf{natural variability among biological units} ($MS_{B(A)}$), not just the tiny pipetting error $MS_{\text{res}}$! Dividing by $MS_{\text{res}}$ would falsely declare a nonexistent effect significant.
+  \end{takeawaybox}
+\end{frame}
+
+% ========================================================
+\section{Case Study: Bioproduction of Insulin}
+% ========================================================
+
+\begin{frame}{Purity Quality Control of a Recombinant Protein}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{biobox}{Industrial Process}
+        In a biopharmaceutical manufacturing unit:
+        \begin{itemize}
+          \item \textbf{Fermentation Batches (A):} 3 independent bioreactors ($I = 3$).
+          \item \textbf{Packaging Vials (B):} 3 vials sampled per batch ($J = 3$).
+          \item \textbf{Purity Measurements (\%):} 3 independent HPLC assays per vial ($K = 3$).
+          \item Total: $N = 3 \times 3 \times 3 = 27$ measurements.
+        \end{itemize}
+      \end{biobox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{Variance Components Analysis (VCA)}
+        Decompose the total observed variance:
+        \begin{equation*}
+          \sigma^2_{\text{total}} = \sigma^2_{\text{Batch}} + \sigma^2_{\text{Vial}} + \sigma^2_{\text{HPLC}}
+        \end{equation*}
+        Enables the quality director to pinpoint which step in the industrial pipeline drives heterogeneity.
+      \end{conceptbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Nested ANOVA Results}
+  \begin{table}[h]
+    \centering
+    \small
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{lccccc}
+      \toprule
+      \textbf{Source of Variation} & \textbf{$df$} & \textbf{$SS$} & \textbf{$MS$} & \textbf{$F_{\text{obs}}$} & \textbf{$p$-value} \\
+      \midrule
+      Production Batches (A) & 2 & 156.24 & 78.12 & \textbf{3.21} & \textbf{0.112} (Not significant) \\
+      Vials within Batches $B(A)$ & 6 & 145.80 & 24.30 & \textbf{16.20} & \textbf{$< 0.0001$} (Highly significant) \\
+      HPLC Technical Error & 18 & 27.00 & 1.50 & --- & --- \\
+      \bottomrule
+    \end{tabular}%
+    }
+  \end{table}
+
+  \begin{takeawaybox}{Diagnostic \& Industrial Decision}
+    \begin{itemize}
+      \item $F_A = \frac{78.12}{24.30} = 3.21$ ($p = 0.112 > 0.05$): The 3 large fermenters are homogeneous!
+      \item $F_{B(A)} = \frac{24.30}{1.50} = 16.20$ ($p < 0.0001$): Strong heterogeneity among vials from the same batch.
+      \item $\implies$ \textbf{Conclusion:} Fermentation is under control. The defect lies at the \textbf{vial filling/capping line}. No need to reformulate the culture medium!
+    \end{itemize}
+  \end{takeawaybox}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{center}
+    \vspace{1.8cm}
+    {\Huge\color{BioNavy}\textbf{End of Chapter II}}\\[0.8cm]
+    {\large Next step: Correlation and Linear Regression}\\[1.2cm]
+    \textbf{Dr. Sarra BENMOUMOU (Ph.D.)}\\
+    \small Faculty of Sciences --- Department of Biology\\
+    \textbf{M'Hamed Bougara University of Boumerdes (UMBB)}
+  \end{center}
+\end{frame}
+
+\end{document}

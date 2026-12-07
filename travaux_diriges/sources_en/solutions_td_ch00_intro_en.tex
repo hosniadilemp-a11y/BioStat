@@ -1,0 +1,249 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../common/td_style_en}
+
+\begin{document}
+
+\makeuniversityheader{Tutorial Solutions: Series 00}{Introduction to Biostatistics \& Fundamental Concepts}{\textcolor{BioTeal}{\textbf{DETAILED SOLUTIONS}}}
+
+\begin{solutionbox}{Exercise 1: Variable Typology in Clinical Biochemistry}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Exact nature of the variables:}
+  \begin{itemize}
+    \item \textbf{Patient sex:} Binary \textbf{qualitative nominal} variable (two unranked categories: Male / Female).
+    \item \textbf{Triglycerides (g/L):} \textbf{Quantitative continuous} variable (biochemical measurement on a real interval/ratio scale).
+    \item \textbf{Hepatic fibrosis stage (F0 to F4):} \textbf{Qualitative ordinal} variable (there is a strict biological ordering of severity, but the distance between F0 and F1 is not necessarily equal to that between F3 and F4).
+    \item \textbf{Number of jaundice episodes:} \textbf{Quantitative discrete} variable (integer values $\in \mathbb{N}$ resulting from counting).
+    \item \textbf{Absorbance at $540\,\text{nm}$:} \textbf{Quantitative continuous} variable (continuous optical measurement on a positive continuous scale).
+    \item \textbf{\textit{PNPLA3} polymorphism:} \textbf{Qualitative nominal} variable (or ordinal if coded by the number of mutated alleles 0, 1, 2).
+  \end{itemize}
+
+  \item \textbf{Recommended statistical indicators:}
+  \begin{itemize}
+    \item \textit{Qualitative variables (Sex, Stages, Genotypes):} Mode and percentages (relative frequencies). For the ordinal stage, the \textbf{Median} and ranks are appropriate.
+    \item \textit{Symmetric/normal continuous quantitative variables:} \textbf{Mean $\pm$ Standard Deviation ($SD$)}.
+    \item \textit{Skewed quantitative variables or those with outliers (e.g., jaundice episodes, triglycerides):} \textbf{Median [Interquartile Range $Q_1 - Q_3$]}.
+  \end{itemize}
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 2: Experimental Variability \& Measures of Dispersion}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Step-by-step calculations ($N = 6$):}
+  \begin{itemize}
+    \item Sum of values: $\sum x_i = 38.2 + 41.5 + 39.8 + 42.0 + 37.5 + 41.0 = 240.0\,\text{g/L}$.
+    \item \textbf{Sample mean:} $\bar{x} = \frac{240.0}{6} = \mathbf{40.00\,\text{g/L}}$.
+    \item Deviations from the mean $(x_i - \bar{x})$: $-1.8, \, +1.5, \, -0.2, \, +2.0, \, -2.5, \, +1.0$.
+    \item Squared deviations $(x_i - \bar{x})^2$: $3.24 + 2.25 + 0.04 + 4.00 + 6.25 + 1.00 = 16.78$.
+    \item \textbf{Unbiased variance ($s^2$):} $s^2 = \frac{\sum (x_i - \bar{x})^2}{N - 1} = \frac{16.78}{5} = \mathbf{3.356\,(\text{g/L})^2}$.
+    \item \textbf{Standard deviation ($s$):} $s = \sqrt{3.356} = \mathbf{1.832\,\text{g/L}}$.
+  \end{itemize}
+
+  \item \textbf{Coefficient of variation ($CV$):}
+  \begin{equation*}
+    CV = \frac{s}{\bar{x}} \times 100 = \frac{1.832}{40.00} \times 100 = \mathbf{4.58\%}
+  \end{equation*}
+  Since $CV = 4.58\% < 5\%$, the method satisfies the standard repeatability criterion in clinical biochemistry.
+
+  \item \textbf{Difference between $N$ and $N-1$ (Bessel's correction):}
+  Dividing by $N$ systematically underestimates the population variance because deviations are computed relative to the sample mean $\bar{x}$ (which mathematically minimizes the sum of squares) rather than the unknown true population mean $\mu$. Dividing by $N-1$ (the remaining degrees of freedom) exactly compensates for this bias.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 3: SD versus SEM \& 95\% Confidence Interval}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Standard error of the mean ($SEM$):}
+  \begin{equation*}
+    SEM = \frac{s}{\sqrt{N}} = \frac{20.0}{\sqrt{25}} = \frac{20.0}{5} = \mathbf{4.00\,\text{U/mg}}
+  \end{equation*}
+
+  \item \textbf{Fundamental biological difference:}
+  \begin{itemize}
+    \item \textbf{Standard Deviation ($SD = 20.0$):} Measures the \textbf{true biological dispersion} of individuals around the mean. It does not decrease as sample size increases.
+    \item \textbf{Standard Error ($SEM = 4.0$):} Measures the \textbf{precision of the mean estimate}. It is an inferential metric. Misusing it to make error bars appear smaller is a very common deceptive practice in biology.
+  \end{itemize}
+
+  \item \textbf{95\% Confidence Interval:}
+  \begin{align*}
+    \text{CI}_{95\%} &= \bar{x} \pm t_{0.05, \, 24} \times SEM \\
+    &= 142.0 \pm (2.064 \times 4.00) = 142.0 \pm 8.26 = \mathbf{[133.74, \, 150.26]\,\text{U/mg}}
+  \end{align*}
+  \textit{Interpretation:} If we repeated this experiment 100 times under the same conditions, 95\% of the calculated intervals would contain the true biological population mean $\mu$.
+
+  \item \textbf{Effect of $N = 100$:}
+  $SEM_{100} = \frac{20}{\sqrt{100}} = 2.0\,\text{U/mg}$ (halved). The confidence interval becomes twice as narrow, illustrating the gain in precision associated with larger sample sizes.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 4: Logic of Hypothesis Testing \& Demystifying the $p$-value}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Formulation of hypotheses:}
+  \begin{itemize}
+    \item $H_0$ (Null hypothesis): $\mu_1 = \mu_2$ (the plant extract has no hypoglycemic effect; the observed difference is purely due to sampling fluctuations).
+    \item $H_1$ (Two-tailed alternative hypothesis): $\mu_1 \neq \mu_2$ (the extract significantly alters blood glucose).
+  \end{itemize}
+
+  \item \textbf{Exact probabilistic definition of $p = 0.0042$:}
+  It is the probability of observing a difference in means at least as large as that observed ($|3.20 - 2.65| = 0.55\,\text{g/L}$), \textbf{under the strict assumption that the treatment has no effect ($H_0$ is true)}.
+  $p = P(\text{Observed or more extreme data} \mid H_0 \text{ is true}) = 0.0042$.
+
+  \item \textbf{Why the 99.58\% claim is false:}
+  The $p$-value is \textbf{NOT} the probability that $H_0$ or $H_1$ is true ($P(H_0 \mid \text{Data}) \neq P(\text{Data} \mid H_0)$). Confusing the two is the prosecutor's fallacy (conditional inversion). Calculating the probability of efficacy would require a Bayesian approach with a prior probability.
+
+  \item \textbf{Biological conclusion:}
+  Since $p = 0.0042 < \alpha = 0.05$, we \textbf{reject the null hypothesis $H_0$}. The plant extract induces a statistically significant reduction in blood glucose ($p < 0.01$).
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 5: Normality Assessment \& Outlier Detection}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Quartile calculation on ordered data ($N=8$):}
+  Sorted data: $21.8, \quad 22.1, \quad 22.5, \quad 22.9, \quad 23.0, \quad 23.4, \quad 24.1, \quad 48.7$.
+  \begin{itemize}
+    \item \textbf{Median} (average of the 4\textsuperscript{th} and 5\textsuperscript{th} values): $\frac{22.9 + 23.0}{2} = \mathbf{22.95\%}$.
+    \item \textbf{First quartile $Q_1$} (median of the 1\textsuperscript{st} half): $\frac{22.1 + 22.5}{2} = \mathbf{22.30\%}$.
+    \item \textbf{Third quartile $Q_3$} (median of the 2\textsuperscript{nd} half): $\frac{23.4 + 24.1}{2} = \mathbf{23.75\%}$.
+    \item \textbf{Interquartile range ($IQR$):} $IQR = Q_3 - Q_1 = 23.75 - 22.30 = \mathbf{1.45\%}$.
+  \end{itemize}
+
+  \item \textbf{Tukey's rule for outlier fences:}
+  \begin{itemize}
+    \item Lower fence: $Q_1 - 1.5 \times IQR = 22.30 - (1.5 \times 1.45) = 22.30 - 2.175 = \mathbf{20.125\%}$.
+    \item Upper fence: $Q_3 + 1.5 \times IQR = 23.75 + 2.175 = \mathbf{25.925\%}$.
+  \end{itemize}
+  The value $48.7\%$ is far above $25.925\%$: \textbf{it is formally an extreme outlier}.
+
+  \item \textbf{Scientific attitude of the biochemist:}
+  Never delete a value without traceability!
+  \begin{enumerate}
+    \item Check the laboratory notebook (pipetting error, air bubble in the spectrophotometer cuvette, abnormal turbidity).
+    \item If a confirmed technical error is identified, the value may be excluded while documenting the reason.
+    \item If no technical error is found, report the analyses both with and without this observation (sensitivity analysis).
+  \end{enumerate}
+
+  \item \textbf{Non-parametric alternative test:}
+  In case of non-normality or a non-removable outlier, the \textbf{Mann-Whitney $U$ test} (or Wilcoxon rank-sum test for independent samples) should be used instead of Student's $t$-test.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 6: Bayes' Theorem \& Diagnostic Performance (ELISA)}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{False positive probability:}
+  $P(+ \mid \bar{D}) = 1 - Sp = 1 - 0.95 = \mathbf{0.05 \quad (5\%)}$.
+
+  \item \textbf{Total probability of a positive result $P(+)$:}
+  By the law of total probability:
+  \begin{align*}
+    P(+) &= P(+ \mid D) \cdot P(D) + P(+ \mid \bar{D}) \cdot P(\bar{D}) \\
+    &= (0.98 \times 0.01) + (0.05 \times 0.99) = 0.0098 + 0.0495 = \mathbf{0.0593 \quad (5.93\%)}
+  \end{align*}
+
+  \item \textbf{Positive Predictive Value ($PPV$) via Bayes' Theorem:}
+  \begin{equation*}
+    PPV = P(D \mid +) = \frac{P(+ \mid D) \cdot P(D)}{P(+)} = \frac{0.0098}{0.0593} = \mathbf{0.1653 \quad (16.53\%)}
+  \end{equation*}
+
+  \item \textbf{Explanation of the false positive paradox:}
+  Although the test is excellent ($Se = 98\%$, $Sp = 95\%$), the disease is rare ($1\%$). In a sample of $10{,}000$ people:
+  \begin{itemize}
+    \item $100$ diseased $\implies 100 \times 0.98 = \mathbf{98}$ true positives ($2$ false negatives).
+    \item $9{,}900$ healthy people $\implies 9{,}900 \times 0.05 = \mathbf{495}$ false positives!
+  \end{itemize}
+  The number of false positives ($495$) is five times greater than the number of true positives ($98$). Thus, among the $593$ individuals who test positive, only $16.5\%$ are actually infected. \textbf{Clinical consequence:} In mass screening, any positive ELISA test must imperatively undergo a more specific confirmatory test (Western Blot, RT-PCR).
+
+  \item \textbf{Negative Predictive Value ($NPV$):}
+  \begin{align*}
+    NPV &= P(\bar{D} \mid -) = \frac{Sp \cdot (1 - P(D))}{Sp \cdot (1 - P(D)) + (1 - Se) \cdot P(D)} \\
+    &= \frac{0.95 \times 0.99}{(0.95 \times 0.99) + (0.02 \times 0.01)} = \frac{0.9405}{0.9407} = \mathbf{99.98\%}
+  \end{align*}
+  A negative result provides near-absolute reliability for ruling out the infection.
+
+  \item \textbf{Effect of hospital prevalence ($P(D) = 30\%$):}
+  \begin{align*}
+    P(+) &= (0.98 \times 0.30) + (0.05 \times 0.70) = 0.2940 + 0.0350 = 0.3290 \\
+    PPV &= \frac{0.2940}{0.3290} = \mathbf{89.36\%}
+  \end{align*}
+  \textit{Fundamental conclusion:} Sensitivity and specificity are intrinsic properties of the biological assay, whereas $PPV$ depends directly on the epidemiological prevalence of the tested population.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 7: Probability Distributions in Microbiology \& Genetics}
+\textbf{Part 1: Sterility Control (Poisson Distribution $\lambda = 3.0$)}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Biological justification:} CFU counting represents rare, discrete ($X \in \mathbb{N}$), independent events occurring randomly and uniformly within a continuous volume ($100\,\mu\text{L}$).
+  \item \textbf{Completely sterile plate ($X = 0$):}
+  $P(X = 0) = \frac{e^{-3.0} \cdot 3.0^0}{0!} = e^{-3.0} = \mathbf{0.0498 \quad (4.98\%)}$.
+  \item \textbf{Exactly 2 colonies ($X = 2$):}
+  $P(X = 2) = \frac{e^{-3.0} \cdot 3.0^2}{2!} = \frac{9 \cdot 0.04979}{2} = \mathbf{0.2240 \quad (22.40\%)}$.
+  \item \textbf{Notable contamination ($X \ge 4$):}
+  \begin{align*}
+    P(X \ge 4) &= 1 - [P(0) + P(1) + P(2) + P(3)] \\
+    P(1) &= \frac{e^{-3} \cdot 3^1}{1!} = 0.1494, \quad P(3) = \frac{e^{-3} \cdot 27}{6} = 0.2240 \\
+    P(X \ge 4) &= 1 - [0.0498 + 0.1494 + 0.2240 + 0.2240] = 1 - 0.6472 = \mathbf{0.3528 \quad (35.28\%)}
+  \end{align*}
+\end{enumerate}
+
+\textbf{Part 2: Mutant Selection (Binomial Distribution $n=10, \, p=0.05$)}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \setcounter{enumi}{4}
+  \item \textbf{Justification \& Parameters:} Sequence of $n = 10$ independent Bernoulli trials with constant probability of success $p = 0.05$.
+  $\mathbb{E}(Y) = n \cdot p = 10 \times 0.05 = \mathbf{0.50 \text{ mutant}}$, and $\sigma_Y = \sqrt{n \cdot p \cdot (1-p)} = \sqrt{10 \times 0.05 \times 0.95} = \sqrt{0.475} = \mathbf{0.689}$.
+  \item \textbf{Exactly one resistant clone ($Y = 1$):}
+  $P(Y = 1) = \binom{10}{1} \cdot (0.05)^1 \cdot (0.95)^9 = 10 \times 0.05 \times 0.6302 = \mathbf{0.3151 \quad (31.51\%)}$.
+  \item \textbf{At least one resistant clone ($Y \ge 1$) \& Sample size:}
+  $P(Y \ge 1) = 1 - P(Y = 0) = 1 - (0.95)^{10} = 1 - 0.5987 = \mathbf{0.4013 \quad (40.13\%)}$.
+  To obtain at least one mutant with $\ge 95\%$ confidence:
+  \begin{align*}
+    1 - (0.95)^n &\ge 0.95 \implies (0.95)^n \le 0.05 \\
+    &\implies n \ge \frac{\ln(0.05)}{\ln(0.95)} = \frac{-2.9957}{-0.05129} \approx 58.4 \implies \mathbf{n = 59 \text{ clones}}
+  \end{align*}
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 8: Normal Distribution, $Z$-Score \& Reference Intervals}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{95\% physiological reference interval:}
+  $[\mu \pm 1.96\sigma] = [0.95 - (1.96 \times 0.10), \, 0.95 + (1.96 \times 0.10)] = [0.95 - 0.196, \, 0.95 + 0.196] = \mathbf{[0.754, \, 1.146]\,\text{g/L}}$.
+  95\% of the healthy population has a fasting blood glucose between $0.75$ and $1.15\,\text{g/L}$.
+
+  \item \textbf{Patient's $Z$-score ($X = 1.22\,\text{g/L}$):}
+  \begin{equation*}
+    Z = \frac{X - \mu}{\sigma} = \frac{1.22 - 0.95}{0.10} = \frac{0.27}{0.10} = \mathbf{+2.70}
+  \end{equation*}
+  This patient's blood glucose lies $2.70$ standard deviations above the reference mean.
+
+  \item \textbf{Proportion of healthy subjects with $X \ge 1.22\,\text{g/L}$:}
+  $P(X \ge 1.22) = P(Z \ge 2.70) = 1 - \Phi(2.70) = 1 - 0.9965 = \mathbf{0.0035 \quad (0.35\%)}$.
+  Only $3.5$ healthy individuals per $1{,}000$ reach such a level. This value is clearly pathological and supports a diagnosis of hyperglycemia.
+
+  \item \textbf{Biomarker skewness \& Logarithmic transformation:}
+  For enzymes such as ALT, right-tail stretching toward very high values makes the distribution strongly skewed (non-normal). Applying $\mu \pm 2\sigma$ would yield an absurd lower bound (sometimes negative) and truncate true values. A \textbf{logarithmic transformation} $Y = \log_{10}(X)$ is routinely applied to symmetrize the data and restore Gaussian normality.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 9: Statistical Power, Risk $\beta$ \& 3Rs Ethics}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Type I ($\alpha$) and Type II ($\beta$) errors:}
+  \begin{itemize}
+    \item \textbf{Type I error ($\alpha$):} Probability of wrongly rejecting $H_0$ (False positive, concluding an effect exists when it does not).
+    \item \textbf{Type II error ($\beta$):} Probability of wrongly retaining $H_0$ (False negative, missing a real therapeutic effect).
+  \end{itemize}
+
+  \item \textbf{Statistical power ($1 - \beta$):}
+  It is the probability of detecting a real effect of a given magnitude if it truly exists. International scientific consensus (e.g., FDA, ARRIVE guidelines) mandates a minimum power of $\mathbf{80\%}$ ($1 - \beta \ge 0.80$), and ideally $90\%$ for pivotal trials.
+
+  \item \textbf{Consequences of 25\% power ($N = 3$):}
+  \begin{itemize}
+    \item The false negative risk is $\beta = 1 - 0.25 = \mathbf{75\%}$. The researcher has a 3-in-4 chance of observing nothing and abandoning a genuinely active molecule.
+    \item \textbf{Ethical violation of the 3Rs:} The ``Reduction'' principle does not mean reducing animal numbers to the point of rendering the experiment futile. An underpowered study results in the sheer sacrifice of animals without any possibility of drawing a valid scientific conclusion.
+  \end{itemize}
+
+  \item \textbf{Three levers to increase power without inflating animal numbers:}
+  \begin{enumerate}
+    \item \textbf{Reduce residual error variance ($\sigma^2$):} Strict standardization of animal housing (light cycle, temperature, inbred strains), automated pipetting protocols.
+    \item \textbf{Increase the effect size ($\Delta$):} Optimize the dose, exposure duration, or sensitivity of the biological assay measured.
+    \item \textbf{Use a paired or repeated-measures experimental design:} Since each animal serves as its own control (pre- and post-treatment measurements), inter-individual variability is mathematically eliminated from the residual error.
+  \end{enumerate}
+\end{enumerate}
+\end{solutionbox}
+
+\end{document}

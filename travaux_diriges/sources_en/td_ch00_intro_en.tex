@@ -1,0 +1,151 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../common/td_style_en}
+
+\begin{document}
+
+\makeuniversityheader{Tutorial Sheet: Series 00}{Introduction to Biostatistics \& Fundamental Concepts}{\textcolor{BioNavy}{\textbf{EXERCISE SHEET}}}
+
+\begin{exercicebox}{Exercise 1: Variable Typology in Clinical Biochemistry}
+As part of a metabolic workup conducted on a cohort of 60 patients monitored for hepatic steatosis, the hospital team records the following parameters:
+\begin{enumerate}
+  \item Patient sex (Male / Female).
+  \item Serum triglyceride concentration (in g/L).
+  \item Hepatic fibrosis stage assessed by biopsy (F0: none, F1: minimal, F2: moderate, F3: severe, F4: cirrhosis).
+  \item Number of jaundice episodes recorded over the past 5 years.
+  \item Spectrophotometric absorbance at $540\,\text{nm}$ during the colorimetric bilirubin assay.
+  \item Presence or absence of the polymorphic mutation of the \textit{PNPLA3} gene (Wild-type / Heterozygous / Homozygous mutated).
+\end{enumerate}
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item For each of these 6 variables, specify its exact nature: qualitative (nominal or ordinal) or quantitative (discrete or continuous).
+  \item Specify for each variable the most appropriate measure of central tendency (Mean, Median, Mode) and dispersion (Standard Deviation, Interquartile Range) to compute.
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 2: Experimental Variability \& Measures of Dispersion (Serum Albumin)}
+Serum albumin concentration (in g/L) was assayed in sextuplicate ($N = 6$ independent biological replicates) in healthy control rats:
+\begin{center}
+  \textbf{Observed values:} \quad $38.2, \quad 41.5, \quad 39.8, \quad 42.0, \quad 37.5, \quad 41.0 \quad (\text{in g/L})$
+\end{center}
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Calculate the sample mean $\bar{x}$, the unbiased sample variance $s^2$, and the standard deviation $s$ of this sample.
+  \item Determine the coefficient of variation ($CV = s / \bar{x} \times 100$). Does this assay exhibit good analytical repeatability (standard criterion: $CV < 5\%$)?
+  \item Explain the fundamental difference between the uncorrected variance ($N$ in the denominator) and the unbiased sample variance ($N-1$ in the denominator).
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 3: SD versus SEM \& 95\% Confidence Interval}
+A research team investigates the specific activity of erythrocyte catalase (in U/mg protein) in subjects exposed to an environmental pollutant.
+\begin{itemize}
+  \item In a group of $N = 25$ patients, the observed mean is $\bar{x} = 142.0\,\text{U/mg}$ with a standard deviation $s = 20.0\,\text{U/mg}$.
+\end{itemize}
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Calculate the standard error of the mean ($SEM = s / \sqrt{N}$).
+  \item What is the major biological difference between reporting a result as $\bar{x} \pm SD$ versus $\bar{x} \pm SEM$? Which one reflects the biological variability of the patients?
+  \item Assuming a normal distribution, calculate the 95\% Confidence Interval (95\% CI) of the true population mean ($\mu$), given $t_{0.05, \, 24} = 2.064$.
+  \item If the team had measured $N = 100$ patients with the same dispersion ($s=20.0$), what would the new $SEM$ value be, and how would the width of the 95\% CI change?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 4: Logic of Hypothesis Testing \& Demystifying the $p$-value}
+An aqueous extract of a medicinal plant is tested for its hypoglycemic potential in rats with induced diabetes.
+\begin{itemize}
+  \item The mean blood glucose of the untreated group (Control, $N_1 = 10$) is $3.20\,\text{g/L}$ ($s_1 = 0.40$).
+  \item The group receiving the extract ($N_2 = 10$) has a mean blood glucose of $2.65\,\text{g/L}$ ($s_2 = 0.35$).
+  \item A two-tailed Student's $t$-test yields a $p$-value of $p = 0.0042$.
+\end{itemize}
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Clearly formulate the null hypothesis ($H_0$) and the alternative hypothesis ($H_1$).
+  \item What does the statement ``$p = 0.0042$'' precisely mean? Give its rigorous probabilistic definition.
+  \item Is it accurate to say that ``the extract has a 99.58\% chance of being effective''? Explain why this interpretation is erroneous.
+  \item At the significance threshold $\alpha = 0.05$, what statistical and biological conclusion should be formulated?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 5: Normality Assessment \& Outlier Detection}
+During a detergent-induced hemolysis kinetics assay, the hemolysis percentages measured across 8 identically prepared tubes are:
+\begin{center}
+  $22.1, \quad 23.4, \quad 21.8, \quad 22.9, \quad 48.7, \quad 24.1, \quad 23.0, \quad 22.5 \quad (\%)$
+\end{center}
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Determine the median, the first quartile ($Q_1$), the third quartile ($Q_3$), and the interquartile range ($IQR = Q_3 - Q_1$).
+  \item Apply Tukey's rule to identify outliers: $[Q_1 - 1.5 \cdot IQR, \, Q_3 + 1.5 \cdot IQR]$. Is the value $48.7\%$ an outlier?
+  \item What attitude should the biochemist adopt toward this outlier before deciding whether to keep or exclude it?
+  \item If the sample does not follow a normal distribution, which non-parametric hypothesis test should replace Student's $t$-test to compare two groups?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 6: Bayes' Theorem \& Diagnostic Performance of a Serological Test (ELISA)}
+As part of a serological screening program for chronic viral hepatitis in an asymptomatic general population:
+\begin{itemize}
+  \item The prevalence of the infection in this population is estimated at $P(D) = 1\%$ ($0.01$).
+  \item The clinical sensitivity of the ELISA immunoenzymatic assay is $Se = P(+ \mid D) = 98\%$ ($0.98$).
+  \item The clinical specificity of the ELISA assay is $Sp = P(- \mid \bar{D}) = 95\%$ ($0.95$).
+\end{itemize}
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Give the probability that a healthy subject tests false positive: $P(+ \mid \bar{D})$.
+  \item Calculate the total probability that a randomly selected individual in the population obtains a positive ELISA result: $P(+)$ (law of total probability).
+  \item Applying Bayes' Theorem, calculate the \textbf{Positive Predictive Value ($PPV = P(D \mid +)$)}, i.e., the probability that an individual who tests positive actually carries the virus.
+  \item Comment on the obtained value. Why do we observe such a ``false positive paradox'' ($> 80\%$ false positives among positive tests) despite very high sensitivity and specificity?
+  \item Calculate the \textbf{Negative Predictive Value ($NPV = P(\bar{D} \mid -)$)}. What is its practical utility for ruling out the disease?
+  \item If this same test is now used in a specialized hospital setting among patients presenting with confirmed hepatic symptoms (prevalence $P(D) = 30\%$), what is the new value of $PPV$? What do you conclude about the dependence of $PPV$ on prevalence?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 7: Probability Distributions in Microbiology \& Genetics (Poisson \& Binomial)}
+\textbf{Part 1: Sterility Control of a Bioreactor (Poisson Distribution)} \\
+During the microbiological monitoring of an industrial fermenter, $100\,\mu\text{L}$ of sample is plated on an agar plate. The number of contaminating bacterial colonies (CFU) per plate follows a Poisson distribution with parameter $\lambda = 3.0$ colonies/plate.
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Recall the biological conditions justifying the modeling of colony counts by a Poisson distribution $\mathcal{P}(\lambda)$.
+  \item Calculate the probability that the plate is completely sterile (no colonies observed, $X = 0$).
+  \item Calculate the probability of observing exactly 2 colonies ($X = 2$).
+  \item What is the probability of observing notable contamination, i.e., at least 4 colonies ($X \ge 4$)?
+\end{enumerate}
+
+\vspace{2mm}
+\textbf{Part 2: Selection of Antibiotic-Resistant Mutants (Binomial Distribution)} \\
+A bacterial culture is exposed to UV radiation to induce targeted mutations. The probability that a bacterial clone acquires kanamycin resistance is $p = 0.05$. We randomly select $n = 10$ independent clones. Let $Y$ be the random variable denoting the number of resistant clones among the 10.
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \setcounter{enumi}{4}
+  \item Justify why $Y$ follows a binomial distribution $\mathcal{B}(n, p)$ and specify its expected value $\mathbb{E}(Y)$ and standard deviation $\sigma_Y$.
+  \item Calculate the probability of obtaining exactly one resistant clone ($Y = 1$).
+  \item Calculate the probability of obtaining at least one resistant clone ($Y \ge 1$). How many clones would need to be screened to be 95\% certain of isolating at least one resistant mutant?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 8: Normal Distribution, $Z$-Score \& Clinical Reference Intervals}
+In a reference population of healthy adults, fasting blood glucose follows a normal distribution with parameters $\mu = 0.95\,\text{g/L}$ and $\sigma = 0.10\,\text{g/L}$: $X \sim \mathcal{N}(0.95, \, 0.10^2)$.
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Calculate the physiological reference interval containing 95\% of healthy individuals according to the canonical rule $[\mu \pm 1.96\sigma]$.
+  \item A patient presents at the laboratory with a measured blood glucose of $1.22\,\text{g/L}$. Calculate their $Z$-score (standardized value $Z = \frac{X - \mu}{\sigma}$).
+  \item Given that for the standard normal distribution, $\Phi(2.70) = P(Z \le 2.70) = 0.9965$, calculate the percentage of healthy individuals with a blood glucose greater than or equal to that of this patient. Does this value support a pathological condition?
+  \item In hepatic toxicology, serum alanine aminotransferase (ALT) activity exhibits a strongly skewed distribution stretched toward high values (due to cytolytic patients). Why is the interval $\mu \pm 2\sigma$ strictly inappropriate in this case? What mathematical transformation is routinely applied to normalize these data before analysis?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 9: Statistical Power ($1-\beta$), Type II Error ($\beta$) \& 3Rs Ethics}
+A pharmacological biochemistry team is studying a candidate peptide designed to reduce atherosclerotic plaque size in a mouse model.
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Rigorously define the Type I error rate $\alpha$ and the Type II error rate $\beta$. Which corresponds to a ``false positive'' and which to a ``false negative''?
+  \item What is meant by the \textbf{statistical power ($1 - \beta$)} of an experiment? What is the standard power threshold required by international journals and drug regulatory agencies (e.g., FDA, EMA)?
+  \item Due to budget constraints, the researcher decides to use only $N = 3$ mice per group. A retrospective power analysis reveals a power of only $25\%$ ($1 - \beta = 0.25$).
+  \begin{itemize}
+    \item What is the probability that this study misses a genuinely real therapeutic effect?
+    \item How does this approach seriously violate the ethical \textbf{3Rs principle (Replace, Reduce, Refine)}? Why is ``sacrificing too few animals'' just as unethical as ``sacrificing too many animals''?
+  \end{itemize}
+  \item Cite three concrete methodological strategies that allow increasing the statistical power of a protocol without necessarily increasing the total number of animals.
+\end{enumerate}
+\end{exercicebox}
+
+\end{document}

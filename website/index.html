@@ -20,7 +20,7 @@
   <script src="vendor/katex/auto-render.min.js"></script>
   
   <!-- Feuille de Style Personnalisée -->
-  <link rel="stylesheet" href="style.css?v=2.2">
+  <link rel="stylesheet" href="style.css?v=3.1">
 </head>
 <body>
 
@@ -118,25 +118,31 @@
           <i class="fas fa-dna"></i>
         </div>
         <div class="nav-brand-text">
-          <span class="nav-brand-title">Biostatistiques</span>
-          <span class="nav-brand-subtitle">M2 Biochimie • UMBB</span>
+          <span class="nav-brand-title" data-i18n="navBrandTitle">Biostatistiques</span>
+          <span class="nav-brand-subtitle" data-i18n="navBrandSub">M2 Biochimie • UMBB</span>
         </div>
       </a>
 
       <!-- Menu de liens Desktop -->
       <ul id="navLinks" class="nav-links">
-        <li><a href="#accueil" class="nav-link active">Accueil</a></li>
-        <li><a href="#programme" class="nav-link">Programme & Piliers</a></li>
-        <li><a href="#simulateur" class="nav-link highlight-link"><i class="fas fa-flask"></i> Simulateur Ch. 0</a></li>
-        <li><a href="#telechargements" class="nav-link">Téléchargements</a></li>
-        <li><a href="#guide-tp" class="nav-link">Guide des TP</a></li>
-        <li><a href="#galerie" class="nav-link">Galerie HD</a></li>
-        <li><a href="#enseignante" class="nav-link">Enseignante</a></li>
+        <li><a href="#accueil" class="nav-link active" data-i18n="navHome">Accueil</a></li>
+        <li><a href="#programme" class="nav-link" data-i18n="navProgram">Programme & Piliers</a></li>
+        <li><a href="#simulateur" class="nav-link highlight-link" data-i18n-html="navSimCh0"><i class="fas fa-flask"></i> Simulateur Ch. 0</a></li>
+        <li><a href="#telechargements" class="nav-link" data-i18n="navDownloads">Téléchargements</a></li>
+        <li><a href="#guide-tp" class="nav-link" data-i18n="navTpGuide">Guide des TP</a></li>
+        <li><a href="#galerie" class="nav-link" data-i18n="navGallery">Galerie HD</a></li>
+        <li><a href="#enseignante" class="nav-link" data-i18n="navTeacher">Enseignante</a></li>
       </ul>
 
       <div class="nav-actions">
+        <!-- Sélecteur de Langue FR / EN -->
+        <div class="lang-switcher" role="group" aria-label="Language" data-i18n-title="langToggleTitle" title="Changer de langue (Français / English)">
+          <button type="button" class="lang-opt-btn active" data-lang-choice="fr">FR</button>
+          <button type="button" class="lang-opt-btn" data-lang-choice="en">EN</button>
+        </div>
+
         <!-- Bouton bascule Thème Clair / Sombre -->
-        <button id="themeToggleBtn" class="theme-toggle-btn" title="Basculer Mode Clair / Sombre" aria-label="Toggle Theme">
+        <button id="themeToggleBtn" class="theme-toggle-btn" data-i18n-title="themeToggleTitle" title="Basculer Mode Clair / Sombre" aria-label="Toggle Theme">
           <i class="fas fa-moon"></i>
         </button>
 
@@ -150,12 +156,12 @@
     <!-- Tiroir Mobile Dropdown -->
     <div id="mobileNavDrawer" class="mobile-nav-drawer">
       <ul class="mobile-nav-links">
-        <li><a href="#accueil" class="mobile-nav-link"><i class="fas fa-home"></i> Accueil</a></li>
-        <li><a href="#programme" class="mobile-nav-link"><i class="fas fa-graduation-cap"></i> Programme & Piliers</a></li>
-        <li><a href="#simulateur" class="mobile-nav-link"><i class="fas fa-flask"></i> Simulateur Interactif (Ch. 0)</a></li>
-        <li><a href="#telechargements" class="mobile-nav-link"><i class="fas fa-cloud-download-alt"></i> Téléchargements</a></li>
-        <li><a href="#guide-tp" class="mobile-nav-link"><i class="fab fa-python"></i> Guide des TP Python</a></li>
-        <li><a href="#galerie" class="mobile-nav-link"><i class="fas fa-chart-area"></i> Galerie des 13 Figures HD</a></li>
+        <li><a href="#accueil" class="mobile-nav-link" data-i18n-html="mobHome"><i class="fas fa-home"></i> Accueil</a></li>
+        <li><a href="#programme" class="mobile-nav-link" data-i18n-html="mobProgram"><i class="fas fa-graduation-cap"></i> Programme & Piliers</a></li>
+        <li><a href="#simulateur" class="mobile-nav-link" data-i18n-html="mobSim"><i class="fas fa-flask"></i> Simulateur Interactif (Ch. 0)</a></li>
+        <li><a href="#telechargements" class="mobile-nav-link" data-i18n-html="mobDownloads"><i class="fas fa-cloud-download-alt"></i> Téléchargements</a></li>
+        <li><a href="#guide-tp" class="mobile-nav-link" data-i18n-html="mobTpGuide"><i class="fab fa-python"></i> Guide des TP Python</a></li>
+        <li><a href="#galerie" class="mobile-nav-link" data-i18n-html="mobGallery"><i class="fas fa-chart-area"></i> Galerie des 13 Figures HD</a></li>
         <li><a href="#enseignante" class="mobile-nav-link"><i class="fas fa-user-tie"></i> Dr. Sarra BENMOUMOU-HOSNI</a></li>
       </ul>
     </div>
@@ -167,13 +173,13 @@
   <header id="accueil" class="hero">
     <div class="hero-grid">
       <div class="hero-content">
-        <div class="hero-pill">
+        <div class="hero-pill" data-i18n-html="heroPill">
           <i class="fas fa-microscope"></i> Master 2 Biochimie Appliquée • Semestre 3
         </div>
-        <h1 class="hero-title">
+        <h1 class="hero-title" data-i18n-html="heroTitle">
           Biostatistiques & <span>Modélisation du Vivant</span>
         </h1>
-        <p class="hero-description">
+        <p class="hero-description" data-i18n-html="heroDesc">
           Une formation universitaire d'excellence conçue spécifiquement pour les étudiants et chercheurs en biologie, biochimie et biotechnologie, <strong>sans prérequis informatique</strong>. De l'expérimentation animale et l'étalonnage analytique jusqu'à la classification omique sous Python.
         </p>
 
@@ -184,19 +190,19 @@
           </div>
           <div class="teacher-info">
             <h4>Dr. Sarra BENMOUMOU-HOSNI</h4>
-            <p>Enseignante-Chercheuse en Biostatistiques & Bio-informatique</p>
-            <p><strong>Faculté des Sciences • Université M'Hamed Bougara de Boumerdès (UMBB)</strong></p>
+            <p data-i18n="teacherRoleShort">Enseignante-Chercheuse en Biostatistiques & Bio-informatique</p>
+            <p data-i18n-html="teacherAffilShort"><strong>Faculté des Sciences • Université M'Hamed Bougara de Boumerdès (UMBB)</strong></p>
           </div>
         </div>
 
         <div class="hero-buttons">
-          <a href="#telechargements" class="btn btn-primary">
+          <a href="#telechargements" class="btn btn-primary" data-i18n-html="heroBtnDl">
             <i class="fas fa-cloud-download-alt"></i> Hub de Téléchargement
           </a>
-          <a href="#guide-tp" class="btn btn-secondary">
+          <a href="#guide-tp" class="btn btn-secondary" data-i18n-html="heroBtnTp">
             <i class="fab fa-python"></i> Lancer les TP Python
           </a>
-          <a href="#galerie" class="btn btn-outline">
+          <a href="#galerie" class="btn btn-outline" data-i18n-html="heroBtnGal">
             <i class="fas fa-chart-line"></i> Galerie des Figures HD
           </a>
         </div>
@@ -208,28 +214,28 @@
           <div class="stat-icon"><i class="fas fa-book-open"></i></div>
           <div class="stat-meta">
             <div class="stat-number">8</div>
-            <div class="stat-label">Chapitres Magistraux (Slides 16:9)</div>
+            <div class="stat-label" data-i18n="statCoursesLbl">Chapitres Magistraux (Slides 16:9)</div>
           </div>
         </div>
         <div class="stat-card stat-td">
           <div class="stat-icon"><i class="fas fa-pencil-ruler"></i></div>
           <div class="stat-meta">
             <div class="stat-number">8</div>
-            <div class="stat-label">Séries de TD (8 Fascicules d'Exercices A4)</div>
+            <div class="stat-label" data-i18n="statTdLbl">Séries de TD (8 Fascicules d'Exercices A4)</div>
           </div>
         </div>
         <div class="stat-card stat-tp">
           <div class="stat-icon"><i class="fab fa-python"></i></div>
           <div class="stat-meta">
             <div class="stat-number">7</div>
-            <div class="stat-label">Notebooks Interactifs (.ipynb)</div>
+            <div class="stat-label" data-i18n="statTpLbl">Notebooks Interactifs (.ipynb)</div>
           </div>
         </div>
         <div class="stat-card stat-data">
           <div class="stat-icon"><i class="fas fa-database"></i></div>
           <div class="stat-meta">
             <div class="stat-number">5</div>
-            <div class="stat-label">Jeux de Données CSV Réalistes</div>
+            <div class="stat-label" data-i18n="statDataLbl">Jeux de Données CSV Réalistes</div>
           </div>
         </div>
       </div>
@@ -241,18 +247,18 @@
        ==================================================================== -->
   <section id="programme" class="section">
     <div class="section-header">
-      <span class="section-tag">Syllabus Universitaire Structuré</span>
-      <h2 class="section-title">Parcours Pédagogique Complet</h2>
-      <p class="section-subtitle">Une progression didactique rigoureuse articulée autour de 3 grands piliers thématiques, ancrée dans des cas d'étude réels de laboratoire biomédical.</p>
+      <span class="section-tag" data-i18n="progTag">Syllabus Universitaire Structuré</span>
+      <h2 class="section-title" data-i18n="progTitle">Parcours Pédagogique Complet</h2>
+      <p class="section-subtitle" data-i18n="progSub">Une progression didactique rigoureuse articulée autour de 3 grands piliers thématiques, ancrée dans des cas d'étude réels de laboratoire biomédical.</p>
     </div>
 
     <!-- PILIER 1 -->
     <div class="pillar-block">
       <div class="pillar-header pillar-1">
-        <div class="pillar-badge"><i class="fas fa-layer-group"></i> Pilier I</div>
+        <div class="pillar-badge" data-i18n-html="p1Badge"><i class="fas fa-layer-group"></i> Pilier I</div>
         <div class="pillar-title-group">
-          <h3>Fondements, Distribution & Expérimentations Factorielles</h3>
-          <p>Maîtriser la variabilité biologique, l'interaction statistique et la structure hiérarchique des bioprocédés.</p>
+          <h3 data-i18n="p1Title">Fondements, Distribution & Expérimentations Factorielles</h3>
+          <p data-i18n="p1Sub">Maîtriser la variabilité biologique, l'interaction statistique et la structure hiérarchique des bioprocédés.</p>
         </div>
       </div>
 
@@ -260,65 +266,86 @@
         <!-- Ch 00 -->
         <div class="chapter-card">
           <div class="chapter-card-top">
-            <span class="chapter-badge badge-blue">Chapitre 00</span>
-            <span class="chapter-app-pill"><i class="fas fa-vial"></i> Albumine Sérique</span>
+            <span class="chapter-badge badge-blue" data-i18n="ch00Badge">Chapitre 00</span>
+            <span class="chapter-app-pill" data-i18n-html="ch00App"><i class="fas fa-vial"></i> Albumine Sérique</span>
           </div>
-          <h4 class="chapter-title">Généralités, Probabilités & Démarche Biostatistique</h4>
-          <p class="chapter-desc">Variabilité du vivant, typologie des variables, moyenne vs médiane, variance et Bessel ($n-1$), SD vs SEM, IQR et Boxplots de Tukey, probabilités et Théorème de Bayes (Se, Sp, VPP, VPN), lois Binomiale/Poisson/Normale, Théorème Central Limite (TCL), tests d'hypothèses ($\alpha, \beta, p$-value, taille d'effet) et arbre décisionnel.</p>
+          <h4 class="chapter-title" data-i18n="ch00Title">Généralités, Probabilités & Démarche Biostatistique</h4>
+          <p class="chapter-desc" data-i18n="ch00Desc">Variabilité du vivant, typologie des variables, moyenne vs médiane, variance et Bessel ($n-1$), SD vs SEM, IQR et Boxplots de Tukey, probabilités et Théorème de Bayes (Se, Sp, VPP, VPN), lois Binomiale/Poisson/Normale, Théorème Central Limite (TCL), tests d'hypothèses ($\alpha, \beta, p$-value, taille d'effet) et arbre décisionnel.</p>
           <div class="chapter-tags">
-            <span class="tag-pill">Probabilités & Bayes</span>
-            <span class="tag-pill">Lois Discrètes & TCL</span>
-            <span class="tag-pill">SD vs SEM & Boxplot</span>
-            <span class="tag-pill">Arbre Décisionnel</span>
+            <span class="tag-pill" data-i18n="ch00T1">Probabilités & Bayes</span>
+            <span class="tag-pill" data-i18n="ch00T2">Lois Discrètes & TCL</span>
+            <span class="tag-pill" data-i18n="ch00T3">SD vs SEM & Boxplot</span>
+            <span class="tag-pill" data-i18n="ch00T4">Arbre Décisionnel</span>
           </div>
           <div class="chapter-actions">
-            <a href="downloads/polycopies/Polycopie_Chapitre_00_Introduction_Biostatistiques.pdf" class="btn-micro btn-polycopie" download title="Télécharger le Polycopié de cours rédigé (Guide pas-à-pas)"><i class="fas fa-book-open"></i> Polycopié</a>
-            <a href="downloads/cours/Chapitre_00_Introduction_Biostatistiques.pdf" class="btn-micro btn-cours" download title="Télécharger les Diapos"><i class="fas fa-file-pdf"></i> Diapos</a>
-            <a href="downloads/td_enonces/TD_Chapitre_00_Introduction.pdf" class="btn-micro btn-enonce" download title="Télécharger l'Énoncé TD"><i class="fas fa-pencil-alt"></i> TD</a>
-            <a href="downloads/tp/TP00_Prise_En_Main_Python_Bio.ipynb" class="btn-micro btn-tp" download title="Télécharger le Notebook TP"><i class="fab fa-python"></i> TP 00</a>
+            <a href="downloads/polycopies/Polycopie_Chapitre_00_Introduction_Biostatistiques.pdf" data-href-fr="downloads/polycopies/Polycopie_Chapitre_00_Introduction_Biostatistiques.pdf" data-href-en="downloads/en/polycopies/Handout_Chapter_00_Introduction_Biostatistics.pdf" class="btn-micro btn-polycopie" download data-i18n-html="microPoly"><i class="fas fa-book-open"></i> Polycopié</a>
+            <a href="downloads/cours/Chapitre_00_Introduction_Biostatistiques.pdf" data-href-fr="downloads/cours/Chapitre_00_Introduction_Biostatistiques.pdf" data-href-en="downloads/en/cours/Chapter_00_Introduction_Biostatistics.pdf" class="btn-micro btn-cours" download data-i18n-html="microSlides"><i class="fas fa-file-pdf"></i> Diapos</a>
+            <a href="downloads/td_enonces/TD_Chapitre_00_Introduction.pdf" data-href-fr="downloads/td_enonces/TD_Chapitre_00_Introduction.pdf" data-href-en="downloads/en/td_enonces/TD_Chapter_00_Introduction.pdf" class="btn-micro btn-enonce" download data-i18n-html="microTd"><i class="fas fa-pencil-alt"></i> TD</a>
+            <a href="downloads/tp/TP00_Prise_En_Main_Python_Bio.ipynb" data-href-fr="downloads/tp/TP00_Prise_En_Main_Python_Bio.ipynb" data-href-en="downloads/en/tp/TP00_Getting_Started_Python_Bio.ipynb" class="btn-micro btn-tp" download><i class="fab fa-python"></i> TP 00</a>
+          </div>
+          <div class="chapter-lang-row">
+            <span><i class="fas fa-globe"></i> PDF / TP :</span>
+            <div class="chapter-lang-pills">
+              <button type="button" class="chapter-lang-pill active" data-card-lang="fr">FR</button>
+              <button type="button" class="chapter-lang-pill" data-card-lang="en">EN</button>
+            </div>
           </div>
         </div>
 
         <!-- Ch 01 -->
         <div class="chapter-card">
           <div class="chapter-card-top">
-            <span class="chapter-badge badge-blue">Chapitre 01</span>
-            <span class="chapter-app-pill"><i class="fas fa-fire-alt"></i> Stress Oxydatif (MDA)</span>
+            <span class="chapter-badge badge-blue" data-i18n="ch01Badge">Chapitre 01</span>
+            <span class="chapter-app-pill" data-i18n-html="ch01App"><i class="fas fa-fire-alt"></i> Stress Oxydatif (MDA)</span>
           </div>
-          <h4 class="chapter-title">ANOVA à Deux Facteurs Croisés & Analyse des Interactions</h4>
-          <p class="chapter-desc">Plans factoriels complets ($I \times J$), effets principaux, synergie vs antagonisme, décomposition exhaustive des sommes de carrés ($SS_A, SS_B, SS_{AB}, SS_{\text{res}}$), carrés moyens ($MS$), statistique $F$, analyse des effets simples et tests post-hoc de Tukey et Dunnett.</p>
+          <h4 class="chapter-title" data-i18n="ch01Title">ANOVA à Deux Facteurs Croisés & Analyse des Interactions</h4>
+          <p class="chapter-desc" data-i18n="ch01Desc">Plans factoriels complets ($I \times J$), effets principaux, synergie vs antagonisme, décomposition exhaustive des sommes de carrés ($SS_A, SS_B, SS_{AB}, SS_{\text{res}}$), carrés moyens ($MS$), statistique $F$, analyse des effets simples et tests post-hoc de Tukey et Dunnett.</p>
           <div class="chapter-tags">
-            <span class="tag-pill">Plans Factoriels</span>
-            <span class="tag-pill">Synergie & Antagonisme</span>
-            <span class="tag-pill">Décomposition SS & MS</span>
-            <span class="tag-pill">Tukey HSD & Dunnett</span>
+            <span class="tag-pill" data-i18n="ch01T1">Plans Factoriels</span>
+            <span class="tag-pill" data-i18n="ch01T2">Synergie & Antagonisme</span>
+            <span class="tag-pill" data-i18n="ch01T3">Décomposition SS & MS</span>
+            <span class="tag-pill" data-i18n="ch01T4">Tukey HSD & Dunnett</span>
           </div>
           <div class="chapter-actions">
-            <a href="downloads/polycopies/Polycopie_Chapitre_01_ANOVA_Croisee.pdf" class="btn-micro btn-polycopie" download title="Télécharger le Polycopié de cours rédigé (Guide pas-à-pas)"><i class="fas fa-book-open"></i> Polycopié</a>
-            <a href="downloads/cours/Chapitre_01_ANOVA_Croisee.pdf" class="btn-micro btn-cours" download title="Télécharger les Diapos"><i class="fas fa-file-pdf"></i> Diapos</a>
-            <a href="downloads/td_enonces/TD_Chapitre_01_ANOVA_Croisee.pdf" class="btn-micro btn-enonce" download title="Télécharger l'Énoncé TD"><i class="fas fa-pencil-alt"></i> TD</a>
-            <a href="downloads/tp/TP01_ANOVA_Croisee_Biochimie.ipynb" class="btn-micro btn-tp" download title="Télécharger le Notebook TP"><i class="fab fa-python"></i> TP 01</a>
+            <a href="downloads/polycopies/Polycopie_Chapitre_01_ANOVA_Croisee.pdf" data-href-fr="downloads/polycopies/Polycopie_Chapitre_01_ANOVA_Croisee.pdf" data-href-en="downloads/en/polycopies/Handout_Chapter_01_Two_Way_ANOVA.pdf" class="btn-micro btn-polycopie" download data-i18n-html="microPoly"><i class="fas fa-book-open"></i> Polycopié</a>
+            <a href="downloads/cours/Chapitre_01_ANOVA_Croisee.pdf" data-href-fr="downloads/cours/Chapitre_01_ANOVA_Croisee.pdf" data-href-en="downloads/en/cours/Chapter_01_Two_Way_ANOVA.pdf" class="btn-micro btn-cours" download data-i18n-html="microSlides"><i class="fas fa-file-pdf"></i> Diapos</a>
+            <a href="downloads/td_enonces/TD_Chapitre_01_ANOVA_Croisee.pdf" data-href-fr="downloads/td_enonces/TD_Chapitre_01_ANOVA_Croisee.pdf" data-href-en="downloads/en/td_enonces/TD_Chapter_01_Two_Way_ANOVA.pdf" class="btn-micro btn-enonce" download data-i18n-html="microTd"><i class="fas fa-pencil-alt"></i> TD</a>
+            <a href="downloads/tp/TP01_ANOVA_Croisee_Biochimie.ipynb" data-href-fr="downloads/tp/TP01_ANOVA_Croisee_Biochimie.ipynb" data-href-en="downloads/en/tp/TP01_Two_Way_ANOVA_Biochemistry.ipynb" class="btn-micro btn-tp" download><i class="fab fa-python"></i> TP 01</a>
+          </div>
+          <div class="chapter-lang-row">
+            <span><i class="fas fa-globe"></i> PDF / TP :</span>
+            <div class="chapter-lang-pills">
+              <button type="button" class="chapter-lang-pill active" data-card-lang="fr">FR</button>
+              <button type="button" class="chapter-lang-pill" data-card-lang="en">EN</button>
+            </div>
           </div>
         </div>
 
         <!-- Ch 02 -->
         <div class="chapter-card">
           <div class="chapter-card-top">
-            <span class="chapter-badge badge-blue">Chapitre 02</span>
-            <span class="chapter-app-pill"><i class="fas fa-industry"></i> Insuline Recombinante</span>
+            <span class="chapter-badge badge-blue" data-i18n="ch02Badge">Chapitre 02</span>
+            <span class="chapter-app-pill" data-i18n-html="ch02App"><i class="fas fa-industry"></i> Insuline Recombinante</span>
           </div>
-          <h4 class="chapter-title">ANOVA Hiérarchisée (Nested ANOVA)</h4>
-          <p class="chapter-desc">Facteurs emboîtés ($B \subset A$), prévention absolue de la pseudoréplication biologique, choix du bon dénominateur $F$ et composantes de variance de bioproduction.</p>
+          <h4 class="chapter-title" data-i18n="ch02Title">ANOVA Hiérarchisée (Nested ANOVA)</h4>
+          <p class="chapter-desc" data-i18n="ch02Desc">Facteurs emboîtés ($B \subset A$), prévention absolue de la pseudoréplication biologique, choix du bon dénominateur $F$ et composantes de variance de bioproduction.</p>
           <div class="chapter-tags">
-            <span class="tag-pill">Facteurs Emboîtés</span>
-            <span class="tag-pill">Pseudoréplication</span>
-            <span class="tag-pill">Variance Cuves</span>
+            <span class="tag-pill" data-i18n="ch02T1">Facteurs Emboîtés</span>
+            <span class="tag-pill" data-i18n="ch02T2">Pseudoréplication</span>
+            <span class="tag-pill" data-i18n="ch02T3">Variance Cuves</span>
           </div>
           <div class="chapter-actions">
-            <a href="downloads/polycopies/Polycopie_Chapitre_02_ANOVA_Hierarchisee.pdf" class="btn-micro btn-polycopie" download title="Télécharger le Polycopié de cours rédigé (Guide pas-à-pas)"><i class="fas fa-book-open"></i> Polycopié</a>
-            <a href="downloads/cours/Chapitre_02_ANOVA_Hierarchisee.pdf" class="btn-micro btn-cours" download title="Télécharger les Diapos"><i class="fas fa-file-pdf"></i> Diapos</a>
-            <a href="downloads/td_enonces/TD_Chapitre_02_ANOVA_Hierarchisee.pdf" class="btn-micro btn-enonce" download title="Télécharger l'Énoncé TD"><i class="fas fa-pencil-alt"></i> TD</a>
-            <a href="downloads/tp/TP02_ANOVA_Hierarchisee_Biochimie.ipynb" class="btn-micro btn-tp" download title="Télécharger le Notebook TP"><i class="fab fa-python"></i> TP 02</a>
+            <a href="downloads/polycopies/Polycopie_Chapitre_02_ANOVA_Hierarchisee.pdf" data-href-fr="downloads/polycopies/Polycopie_Chapitre_02_ANOVA_Hierarchisee.pdf" data-href-en="downloads/en/polycopies/Handout_Chapter_02_Nested_ANOVA.pdf" class="btn-micro btn-polycopie" download data-i18n-html="microPoly"><i class="fas fa-book-open"></i> Polycopié</a>
+            <a href="downloads/cours/Chapitre_02_ANOVA_Hierarchisee.pdf" data-href-fr="downloads/cours/Chapitre_02_ANOVA_Hierarchisee.pdf" data-href-en="downloads/en/cours/Chapter_02_Nested_ANOVA.pdf" class="btn-micro btn-cours" download data-i18n-html="microSlides"><i class="fas fa-file-pdf"></i> Diapos</a>
+            <a href="downloads/td_enonces/TD_Chapitre_02_ANOVA_Hierarchisee.pdf" data-href-fr="downloads/td_enonces/TD_Chapitre_02_ANOVA_Hierarchisee.pdf" data-href-en="downloads/en/td_enonces/TD_Chapter_02_Nested_ANOVA.pdf" class="btn-micro btn-enonce" download data-i18n-html="microTd"><i class="fas fa-pencil-alt"></i> TD</a>
+            <a href="downloads/tp/TP02_ANOVA_Hierarchisee_Biochimie.ipynb" data-href-fr="downloads/tp/TP02_ANOVA_Hierarchisee_Biochimie.ipynb" data-href-en="downloads/en/tp/TP02_Nested_ANOVA_Biochemistry.ipynb" class="btn-micro btn-tp" download><i class="fab fa-python"></i> TP 02</a>
+          </div>
+          <div class="chapter-lang-row">
+            <span><i class="fas fa-globe"></i> PDF / TP :</span>
+            <div class="chapter-lang-pills">
+              <button type="button" class="chapter-lang-pill active" data-card-lang="fr">FR</button>
+              <button type="button" class="chapter-lang-pill" data-card-lang="en">EN</button>
+            </div>
           </div>
         </div>
       </div>
@@ -327,10 +354,10 @@
     <!-- PILIER 2 -->
     <div class="pillar-block">
       <div class="pillar-header pillar-2">
-        <div class="pillar-badge"><i class="fas fa-wave-square"></i> Pilier II</div>
+        <div class="pillar-badge" data-i18n-html="p2Badge"><i class="fas fa-wave-square"></i> Pilier II</div>
         <div class="pillar-title-group">
-          <h3>Modélisation, Étalonnage & Cinétique Biochimique</h3>
-          <p>Passer des droites d'étalonnage quantitatives aux cinétiques enzymatiques réelles et modèles logistiques.</p>
+          <h3 data-i18n="p2Title">Modélisation, Étalonnage & Cinétique Biochimique</h3>
+          <p data-i18n="p2Sub">Passer des droites d'étalonnage quantitatives aux cinétiques enzymatiques réelles et modèles logistiques.</p>
         </div>
       </div>
 
@@ -338,42 +365,56 @@
         <!-- Ch 03 -->
         <div class="chapter-card">
           <div class="chapter-card-top">
-            <span class="chapter-badge badge-indigo">Chapitre 03</span>
-            <span class="chapter-app-pill"><i class="fas fa-flask"></i> Dosage Bradford (BSA)</span>
+            <span class="chapter-badge badge-indigo" data-i18n="ch03Badge">Chapitre 03</span>
+            <span class="chapter-app-pill" data-i18n-html="ch03App"><i class="fas fa-flask"></i> Dosage Bradford (BSA)</span>
           </div>
-          <h4 class="chapter-title">Corrélation & Régression Linéaire</h4>
-          <p class="chapter-desc">Moindres Carrés Ordinaires (MCO), corrélation de Pearson, analyse des résidus, estimation d'inconnue avec IC et calcul rigoureux des limites LOD/LOQ (ICH Q2).</p>
+          <h4 class="chapter-title" data-i18n="ch03Title">Corrélation & Régression Linéaire</h4>
+          <p class="chapter-desc" data-i18n="ch03Desc">Moindres Carrés Ordinaires (MCO), corrélation de Pearson, analyse des résidus, estimation d'inconnue avec IC et calcul rigoureux des limites LOD/LOQ (ICH Q2).</p>
           <div class="chapter-tags">
-            <span class="tag-pill">Gamme Étalon</span>
-            <span class="tag-pill">Diagnostic Résidus</span>
-            <span class="tag-pill">LOD & LOQ</span>
+            <span class="tag-pill" data-i18n="ch03T1">Gamme Étalon</span>
+            <span class="tag-pill" data-i18n="ch03T2">Diagnostic Résidus</span>
+            <span class="tag-pill" data-i18n="ch03T3">LOD & LOQ</span>
           </div>
           <div class="chapter-actions">
-            <a href="downloads/polycopies/Polycopie_Chapitre_03_Regression_Lineaire.pdf" class="btn-micro btn-polycopie" download title="Télécharger le Polycopié de cours rédigé"><i class="fas fa-book-open"></i> Polycopié</a>
-            <a href="downloads/cours/Chapitre_03_Regression_Lineaire.pdf" class="btn-micro btn-cours" download title="Télécharger les Diapos"><i class="fas fa-file-pdf"></i> Diapos</a>
-            <a href="downloads/td_enonces/TD_Chapitre_03_Regression_Lineaire.pdf" class="btn-micro btn-enonce" download title="Télécharger l'Énoncé TD"><i class="fas fa-pencil-alt"></i> TD</a>
-            <a href="downloads/tp/TP03_Regression_Lineaire_Dosage/TP03_Regression_Lineaire_Dosage.ipynb" class="btn-micro btn-tp" download title="Télécharger le Notebook TP"><i class="fab fa-python"></i> TP 03</a>
+            <a href="downloads/polycopies/Polycopie_Chapitre_03_Regression_Lineaire.pdf" data-href-fr="downloads/polycopies/Polycopie_Chapitre_03_Regression_Lineaire.pdf" data-href-en="downloads/en/polycopies/Handout_Chapter_03_Linear_Regression.pdf" class="btn-micro btn-polycopie" download data-i18n-html="microPoly"><i class="fas fa-book-open"></i> Polycopié</a>
+            <a href="downloads/cours/Chapitre_03_Regression_Lineaire.pdf" data-href-fr="downloads/cours/Chapitre_03_Regression_Lineaire.pdf" data-href-en="downloads/en/cours/Chapter_03_Linear_Regression.pdf" class="btn-micro btn-cours" download data-i18n-html="microSlides"><i class="fas fa-file-pdf"></i> Diapos</a>
+            <a href="downloads/td_enonces/TD_Chapitre_03_Regression_Lineaire.pdf" data-href-fr="downloads/td_enonces/TD_Chapitre_03_Regression_Lineaire.pdf" data-href-en="downloads/en/td_enonces/TD_Chapter_03_Linear_Regression.pdf" class="btn-micro btn-enonce" download data-i18n-html="microTd"><i class="fas fa-pencil-alt"></i> TD</a>
+            <a href="downloads/tp/TP03_Regression_Lineaire_Dosage.ipynb" data-href-fr="downloads/tp/TP03_Regression_Lineaire_Dosage.ipynb" data-href-en="downloads/en/tp/TP03_Linear_Regression_Assay.ipynb" class="btn-micro btn-tp" download><i class="fab fa-python"></i> TP 03</a>
+          </div>
+          <div class="chapter-lang-row">
+            <span><i class="fas fa-globe"></i> PDF / TP :</span>
+            <div class="chapter-lang-pills">
+              <button type="button" class="chapter-lang-pill active" data-card-lang="fr">FR</button>
+              <button type="button" class="chapter-lang-pill" data-card-lang="en">EN</button>
+            </div>
           </div>
         </div>
 
         <!-- Ch 04 -->
         <div class="chapter-card">
           <div class="chapter-card-top">
-            <span class="chapter-badge badge-indigo">Chapitre 04</span>
-            <span class="chapter-app-pill"><i class="fas fa-dna"></i> Phosphatase & ELISA</span>
+            <span class="chapter-badge badge-indigo" data-i18n="ch04Badge">Chapitre 04</span>
+            <span class="chapter-app-pill" data-i18n-html="ch04App"><i class="fas fa-dna"></i> Phosphatase & ELISA</span>
           </div>
-          <h4 class="chapter-title">Régression Non Linéaire en Biochimie</h4>
-          <p class="chapter-desc">Réfutation de Lineweaver-Burk, ajustement direct NLLS (Levenberg-Marquardt), modèle de Michaelis-Menten, équation de Hill et courbe logistique 4PL pour ELISA.</p>
+          <h4 class="chapter-title" data-i18n="ch04Title">Régression Non Linéaire en Biochimie</h4>
+          <p class="chapter-desc" data-i18n="ch04Desc">Réfutation de Lineweaver-Burk, ajustement direct NLLS (Levenberg-Marquardt), modèle de Michaelis-Menten, équation de Hill et courbe logistique 4PL pour ELISA.</p>
           <div class="chapter-tags">
-            <span class="tag-pill">Michaelis-Menten</span>
-            <span class="tag-pill">Allostérie Hill</span>
-            <span class="tag-pill">Modèle 4PL</span>
+            <span class="tag-pill" data-i18n="ch04T1">Michaelis-Menten</span>
+            <span class="tag-pill" data-i18n="ch04T2">Allostérie Hill</span>
+            <span class="tag-pill" data-i18n="ch04T3">Modèle 4PL</span>
           </div>
           <div class="chapter-actions">
-            <a href="downloads/polycopies/Polycopie_Chapitre_04_Regression_Non_Lineaire.pdf" class="btn-micro btn-polycopie" download title="Télécharger le Polycopié de cours rédigé"><i class="fas fa-book-open"></i> Polycopié</a>
-            <a href="downloads/cours/Chapitre_04_Regression_Non_Lineaire.pdf" class="btn-micro btn-cours" download title="Télécharger les Diapos"><i class="fas fa-file-pdf"></i> Diapos</a>
-            <a href="downloads/td_enonces/TD_Chapitre_04_Regression_Non_Lineaire.pdf" class="btn-micro btn-enonce" download title="Télécharger l'Énoncé TD"><i class="fas fa-pencil-alt"></i> TD</a>
-            <a href="downloads/tp/TP04_Cinetique_Non_Lineaire/TP04_Cinetique_Non_Lineaire.ipynb" class="btn-micro btn-tp" download title="Télécharger le Notebook TP"><i class="fab fa-python"></i> TP 04</a>
+            <a href="downloads/polycopies/Polycopie_Chapitre_04_Regression_Non_Lineaire.pdf" data-href-fr="downloads/polycopies/Polycopie_Chapitre_04_Regression_Non_Lineaire.pdf" data-href-en="downloads/en/polycopies/Handout_Chapter_04_Nonlinear_Regression.pdf" class="btn-micro btn-polycopie" download data-i18n-html="microPoly"><i class="fas fa-book-open"></i> Polycopié</a>
+            <a href="downloads/cours/Chapitre_04_Regression_Non_Lineaire.pdf" data-href-fr="downloads/cours/Chapitre_04_Regression_Non_Lineaire.pdf" data-href-en="downloads/en/cours/Chapter_04_Nonlinear_Regression.pdf" class="btn-micro btn-cours" download data-i18n-html="microSlides"><i class="fas fa-file-pdf"></i> Diapos</a>
+            <a href="downloads/td_enonces/TD_Chapitre_04_Regression_Non_Lineaire.pdf" data-href-fr="downloads/td_enonces/TD_Chapitre_04_Regression_Non_Lineaire.pdf" data-href-en="downloads/en/td_enonces/TD_Chapter_04_Nonlinear_Regression.pdf" class="btn-micro btn-enonce" download data-i18n-html="microTd"><i class="fas fa-pencil-alt"></i> TD</a>
+            <a href="downloads/tp/TP04_Cinetique_Non_Lineaire.ipynb" data-href-fr="downloads/tp/TP04_Cinetique_Non_Lineaire.ipynb" data-href-en="downloads/en/tp/TP04_Nonlinear_Enzyme_Kinetics.ipynb" class="btn-micro btn-tp" download><i class="fab fa-python"></i> TP 04</a>
+          </div>
+          <div class="chapter-lang-row">
+            <span><i class="fas fa-globe"></i> PDF / TP :</span>
+            <div class="chapter-lang-pills">
+              <button type="button" class="chapter-lang-pill active" data-card-lang="fr">FR</button>
+              <button type="button" class="chapter-lang-pill" data-card-lang="en">EN</button>
+            </div>
           </div>
         </div>
       </div>
@@ -382,10 +423,10 @@
     <!-- PILIER 3 -->
     <div class="pillar-block">
       <div class="pillar-header pillar-3">
-        <div class="pillar-badge"><i class="fas fa-project-diagram"></i> Pilier III</div>
+        <div class="pillar-badge" data-i18n-html="p3Badge"><i class="fas fa-project-diagram"></i> Pilier III</div>
         <div class="pillar-title-group">
-          <h3>Exploration Multivariée, Typologies & Rigueur Scientifique</h3>
-          <p>Explorer les cohortes omiques par ACP/CAH et planifier des essais conformes aux normes internationales.</p>
+          <h3 data-i18n="p3Title">Exploration Multivariée, Typologies & Rigueur Scientifique</h3>
+          <p data-i18n="p3Sub">Explorer les cohortes omiques par ACP/CAH et planifier des essais conformes aux normes internationales.</p>
         </div>
       </div>
 
@@ -393,63 +434,84 @@
         <!-- Ch 05 -->
         <div class="chapter-card">
           <div class="chapter-card-top">
-            <span class="chapter-badge badge-teal">Chapitre 05</span>
-            <span class="chapter-app-pill"><i class="fas fa-heartbeat"></i> Métabolomique NASH</span>
+            <span class="chapter-badge badge-teal" data-i18n="ch05Badge">Chapitre 05</span>
+            <span class="chapter-app-pill" data-i18n-html="ch05App"><i class="fas fa-heartbeat"></i> Métabolomique NASH</span>
           </div>
-          <h4 class="chapter-title">Analyse en Composantes Principales (ACP)</h4>
-          <p class="chapter-desc">Réduction de dimension en biologie omique, centrage-réduction obligatoire ($Z$-score), cercle des corrélations et cartographie diagnostique des patients.</p>
+          <h4 class="chapter-title" data-i18n="ch05Title">Analyse en Composantes Principales (ACP)</h4>
+          <p class="chapter-desc" data-i18n="ch05Desc">Réduction de dimension en biologie omique, centrage-réduction obligatoire ($Z$-score), cercle des corrélations et cartographie diagnostique des patients.</p>
           <div class="chapter-tags">
-            <span class="tag-pill">ACP Normée</span>
-            <span class="tag-pill">Cercle Corrélations</span>
-            <span class="tag-pill">Plan Factoriel</span>
+            <span class="tag-pill" data-i18n="ch05T1">ACP Normée</span>
+            <span class="tag-pill" data-i18n="ch05T2">Cercle Corrélations</span>
+            <span class="tag-pill" data-i18n="ch05T3">Plan Factoriel</span>
           </div>
           <div class="chapter-actions">
-            <a href="downloads/polycopies/Polycopie_Chapitre_05_ACP.pdf" class="btn-micro btn-polycopie" download title="Télécharger le Polycopié de cours rédigé"><i class="fas fa-book-open"></i> Polycopié</a>
-            <a href="downloads/cours/Chapitre_05_ACP.pdf" class="btn-micro btn-cours" download title="Télécharger les Diapos"><i class="fas fa-file-pdf"></i> Diapos</a>
-            <a href="downloads/td_enonces/TD_Chapitre_05_ACP.pdf" class="btn-micro btn-enonce" download title="Télécharger l'Énoncé TD"><i class="fas fa-pencil-alt"></i> TD</a>
-            <a href="downloads/tp/TP05_ACP_Metabolomique/TP05_ACP_Metabolomique.ipynb" class="btn-micro btn-tp" download title="Télécharger le Notebook TP"><i class="fab fa-python"></i> TP 05</a>
+            <a href="downloads/polycopies/Polycopie_Chapitre_05_ACP.pdf" data-href-fr="downloads/polycopies/Polycopie_Chapitre_05_ACP.pdf" data-href-en="downloads/en/polycopies/Handout_Chapter_05_PCA.pdf" class="btn-micro btn-polycopie" download data-i18n-html="microPoly"><i class="fas fa-book-open"></i> Polycopié</a>
+            <a href="downloads/cours/Chapitre_05_ACP.pdf" data-href-fr="downloads/cours/Chapitre_05_ACP.pdf" data-href-en="downloads/en/cours/Chapter_05_PCA.pdf" class="btn-micro btn-cours" download data-i18n-html="microSlides"><i class="fas fa-file-pdf"></i> Diapos</a>
+            <a href="downloads/td_enonces/TD_Chapitre_05_ACP.pdf" data-href-fr="downloads/td_enonces/TD_Chapitre_05_ACP.pdf" data-href-en="downloads/en/td_enonces/TD_Chapter_05_PCA.pdf" class="btn-micro btn-enonce" download data-i18n-html="microTd"><i class="fas fa-pencil-alt"></i> TD</a>
+            <a href="downloads/tp/TP05_ACP_Metabolomique.ipynb" data-href-fr="downloads/tp/TP05_ACP_Metabolomique.ipynb" data-href-en="downloads/en/tp/TP05_PCA_Metabolomics.ipynb" class="btn-micro btn-tp" download><i class="fab fa-python"></i> TP 05</a>
+          </div>
+          <div class="chapter-lang-row">
+            <span><i class="fas fa-globe"></i> PDF / TP :</span>
+            <div class="chapter-lang-pills">
+              <button type="button" class="chapter-lang-pill active" data-card-lang="fr">FR</button>
+              <button type="button" class="chapter-lang-pill" data-card-lang="en">EN</button>
+            </div>
           </div>
         </div>
 
         <!-- Ch 06 -->
         <div class="chapter-card">
           <div class="chapter-card-top">
-            <span class="chapter-badge badge-teal">Chapitre 06</span>
-            <span class="chapter-app-pill"><i class="fas fa-bacterium"></i> Typage BMR</span>
+            <span class="chapter-badge badge-teal" data-i18n="ch06Badge">Chapitre 06</span>
+            <span class="chapter-app-pill" data-i18n-html="ch06App"><i class="fas fa-bacterium"></i> Typage BMR</span>
           </div>
-          <h4 class="chapter-title">Classification Hiérarchique (CAH)</h4>
-          <p class="chapter-desc">Distances euclidienne et Manhattan, saut d'inertie de Ward, tracé du dendrogramme, coupure optimale et lecture critique des clustermaps (heatmaps).</p>
+          <h4 class="chapter-title" data-i18n="ch06Title">Classification Hiérarchique (CAH)</h4>
+          <p class="chapter-desc" data-i18n="ch06Desc">Distances euclidienne et Manhattan, saut d'inertie de Ward, tracé du dendrogramme, coupure optimale et lecture critique des clustermaps (heatmaps).</p>
           <div class="chapter-tags">
-            <span class="tag-pill">Critère de Ward</span>
-            <span class="tag-pill">Dendrogramme</span>
-            <span class="tag-pill">Clustermap</span>
+            <span class="tag-pill" data-i18n="ch06T1">Critère de Ward</span>
+            <span class="tag-pill" data-i18n="ch06T2">Dendrogramme</span>
+            <span class="tag-pill" data-i18n="ch06T3">Clustermap</span>
           </div>
           <div class="chapter-actions">
-            <a href="downloads/polycopies/Polycopie_Chapitre_06_CAH.pdf" class="btn-micro btn-polycopie" download title="Télécharger le Polycopié de cours rédigé"><i class="fas fa-book-open"></i> Polycopié</a>
-            <a href="downloads/cours/Chapitre_06_CAH.pdf" class="btn-micro btn-cours" download title="Télécharger les Diapos"><i class="fas fa-file-pdf"></i> Diapos</a>
-            <a href="downloads/td_enonces/TD_Chapitre_06_CAH.pdf" class="btn-micro btn-enonce" download title="Télécharger l'Énoncé TD"><i class="fas fa-pencil-alt"></i> TD</a>
-            <a href="downloads/tp/TP06_CAH_Classification_Biologique/TP06_CAH_Classification_Biologique.ipynb" class="btn-micro btn-tp" download title="Télécharger le Notebook TP"><i class="fab fa-python"></i> TP 06</a>
+            <a href="downloads/polycopies/Polycopie_Chapitre_06_CAH.pdf" data-href-fr="downloads/polycopies/Polycopie_Chapitre_06_CAH.pdf" data-href-en="downloads/en/polycopies/Handout_Chapter_06_HCA.pdf" class="btn-micro btn-polycopie" download data-i18n-html="microPoly"><i class="fas fa-book-open"></i> Polycopié</a>
+            <a href="downloads/cours/Chapitre_06_CAH.pdf" data-href-fr="downloads/cours/Chapitre_06_CAH.pdf" data-href-en="downloads/en/cours/Chapter_06_HCA.pdf" class="btn-micro btn-cours" download data-i18n-html="microSlides"><i class="fas fa-file-pdf"></i> Diapos</a>
+            <a href="downloads/td_enonces/TD_Chapitre_06_CAH.pdf" data-href-fr="downloads/td_enonces/TD_Chapitre_06_CAH.pdf" data-href-en="downloads/en/td_enonces/TD_Chapter_06_HCA.pdf" class="btn-micro btn-enonce" download data-i18n-html="microTd"><i class="fas fa-pencil-alt"></i> TD</a>
+            <a href="downloads/tp/TP06_CAH_Classification_Biologique.ipynb" data-href-fr="downloads/tp/TP06_CAH_Classification_Biologique.ipynb" data-href-en="downloads/en/tp/TP06_HCA_Biological_Clustering.ipynb" class="btn-micro btn-tp" download><i class="fab fa-python"></i> TP 06</a>
+          </div>
+          <div class="chapter-lang-row">
+            <span><i class="fas fa-globe"></i> PDF / TP :</span>
+            <div class="chapter-lang-pills">
+              <button type="button" class="chapter-lang-pill active" data-card-lang="fr">FR</button>
+              <button type="button" class="chapter-lang-pill" data-card-lang="en">EN</button>
+            </div>
           </div>
         </div>
 
         <!-- Ch 07 -->
         <div class="chapter-card">
           <div class="chapter-card-top">
-            <span class="chapter-badge badge-teal">Chapitre 07</span>
-            <span class="chapter-app-pill"><i class="fas fa-award"></i> Normes SAMPL & ARRIVE</span>
+            <span class="chapter-badge badge-teal" data-i18n="ch07Badge">Chapitre 07</span>
+            <span class="chapter-app-pill" data-i18n-html="ch07App"><i class="fas fa-award"></i> Normes SAMPL & ARRIVE</span>
           </div>
-          <h4 class="chapter-title">Interprétation, DoE & Bonnes Pratiques</h4>
-          <p class="chapter-desc">Calcul de puissance statistique ($1-\beta$), dimensionnement éthique de l'échantillon (3R), éradication du p-hacking et rédaction selon les standards internationaux.</p>
+          <h4 class="chapter-title" data-i18n="ch07Title">Interprétation, DoE & Bonnes Pratiques</h4>
+          <p class="chapter-desc" data-i18n="ch07Desc">Calcul de puissance statistique ($1-\beta$), dimensionnement éthique de l'échantillon (3R), éradication du p-hacking et rédaction selon les standards internationaux.</p>
           <div class="chapter-tags">
-            <span class="tag-pill">Puissance (1-β)</span>
-            <span class="tag-pill">Taille Échantillon</span>
-            <span class="tag-pill">Éthique 3R</span>
+            <span class="tag-pill" data-i18n="ch07T1">Puissance (1-β)</span>
+            <span class="tag-pill" data-i18n="ch07T2">Taille Échantillon</span>
+            <span class="tag-pill" data-i18n="ch07T3">Éthique 3R</span>
           </div>
           <div class="chapter-actions">
-            <a href="downloads/polycopies/Polycopie_Chapitre_07_Interpretation.pdf" class="btn-micro btn-polycopie" download title="Télécharger le Polycopié de cours rédigé"><i class="fas fa-book-open"></i> Polycopié</a>
-            <a href="downloads/cours/Chapitre_07_Interpretation_Analyse.pdf" class="btn-micro btn-cours" download title="Télécharger les Diapos"><i class="fas fa-file-pdf"></i> Diapos</a>
-            <a href="downloads/td_enonces/TD_Chapitre_07_Interpretation.pdf" class="btn-micro btn-enonce" download title="Télécharger l'Énoncé TD"><i class="fas fa-pencil-alt"></i> TD</a>
-            <a href="downloads/guide/Guide_Installation_Anaconda_Jupyter.pdf" class="btn-micro btn-guide" download title="Télécharger le Guide PDF"><i class="fas fa-book"></i> Guide</a>
+            <a href="downloads/polycopies/Polycopie_Chapitre_07_Interpretation.pdf" data-href-fr="downloads/polycopies/Polycopie_Chapitre_07_Interpretation.pdf" data-href-en="downloads/en/polycopies/Handout_Chapter_07_Interpretation.pdf" class="btn-micro btn-polycopie" download data-i18n-html="microPoly"><i class="fas fa-book-open"></i> Polycopié</a>
+            <a href="downloads/cours/Chapitre_07_Interpretation_Analyse.pdf" data-href-fr="downloads/cours/Chapitre_07_Interpretation_Analyse.pdf" data-href-en="downloads/en/cours/Chapter_07_Interpretation_Analysis.pdf" class="btn-micro btn-cours" download data-i18n-html="microSlides"><i class="fas fa-file-pdf"></i> Diapos</a>
+            <a href="downloads/td_enonces/TD_Chapitre_07_Interpretation.pdf" data-href-fr="downloads/td_enonces/TD_Chapitre_07_Interpretation.pdf" data-href-en="downloads/en/td_enonces/TD_Chapter_07_Interpretation.pdf" class="btn-micro btn-enonce" download data-i18n-html="microTd"><i class="fas fa-pencil-alt"></i> TD</a>
+            <a href="downloads/guide/Guide_Installation_Anaconda_Jupyter.pdf" data-href-fr="downloads/guide/Guide_Installation_Anaconda_Jupyter.pdf" data-href-en="downloads/en/guide/Anaconda_Jupyter_Installation_Guide.pdf" class="btn-micro btn-guide" download data-i18n-html="microGuide"><i class="fas fa-book"></i> Guide</a>
+          </div>
+          <div class="chapter-lang-row">
+            <span><i class="fas fa-globe"></i> PDF / Guide :</span>
+            <div class="chapter-lang-pills">
+              <button type="button" class="chapter-lang-pill active" data-card-lang="fr">FR</button>
+              <button type="button" class="chapter-lang-pill" data-card-lang="en">EN</button>
+            </div>
           </div>
         </div>
       </div>
@@ -462,11 +524,11 @@
   <section id="simulateur" class="sim-section">
     <div class="sim-container">
       <div class="section-header">
-        <span class="section-tag"><i class="fas fa-flask"></i> Laboratoire Virtuel & Exploration Dynamique</span>
-        <h2 class="section-title">Simulateur Interactif des Concepts Fondamentaux</h2>
-        <p class="section-subtitle">Manipulez en temps réel les paramètres biostatistiques du Chapitre 0 : asymétrie, variabilité biologique vs précision de mesure, détection d'outliers, théorème de Bayes, loi normale, convergence du TCL, intervalles de confiance et puissance des tests d'hypothèses.</p>
+        <span class="section-tag" data-i18n-html="simTag"><i class="fas fa-flask"></i> Laboratoire Virtuel & Exploration Dynamique</span>
+        <h2 class="section-title" data-i18n="simTitle">Simulateur Interactif des Concepts Fondamentaux</h2>
+        <p class="section-subtitle" data-i18n="simSub">Manipulez en temps réel les paramètres biostatistiques du Chapitre 0 : asymétrie, variabilité biologique vs précision de mesure, détection d'outliers, théorème de Bayes, loi normale, convergence du TCL, intervalles de confiance et puissance des tests d'hypothèses.</p>
         <div style="margin-top: 1.25rem;">
-          <a href="simulateurs.html" class="sim-action-btn" style="display: inline-flex; width: auto; padding: 0.75rem 1.5rem; text-decoration: none; border-radius: var(--radius-full); box-shadow: var(--shadow-md);">
+          <a href="simulateurs.html" data-href-fr="simulateurs.html?lang=fr" data-href-en="simulateurs.html?lang=en" class="sim-action-btn" style="display: inline-flex; width: auto; padding: 0.75rem 1.5rem; text-decoration: none; border-radius: var(--radius-full); box-shadow: var(--shadow-md);" data-i18n-html="simOpenHubBtn">
             <i class="fas fa-laptop-code"></i> Ouvrir le Hub Plein Écran de Tous les Simulateurs (Ch. 0 & Ch. 1 ANOVA) <i class="fas fa-arrow-right"></i>
           </a>
         </div>
@@ -474,28 +536,28 @@
 
       <!-- Barre de Navigation des 8 Onglets Interactifs -->
       <div class="sim-tabs-nav">
-        <button class="sim-tab-btn active" data-tab="sim-skew">
+        <button class="sim-tab-btn active" data-tab="sim-skew" data-i18n-html="simTab1">
           <i class="fas fa-chart-area"></i> 1. Moyenne vs Médiane
         </button>
-        <button class="sim-tab-btn" data-tab="sim-sd-sem">
+        <button class="sim-tab-btn" data-tab="sim-sd-sem" data-i18n-html="simTab2">
           <i class="fas fa-arrows-alt-h"></i> 2. SD vs SEM
         </button>
-        <button class="sim-tab-btn" data-tab="sim-boxplot">
+        <button class="sim-tab-btn" data-tab="sim-boxplot" data-i18n-html="simTab3">
           <i class="fas fa-box-open"></i> 3. Boxplot & Outliers
         </button>
-        <button class="sim-tab-btn" data-tab="sim-bayes">
+        <button class="sim-tab-btn" data-tab="sim-bayes" data-i18n-html="simTab4">
           <i class="fas fa-vial"></i> 4. Bayes & Test ELISA
         </button>
-        <button class="sim-tab-btn" data-tab="sim-normale">
+        <button class="sim-tab-btn" data-tab="sim-normale" data-i18n-html="simTab5">
           <i class="fas fa-bell"></i> 5. Loi Normale (Taille & Biomarqueurs)
         </button>
-        <button class="sim-tab-btn" data-tab="sim-tcl">
+        <button class="sim-tab-btn" data-tab="sim-tcl" data-i18n-html="simTab6">
           <i class="fas fa-compress-arrows-alt"></i> 6. Théorème Central Limite (Animé)
         </button>
-        <button class="sim-tab-btn" data-tab="sim-ci">
+        <button class="sim-tab-btn" data-tab="sim-ci" data-i18n-html="simTab7">
           <i class="fas fa-tasks"></i> 7. Intervalles de Confiance
         </button>
-        <button class="sim-tab-btn" data-tab="sim-hypo">
+        <button class="sim-tab-btn" data-tab="sim-hypo" data-i18n-html="simTab8">
           <i class="fas fa-balance-scale"></i> 8. Tests d'Hypothèses
         </button>
       </div>
@@ -506,11 +568,11 @@
       <div id="sim-skew" class="sim-tab-panel active">
         <div class="sim-grid">
           <div class="sim-controls-card">
-            <h4 class="sim-controls-title"><i class="fas fa-sliders-h"></i> Paramètres & Échantillonnage</h4>
+            <h4 class="sim-controls-title" data-i18n-html="sim1CtrlTitle"><i class="fas fa-sliders-h"></i> Paramètres & Échantillonnage</h4>
             
             <div class="sim-control-group">
               <label class="sim-control-label" for="slider-skewness">
-                <span>Asymétrie Positive (Skewness)</span>
+                <span data-i18n="sim1SkewLbl">Asymétrie Positive (Skewness)</span>
                 <span class="sim-value-badge" id="val-skewness">0.8</span>
               </label>
               <input type="range" id="slider-skewness" class="sim-slider" min="0" max="2.5" step="0.1" value="0.8">
@@ -518,7 +580,7 @@
 
             <div class="sim-control-group">
               <label class="sim-control-label" for="slider-sample-n">
-                <span>Taille Échantillon ($N$) — Loi des Grands Nombres</span>
+                <span data-i18n-html="sim1NLbl">Taille Échantillon ($N$) — Loi des Grands Nombres</span>
                 <span class="sim-value-badge" id="val-sample-n">30</span>
               </label>
               <input type="range" id="slider-sample-n" class="sim-slider" min="5" max="500" step="5" value="30">
@@ -526,22 +588,22 @@
 
             <div class="sim-control-group">
               <label class="sim-control-label" for="slider-outlier">
-                <span>Injection d'Outlier Extrême</span>
+                <span data-i18n="sim1OutLbl">Injection d'Outlier Extrême</span>
                 <span class="sim-value-badge" id="val-outlier">+0 pg/mL</span>
               </label>
               <input type="range" id="slider-outlier" class="sim-slider" min="0" max="80" step="5" value="0">
             </div>
 
-            <button id="btn-resample-skew" class="sim-action-btn">
+            <button id="btn-resample-skew" class="sim-action-btn" data-i18n-html="sim1ResampleBtn">
               <i class="fas fa-dice"></i> Prélever un Nouvel Échantillon
             </button>
 
             <div class="sim-presets-group">
-              <span class="sim-presets-title">Scénarios Biologiques Types</span>
+              <span class="sim-presets-title" data-i18n="sim1PresetsTitle">Scénarios Biologiques Types</span>
               <div class="sim-presets-buttons">
-                <button class="sim-preset-btn" data-preset-skew="norm"><i class="fas fa-check-circle"></i> Symétrique</button>
-                <button class="sim-preset-btn" data-preset-skew="skew"><i class="fas fa-fire"></i> Dosage Cytokines</button>
-                <button class="sim-preset-btn" data-preset-skew="outlier"><i class="fas fa-exclamation-triangle"></i> Hémolyse Accidentelle</button>
+                <button class="sim-preset-btn" data-preset-skew="norm" data-i18n-html="sim1PreNorm"><i class="fas fa-check-circle"></i> Symétrique</button>
+                <button class="sim-preset-btn" data-preset-skew="skew" data-i18n-html="sim1PreSkew"><i class="fas fa-fire"></i> Dosage Cytokines</button>
+                <button class="sim-preset-btn" data-preset-skew="outlier" data-i18n-html="sim1PreOut"><i class="fas fa-exclamation-triangle"></i> Hémolyse Accidentelle</button>
               </div>
             </div>
           </div>
@@ -554,25 +616,25 @@
             <div class="sim-metrics-grid">
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-pop-mean" style="color: #f59e0b;">--</div>
-                <div class="sim-metric-lbl">Vraie Moyenne Pop. ($\mu$)</div>
+                <div class="sim-metric-lbl" data-i18n-html="sim1MPop">Vraie Moyenne Pop. ($\mu$)</div>
               </div>
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-mean" style="color: #e11d48;">--</div>
-                <div class="sim-metric-lbl">Moyenne Échantillon ($\bar{x}$)</div>
+                <div class="sim-metric-lbl" data-i18n-html="sim1MMean">Moyenne Échantillon ($\bar{x}$)</div>
               </div>
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-median" style="color: #10b981;">--</div>
-                <div class="sim-metric-lbl">Médiane Échantillon (Robuste)</div>
+                <div class="sim-metric-lbl" data-i18n="sim1MMed">Médiane Échantillon (Robuste)</div>
               </div>
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-sample-err" style="color: #38bdf8;">--</div>
-                <div class="sim-metric-lbl">Erreur $|\bar{x} - \mu|$ (Convergence)</div>
+                <div class="sim-metric-lbl" data-i18n-html="sim1MErr">Erreur $|\bar{x} - \mu|$ (Convergence)</div>
               </div>
             </div>
 
             <div class="sim-insight-card">
-              <h5 class="sim-insight-title"><i class="fas fa-microscope"></i> Interprétation : Loi des Grands Nombres & Résistance aux Outliers</h5>
-              <p class="sim-insight-desc">La <strong>Vraie Moyenne biologique ($\mu$)</strong> en or est fixe. Pour un petit effectif ($N=5$), la moyenne de l'échantillon ($\bar{x}$, en rouge) fluctue fortement. À mesure que vous augmentez $N$ vers $100$ ou $500$, <strong>$\bar{x}$ converge infailliblement vers $\mu$</strong> (Loi des Grands Nombres). Observez aussi l'impact d'un outlier : la moyenne $\bar{x}$ est immédiatement aspirée vers la droite, tandis que la médiane reste impassible.</p>
+              <h5 class="sim-insight-title" data-i18n-html="sim1InsTitle"><i class="fas fa-microscope"></i> Interprétation : Loi des Grands Nombres & Résistance aux Outliers</h5>
+              <p class="sim-insight-desc" data-i18n-html="sim1InsDesc">La <strong>Vraie Moyenne biologique ($\mu$)</strong> en or est fixe. Pour un petit effectif ($N=5$), la moyenne de l'échantillon ($\bar{x}$, en rouge) fluctue fortement. À mesure que vous augmentez $N$ vers $100$ ou $500$, <strong>$\bar{x}$ converge infailliblement vers $\mu$</strong> (Loi des Grands Nombres). Observez aussi l'impact d'un outlier : la moyenne $\bar{x}$ est immédiatement aspirée vers la droite, tandis que la médiane reste impassible.</p>
             </div>
           </div>
         </div>
@@ -584,11 +646,11 @@
       <div id="sim-sd-sem" class="sim-tab-panel">
         <div class="sim-grid">
           <div class="sim-controls-card">
-            <h4 class="sim-controls-title"><i class="fas fa-sliders-h"></i> Échantillonnage & Variabilité</h4>
+            <h4 class="sim-controls-title" data-i18n-html="sim2CtrlTitle"><i class="fas fa-sliders-h"></i> Échantillonnage & Variabilité</h4>
 
             <div class="sim-control-group">
               <label class="sim-control-label" for="slider-n">
-                <span>Taille de l'Échantillon ($N$)</span>
+                <span data-i18n-html="sim2NLbl">Taille de l'Échantillon ($N$)</span>
                 <span class="sim-value-badge" id="val-n">16</span>
               </label>
               <input type="range" id="slider-n" class="sim-slider" min="3" max="100" step="1" value="16">
@@ -596,7 +658,7 @@
 
             <div class="sim-control-group">
               <label class="sim-control-label" for="slider-sigma">
-                <span>Écart-Type Biologique ($SD = \sigma$)</span>
+                <span data-i18n-html="sim2SigLbl">Écart-Type Biologique ($SD = \sigma$)</span>
                 <span class="sim-value-badge" id="val-sigma">8.0 g/L</span>
               </label>
               <input type="range" id="slider-sigma" class="sim-slider" min="2" max="20" step="0.5" value="8">
@@ -611,21 +673,21 @@
             <div class="sim-metrics-grid">
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-sd" style="color: #0d9488;">--</div>
-                <div class="sim-metric-lbl">Écart-Type ($SD$)</div>
+                <div class="sim-metric-lbl" data-i18n-html="sim2MSd">Écart-Type ($SD$)</div>
               </div>
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-sem" style="color: #e11d48;">--</div>
-                <div class="sim-metric-lbl">Erreur Standard ($SEM$)</div>
+                <div class="sim-metric-lbl" data-i18n-html="sim2MSem">Erreur Standard ($SEM$)</div>
               </div>
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-shrink" style="color: #1a365d;">--</div>
-                <div class="sim-metric-lbl">Facteur de Réduction ($1/\sqrt{N}$)</div>
+                <div class="sim-metric-lbl" data-i18n-html="sim2MShrink">Facteur de Réduction ($1/\sqrt{N}$)</div>
               </div>
             </div>
 
             <div class="sim-insight-card">
-              <h5 class="sim-insight-title"><i class="fas fa-microscope"></i> Interprétation Fondamentale : Ne Jamais Confondre !</h5>
-              <p class="sim-insight-desc"><strong>L'écart-type ($SD$)</strong> quantifie la dispersion biologique intrinsèque entre les individus ; il ne diminue pas lorsque $N$ augmente. <strong>L'erreur standard ($SEM = SD/\sqrt{N}$)</strong> quantifie l'incertitude sur l'estimation de la moyenne. Utiliser le $SEM$ à la place du $SD$ pour faire paraître des barres d'erreur artificiellement plus petites est une faute scientifique grave sanctionnée par les revues internationales.</p>
+              <h5 class="sim-insight-title" data-i18n-html="sim2InsTitle"><i class="fas fa-microscope"></i> Interprétation Fondamentale : Ne Jamais Confondre !</h5>
+              <p class="sim-insight-desc" data-i18n-html="sim2InsDesc"><strong>L'écart-type ($SD$)</strong> quantifie la dispersion biologique intrinsèque entre les individus ; il ne diminue pas lorsque $N$ augmente. <strong>L'erreur standard ($SEM = SD/\sqrt{N}$)</strong> quantifie l'incertitude sur l'estimation de la moyenne. Utiliser le $SEM$ à la place du $SD$ pour faire paraître des barres d'erreur artificiellement plus petites est une faute scientifique grave sanctionnée par les revues internationales.</p>
             </div>
           </div>
         </div>
@@ -637,28 +699,28 @@
       <div id="sim-boxplot" class="sim-tab-panel">
         <div class="sim-grid">
           <div class="sim-controls-card">
-            <h4 class="sim-controls-title"><i class="fas fa-sliders-h"></i> Paramètres du Boxplot</h4>
+            <h4 class="sim-controls-title" data-i18n-html="sim3CtrlTitle"><i class="fas fa-sliders-h"></i> Paramètres du Boxplot</h4>
 
             <div class="sim-control-group">
               <label class="sim-control-label" for="slider-iqr">
-                <span>Dispersion Interquartile ($IQR$)</span>
+                <span data-i18n-html="sim3IqrLbl">Dispersion Interquartile ($IQR$)</span>
               </label>
               <input type="range" id="slider-iqr" class="sim-slider" min="5" max="35" step="1" value="15">
             </div>
 
             <div class="sim-control-group">
               <label class="sim-control-label" for="slider-box-n">
-                <span>Nombre de Mesures ($N$)</span>
+                <span data-i18n-html="sim3NLbl">Nombre de Mesures ($N$)</span>
               </label>
               <input type="range" id="slider-box-n" class="sim-slider" min="20" max="200" step="10" value="60">
             </div>
 
             <div class="sim-control-group" style="flex-direction: row; align-items: center; justify-content: space-between; padding-top: 0.5rem;">
-              <span class="sim-control-label" style="margin: 0;">Ajouter Valeurs Aberrantes</span>
+              <span class="sim-control-label" style="margin: 0;" data-i18n="sim3OutChk">Ajouter Valeurs Aberrantes</span>
               <input type="checkbox" id="check-outlier" checked style="width: 18px; height: 18px; cursor: pointer;">
             </div>
 
-            <button id="btn-regen-box" class="sim-action-btn">
+            <button id="btn-regen-box" class="sim-action-btn" data-i18n-html="sim3RegenBtn">
               <i class="fas fa-sync-alt"></i> Regénérer l'Échantillon
             </button>
           </div>
@@ -671,29 +733,29 @@
             <div class="sim-metrics-grid">
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-q1">--</div>
-                <div class="sim-metric-lbl">Premier Quartile ($Q_1$)</div>
+                <div class="sim-metric-lbl" data-i18n-html="sim3MQ1">Premier Quartile ($Q_1$)</div>
               </div>
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-med" style="color: #e11d48;">--</div>
-                <div class="sim-metric-lbl">Médiane ($Q_2$)</div>
+                <div class="sim-metric-lbl" data-i18n-html="sim3MMed">Médiane ($Q_2$)</div>
               </div>
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-q3">--</div>
-                <div class="sim-metric-lbl">Troisième Quartile ($Q_3$)</div>
+                <div class="sim-metric-lbl" data-i18n-html="sim3MQ3">Troisième Quartile ($Q_3$)</div>
               </div>
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-iqr" style="color: #0d9488;">--</div>
-                <div class="sim-metric-lbl">Écart Interquartile ($IQR$)</div>
+                <div class="sim-metric-lbl" data-i18n-html="sim3MIqr">Écart Interquartile ($IQR$)</div>
               </div>
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-outliers-count" style="color: #e11d48;">--</div>
-                <div class="sim-metric-lbl">Outliers Détectés</div>
+                <div class="sim-metric-lbl" data-i18n="sim3MOut">Outliers Détectés</div>
               </div>
             </div>
 
             <div class="sim-insight-card">
-              <h5 class="sim-insight-title"><i class="fas fa-microscope"></i> Détection Rigoureuse des Outliers selon John Tukey</h5>
-              <p class="sim-insight-desc">Les moustaches s'étendent au maximum jusqu'à $[Q1 - 1.5 \times IQR]$ et $[Q3 + 1.5 \times IQR]$. Tout point au-delà de ces frontières est un outlier formel. En recherche biochimique, un outlier ne doit <strong>jamais être supprimé aveuglément</strong> : vérifiez systématiquement le cahier de laboratoire (erreur de pipetage, bulle d'air, lipémie, sous-population pathologique).</p>
+              <h5 class="sim-insight-title" data-i18n-html="sim3InsTitle"><i class="fas fa-microscope"></i> Détection Rigoureuse des Outliers selon John Tukey</h5>
+              <p class="sim-insight-desc" data-i18n-html="sim3InsDesc">Les moustaches s'étendent au maximum jusqu'à $[Q1 - 1.5 \times IQR]$ et $[Q3 + 1.5 \times IQR]$. Tout point au-delà de ces frontières est un outlier formel. En recherche biochimique, un outlier ne doit <strong>jamais être supprimé aveuglément</strong> : vérifiez systématiquement le cahier de laboratoire (erreur de pipetage, bulle d'air, lipémie, sous-population pathologique).</p>
             </div>
           </div>
         </div>
@@ -705,11 +767,11 @@
       <div id="sim-bayes" class="sim-tab-panel">
         <div class="sim-grid">
           <div class="sim-controls-card">
-            <h4 class="sim-controls-title"><i class="fas fa-sliders-h"></i> Épidémiologie & Performance</h4>
+            <h4 class="sim-controls-title" data-i18n-html="sim4CtrlTitle"><i class="fas fa-sliders-h"></i> Épidémiologie & Performance</h4>
 
             <div class="sim-control-group">
               <label class="sim-control-label" for="slider-prev">
-                <span>Prévalence de la Pathologie ($P(M)$)</span>
+                <span data-i18n-html="sim4PrevLbl">Prévalence de la Pathologie ($P(M)$)</span>
                 <span class="sim-value-badge" id="val-prev">1.0 %</span>
               </label>
               <input type="range" id="slider-prev" class="sim-slider" min="0.1" max="50" step="0.1" value="1.0">
@@ -717,7 +779,7 @@
 
             <div class="sim-control-group">
               <label class="sim-control-label" for="slider-se">
-                <span>Sensibilité du Test ELISA ($Se$)</span>
+                <span data-i18n-html="sim4SeLbl">Sensibilité du Test ELISA ($Se$)</span>
                 <span class="sim-value-badge" id="val-se">99.0 %</span>
               </label>
               <input type="range" id="slider-se" class="sim-slider" min="80" max="100" step="0.5" value="99.0">
@@ -725,18 +787,18 @@
 
             <div class="sim-control-group">
               <label class="sim-control-label" for="slider-sp">
-                <span>Spécificité du Test ELISA ($Sp$)</span>
+                <span data-i18n-html="sim4SpLbl">Spécificité du Test ELISA ($Sp$)</span>
                 <span class="sim-value-badge" id="val-sp">95.0 %</span>
               </label>
               <input type="range" id="slider-sp" class="sim-slider" min="80" max="100" step="0.5" value="95.0">
             </div>
 
             <div class="sim-presets-group">
-              <span class="sim-presets-title">Situations Cliniques Réelles</span>
+              <span class="sim-presets-title" data-i18n="sim4PreTitle">Situations Cliniques Réelles</span>
               <div class="sim-presets-buttons">
-                <button class="sim-preset-btn" data-preset-bayes="rare"><i class="fas fa-search"></i> Maladie Rare (1%)</button>
-                <button class="sim-preset-btn" data-preset-bayes="epidemic"><i class="fas fa-biohazard"></i> Épidémie (15%)</button>
-                <button class="sim-preset-btn" data-preset-bayes="hifi"><i class="fas fa-award"></i> Haute Spécificité (99.5%)</button>
+                <button class="sim-preset-btn" data-preset-bayes="rare" data-i18n-html="sim4PreRare"><i class="fas fa-search"></i> Maladie Rare (1%)</button>
+                <button class="sim-preset-btn" data-preset-bayes="epidemic" data-i18n-html="sim4PreEpi"><i class="fas fa-biohazard"></i> Épidémie (15%)</button>
+                <button class="sim-preset-btn" data-preset-bayes="hifi" data-i18n-html="sim4PreHifi"><i class="fas fa-award"></i> Haute Spécificité (99.5%)</button>
               </div>
             </div>
           </div>
@@ -752,21 +814,21 @@
             <div class="sim-metrics-grid">
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-vpp" style="color: #0d9488;">--</div>
-                <div class="sim-metric-lbl">Valeur Prédictive Positive ($VPP$)</div>
+                <div class="sim-metric-lbl" data-i18n-html="sim4MVpp">Valeur Prédictive Positive ($VPP$)</div>
               </div>
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-vpn" style="color: #10b981;">--</div>
-                <div class="sim-metric-lbl">Valeur Prédictive Négative ($VPN$)</div>
+                <div class="sim-metric-lbl" data-i18n-html="sim4MVpn">Valeur Prédictive Négative ($VPN$)</div>
               </div>
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-fp-ratio" style="color: #e11d48;">--</div>
-                <div class="sim-metric-lbl">Faux Positifs Générés</div>
+                <div class="sim-metric-lbl" data-i18n="sim4MFp">Faux Positifs Générés</div>
               </div>
             </div>
 
             <div class="sim-insight-card">
-              <h5 class="sim-insight-title"><i class="fas fa-microscope"></i> Le Paradoxe des Faux Positifs en Dépistage de Masse</h5>
-              <p class="sim-insight-desc">Même avec un test ELISA présentant une sensibilité exceptionnelle de 99% et une spécificité de 95%, si la pathologie est rare dans la population générale ($P(M)=1\%$), <strong>la probabilité qu'un sujet testé positif soit réellement malade ($VPP$) n'est que d'environ 16%</strong> ! Les faux positifs sont plus nombreux que les vrais positifs. C'est la raison pour laquelle un test de confirmation (Western Blot, RT-qPCR) est toujours obligatoire en clinique.</p>
+              <h5 class="sim-insight-title" data-i18n-html="sim4InsTitle"><i class="fas fa-microscope"></i> Le Paradoxe des Faux Positifs en Dépistage de Masse</h5>
+              <p class="sim-insight-desc" data-i18n-html="sim4InsDesc">Même avec un test ELISA présentant une sensibilité exceptionnelle de 99% et une spécificité de 95%, si la pathologie est rare dans la population générale ($P(M)=1\%$), <strong>la probabilité qu'un sujet testé positif soit réellement malade ($VPP$) n'est que d'environ 16%</strong> ! Les faux positifs sont plus nombreux que les vrais positifs. C'est la raison pour laquelle un test de confirmation (Western Blot, RT-qPCR) est toujours obligatoire en clinique.</p>
             </div>
           </div>
         </div>
@@ -778,22 +840,22 @@
       <div id="sim-normale" class="sim-tab-panel">
         <div class="sim-grid">
           <div class="sim-controls-card">
-            <h4 class="sim-controls-title"><i class="fas fa-sliders-h"></i> Paramètres de Gauss</h4>
+            <h4 class="sim-controls-title" data-i18n-html="sim5CtrlTitle"><i class="fas fa-sliders-h"></i> Paramètres de Gauss</h4>
 
             <div class="sim-control-group">
-              <label class="sim-control-label" for="select-norm-biomarker">Paramètre Biologique Réel</label>
+              <label class="sim-control-label" for="select-norm-biomarker" data-i18n="sim5BioLbl">Paramètre Biologique Réel</label>
               <select id="select-norm-biomarker" class="sim-select">
-                <option value="height_m">Taille Adulte Hommes (μ = 175 cm, σ = 7.0 cm)</option>
-                <option value="height_f">Taille Adulte Femmes (μ = 163 cm, σ = 6.5 cm)</option>
-                <option value="albumin">Albuminémie Sérique (μ = 42.0 g/L, σ = 3.5 g/L)</option>
-                <option value="glucose">Glycémie à Jeun (μ = 0.95 g/L, σ = 0.08 g/L)</option>
-                <option value="custom">Paramètre Personnalisé</option>
+                <option value="height_m" data-i18n="sim5OptHM">Taille Adulte Hommes (μ = 175 cm, σ = 7.0 cm)</option>
+                <option value="height_f" data-i18n="sim5OptHF">Taille Adulte Femmes (μ = 163 cm, σ = 6.5 cm)</option>
+                <option value="albumin" data-i18n="sim5OptAlb">Albuminémie Sérique (μ = 42.0 g/L, σ = 3.5 g/L)</option>
+                <option value="glucose" data-i18n="sim5OptGlu">Glycémie à Jeun (μ = 0.95 g/L, σ = 0.08 g/L)</option>
+                <option value="custom" data-i18n="sim5OptCust">Paramètre Personnalisé</option>
               </select>
             </div>
 
             <div class="sim-control-group">
               <label class="sim-control-label" for="slider-norm-mu">
-                <span>Moyenne ($\mu$)</span>
+                <span data-i18n-html="sim5MuLbl">Moyenne ($\mu$)</span>
                 <span class="sim-value-badge" id="val-norm-mu">175 cm</span>
               </label>
               <input type="range" id="slider-norm-mu" class="sim-slider" min="140" max="210" step="1" value="175">
@@ -801,26 +863,26 @@
 
             <div class="sim-control-group">
               <label class="sim-control-label" for="slider-norm-sig">
-                <span>Écart-Type ($\sigma$)</span>
+                <span data-i18n-html="sim5SigLbl">Écart-Type ($\sigma$)</span>
                 <span class="sim-value-badge" id="val-norm-sig">7.0 cm</span>
               </label>
               <input type="range" id="slider-norm-sig" class="sim-slider" min="2" max="25" step="0.5" value="7">
             </div>
 
             <div class="sim-presets-group">
-              <span class="sim-presets-title">Intervalle de Dispersion à Visualiser</span>
+              <span class="sim-presets-title" data-i18n="sim5RuleTitle">Intervalle de Dispersion à Visualiser</span>
               <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.35rem;">
                 <label style="font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                  <input type="radio" name="norm-rule" value="1" style="cursor: pointer;"> $\mu \pm 1\sigma$ (68.27% des individus)
+                  <input type="radio" name="norm-rule" value="1" style="cursor: pointer;"> <span data-i18n="sim5R1">$\mu \pm 1\sigma$ (68.27% des individus)</span>
                 </label>
                 <label style="font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                  <input type="radio" name="norm-rule" value="1.96" checked style="cursor: pointer;"> $\mu \pm 1.96\sigma$ (95.00% Référence Clinique)
+                  <input type="radio" name="norm-rule" value="1.96" checked style="cursor: pointer;"> <span data-i18n="sim5R196">$\mu \pm 1.96\sigma$ (95.00% Référence Clinique)</span>
                 </label>
                 <label style="font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                  <input type="radio" name="norm-rule" value="2" style="cursor: pointer;"> $\mu \pm 2\sigma$ (95.45% Approximation empirique)
+                  <input type="radio" name="norm-rule" value="2" style="cursor: pointer;"> <span data-i18n="sim5R2">$\mu \pm 2\sigma$ (95.45% Approximation empirique)</span>
                 </label>
                 <label style="font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-                  <input type="radio" name="norm-rule" value="3" style="cursor: pointer;"> $\mu \pm 3\sigma$ (99.73% Quasi-totalité)
+                  <input type="radio" name="norm-rule" value="3" style="cursor: pointer;"> <span data-i18n="sim5R3">$\mu \pm 3\sigma$ (99.73% Quasi-totalité)</span>
                 </label>
               </div>
             </div>
@@ -834,17 +896,17 @@
             <div class="sim-metrics-grid">
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-prob" style="color: #0d9488;">95.00%</div>
-                <div class="sim-metric-lbl">Probabilité Couverte</div>
+                <div class="sim-metric-lbl" data-i18n="sim5MProb">Probabilité Couverte</div>
               </div>
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-interval" style="color: #1a365d;">--</div>
-                <div class="sim-metric-lbl">Intervalle $[\mu \pm k\sigma]$ en Unités Réelles</div>
+                <div class="sim-metric-lbl" data-i18n-html="sim5MInt">Intervalle $[\mu \pm k\sigma]$ en Unités Réelles</div>
               </div>
             </div>
 
             <div class="sim-insight-card">
-              <h5 class="sim-insight-title"><i class="fas fa-microscope"></i> Que Signifient Concrètement $\mu$ et $\sigma$ en Biologie ?</h5>
-              <p class="sim-insight-desc"><strong>La moyenne $\mu$</strong> représente la taille ou la concentration la plus fréquente au sein de la population saine. <strong>L'écart-type $\sigma$</strong> quantifie l'amplitude de dispersion naturelle : pour une taille moyenne de 175 cm avec $\sigma = 7\,\text{cm}$, 95% des adultes mesurent entre 161.3 cm et 188.7 cm ($175 \pm 1.96 \times 7$). C'est cette règle exacte qui définit les intervalles de référence du laboratoire médical.</p>
+              <h5 class="sim-insight-title" data-i18n-html="sim5InsTitle"><i class="fas fa-microscope"></i> Que Signifient Concrètement $\mu$ et $\sigma$ en Biologie ?</h5>
+              <p class="sim-insight-desc" data-i18n-html="sim5InsDesc"><strong>La moyenne $\mu$</strong> représente la taille ou la concentration la plus fréquente au sein de la population saine. <strong>L'écart-type $\sigma$</strong> quantifie l'amplitude de dispersion naturelle : pour une taille moyenne de 175 cm avec $\sigma = 7\,\text{cm}$, 95% des adultes mesurent entre 161.3 cm et 188.7 cm ($175 \pm 1.96 \times 7$). C'est cette règle exacte qui définit les intervalles de référence du laboratoire médical.</p>
             </div>
           </div>
         </div>
@@ -856,33 +918,33 @@
       <div id="sim-tcl" class="sim-tab-panel">
         <div class="sim-grid">
           <div class="sim-controls-card">
-            <h4 class="sim-controls-title"><i class="fas fa-sliders-h"></i> Contrôles de Simulation</h4>
+            <h4 class="sim-controls-title" data-i18n-html="sim6CtrlTitle"><i class="fas fa-sliders-h"></i> Contrôles de Simulation</h4>
 
             <div class="sim-control-group">
-              <label class="sim-control-label" for="select-tcl-dist">Distribution Parentale</label>
+              <label class="sim-control-label" for="select-tcl-dist" data-i18n="sim6DistLbl">Distribution Parentale</label>
               <select id="select-tcl-dist" class="sim-select">
-                <option value="exp">Exponentielle (Fortement Asymétrique)</option>
-                <option value="uniform">Uniforme (Plate [0 ; 10])</option>
-                <option value="bimodal">Bimodale (Mélange de 2 Populations)</option>
+                <option value="exp" data-i18n="sim6OptExp">Exponentielle (Fortement Asymétrique)</option>
+                <option value="uniform" data-i18n="sim6OptUni">Uniforme (Plate [0 ; 10])</option>
+                <option value="bimodal" data-i18n="sim6OptBi">Bimodale (Mélange de 2 Populations)</option>
               </select>
             </div>
 
             <div class="sim-control-group">
               <label class="sim-control-label" for="slider-tcl-n">
-                <span>Taille de chaque Échantillon ($n$)</span>
+                <span data-i18n-html="sim6NLbl">Taille de chaque Échantillon ($n$)</span>
                 <span class="sim-value-badge" id="val-tcl-n">30</span>
               </label>
               <input type="range" id="slider-tcl-n" class="sim-slider" min="2" max="100" step="1" value="30">
             </div>
 
             <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
-              <button id="btn-step-tcl" class="sim-preset-btn" style="flex: 1;"><i class="fas fa-step-forward"></i> +1 Échantillon</button>
-              <button id="btn-anim-tcl" class="sim-preset-btn" style="flex: 1;"><i class="fas fa-play"></i> Animation Continue</button>
+              <button id="btn-step-tcl" class="sim-preset-btn" style="flex: 1;" data-i18n-html="sim6BtnStep"><i class="fas fa-step-forward"></i> +1 Échantillon</button>
+              <button id="btn-anim-tcl" class="sim-preset-btn" style="flex: 1;" data-i18n-html="sim6BtnAnim"><i class="fas fa-play"></i> Animation Continue</button>
             </div>
 
             <div style="display: flex; gap: 0.4rem; margin-top: 0.25rem;">
-              <button id="btn-run-tcl" class="sim-action-btn" style="flex: 2;"><i class="fas fa-bolt"></i> Simuler 2 000</button>
-              <button id="btn-reset-tcl" class="sim-preset-btn" style="flex: 1;"><i class="fas fa-redo"></i> Reset</button>
+              <button id="btn-run-tcl" class="sim-action-btn" style="flex: 2;" data-i18n-html="sim6BtnRun"><i class="fas fa-bolt"></i> Simuler 2 000</button>
+              <button id="btn-reset-tcl" class="sim-preset-btn" style="flex: 1;" data-i18n-html="sim6BtnReset"><i class="fas fa-redo"></i> Reset</button>
             </div>
           </div>
 
@@ -894,21 +956,21 @@
             <div class="sim-metrics-grid">
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-tcl-k" style="color: #38bdf8;">--</div>
-                <div class="sim-metric-lbl">Échantillons Accumulés ($K$)</div>
+                <div class="sim-metric-lbl" data-i18n-html="sim6MK">Échantillons Accumulés ($K$)</div>
               </div>
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-tcl-mean" style="color: #0d9488;">--</div>
-                <div class="sim-metric-lbl">Moyenne des Moyennes ($\bar{X}$)</div>
+                <div class="sim-metric-lbl" data-i18n-html="sim6MMean">Moyenne des Moyennes ($\bar{X}$)</div>
               </div>
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-tcl-sd" style="color: #e11d48;">--</div>
-                <div class="sim-metric-lbl">Écart-Type ($S_{\bar{X}} \approx \sigma/\sqrt{n}$)</div>
+                <div class="sim-metric-lbl" data-i18n-html="sim6MSd">Écart-Type ($S_{\bar{X}} \approx \sigma/\sqrt{n}$)</div>
               </div>
             </div>
 
             <div class="sim-insight-card">
-              <h5 class="sim-insight-title"><i class="fas fa-microscope"></i> La Magie Visuelle du Théorème Central Limite</h5>
-              <p class="sim-insight-desc">En haut, observez la population d'origine (très asymétrique ou bimodale). En bas, observez les moyennes d'échantillons qui tombent et s'empilent. <strong>Même si les données brutes ne sont absolument pas normales, la distribution des moyennes d'échantillon devient une cloche de Gauss parfaite</strong> dès que $n \ge 30$. C'est ce principe qui autorise l'usage des tests paramétriques ($t$ de Student, ANOVA) en biologie.</p>
+              <h5 class="sim-insight-title" data-i18n-html="sim6InsTitle"><i class="fas fa-microscope"></i> La Magie Visuelle du Théorème Central Limite</h5>
+              <p class="sim-insight-desc" data-i18n-html="sim6InsDesc">En haut, observez la population d'origine (très asymétrique ou bimodale). En bas, observez les moyennes d'échantillons qui tombent et s'empilent. <strong>Même si les données brutes ne sont absolument pas normales, la distribution des moyennes d'échantillon devient une cloche de Gauss parfaite</strong> dès que $n \ge 30$. C'est ce principe qui autorise l'usage des tests paramétriques ($t$ de Student, ANOVA) en biologie.</p>
             </div>
           </div>
         </div>
@@ -920,17 +982,17 @@
       <div id="sim-ci" class="sim-tab-panel">
         <div class="sim-grid">
           <div class="sim-controls-card">
-            <h4 class="sim-controls-title"><i class="fas fa-sliders-h"></i> Paramètres des Études</h4>
+            <h4 class="sim-controls-title" data-i18n-html="sim7CtrlTitle"><i class="fas fa-sliders-h"></i> Paramètres des Études</h4>
 
             <div class="sim-control-group">
               <label class="sim-control-label" for="slider-ci-n">
-                <span>Effectif par Étude ($n$)</span>
+                <span data-i18n-html="sim7NLbl">Effectif par Étude ($n$)</span>
                 <span class="sim-value-badge" id="val-ci-n">15</span>
               </label>
               <input type="range" id="slider-ci-n" class="sim-slider" min="5" max="100" step="5" value="15">
             </div>
 
-            <button id="btn-regen-ci" class="sim-action-btn">
+            <button id="btn-regen-ci" class="sim-action-btn" data-i18n-html="sim7BtnRegen">
               <i class="fas fa-sync-alt"></i> Relancer 25 Études Indépendantes
             </button>
           </div>
@@ -943,13 +1005,13 @@
             <div class="sim-metrics-grid">
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-ci-rate" style="color: #10b981;">--</div>
-                <div class="sim-metric-lbl">Taux de Recouvrement de la Vraie Moyenne ($\mu=100$)</div>
+                <div class="sim-metric-lbl" data-i18n-html="sim7MRate">Taux de Recouvrement de la Vraie Moyenne ($\mu=100$)</div>
               </div>
             </div>
 
             <div class="sim-insight-card">
-              <h5 class="sim-insight-title"><i class="fas fa-microscope"></i> Que Signifie Réellement un Intervalle de Confiance à 95% ?</h5>
-              <p class="sim-insight-desc">La vraie moyenne biologique $\mu$ est une constante fixe inconnue. Ce n'est pas le paramètre qui bouge, mais <strong>l'intervalle calculé qui fluctue d'un échantillon à l'autre</strong>. Dire que l'IC est à 95% signifie que si 100 équipes de recherche répètent la même expérience dans des conditions rigoureusement identiques, en moyenne 95 équipes construiront un intervalle contenant la vraie valeur $\mu$ (en vert), et 5 échoueront par pur aléa d'échantillonnage (en rouge).</p>
+              <h5 class="sim-insight-title" data-i18n-html="sim7InsTitle"><i class="fas fa-microscope"></i> Que Signifie Réellement un Intervalle de Confiance à 95% ?</h5>
+              <p class="sim-insight-desc" data-i18n-html="sim7InsDesc">La vraie moyenne biologique $\mu$ est une constante fixe inconnue. Ce n'est pas le paramètre qui bouge, mais <strong>l'intervalle calculé qui fluctue d'un échantillon à l'autre</strong>. Dire que l'IC est à 95% signifie que si 100 équipes de recherche répètent la même expérience dans des conditions rigoureusement identiques, en moyenne 95 équipes construiront un intervalle contenant la vraie valeur $\mu$ (en vert), et 5 échoueront par pur aléa d'échantillonnage (en rouge).</p>
             </div>
           </div>
         </div>
@@ -961,11 +1023,11 @@
       <div id="sim-hypo" class="sim-tab-panel">
         <div class="sim-grid">
           <div class="sim-controls-card">
-            <h4 class="sim-controls-title"><i class="fas fa-sliders-h"></i> Paramètres du Test Statistique</h4>
+            <h4 class="sim-controls-title" data-i18n-html="sim8CtrlTitle"><i class="fas fa-sliders-h"></i> Paramètres du Test Statistique</h4>
 
             <div class="sim-control-group">
               <label class="sim-control-label" for="slider-delta">
-                <span>Taille de l'Effet Biologique ($\Delta$)</span>
+                <span data-i18n-html="sim8DeltaLbl">Taille de l'Effet Biologique ($\Delta$)</span>
                 <span class="sim-value-badge" id="val-delta">1.8</span>
               </label>
               <input type="range" id="slider-delta" class="sim-slider" min="0.5" max="4.0" step="0.1" value="1.8">
@@ -973,17 +1035,17 @@
 
             <div class="sim-control-group">
               <label class="sim-control-label" for="slider-hypo-n">
-                <span>Nombre d'Animaux / Sujets ($n$)</span>
+                <span data-i18n-html="sim8NLbl">Nombre d'Animaux / Sujets ($n$)</span>
                 <span class="sim-value-badge" id="val-hypo-n">20</span>
               </label>
               <input type="range" id="slider-hypo-n" class="sim-slider" min="6" max="60" step="2" value="20">
             </div>
 
             <div class="sim-control-group">
-              <label class="sim-control-label" for="select-alpha">Seuil de Signification ($\alpha$)</label>
+              <label class="sim-control-label" for="select-alpha" data-i18n-html="sim8AlphaLbl">Seuil de Signification ($\alpha$)</label>
               <select id="select-alpha" class="sim-select">
-                <option value="0.05">$\alpha = 0.05$ (5% - Standard)</option>
-                <option value="0.01">$\alpha = 0.01$ (1% - Conservateur)</option>
+                <option value="0.05" data-i18n="sim8Opt05">$\alpha = 0.05$ (5% - Standard)</option>
+                <option value="0.01" data-i18n="sim8Opt01">$\alpha = 0.01$ (1% - Conservateur)</option>
               </select>
             </div>
           </div>
@@ -996,21 +1058,21 @@
             <div class="sim-metrics-grid">
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-alpha" style="color: #e11d48;">--</div>
-                <div class="sim-metric-lbl">Risque Alpha (Faux Positif)</div>
+                <div class="sim-metric-lbl" data-i18n="sim8MAlpha">Risque Alpha (Faux Positif)</div>
               </div>
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-beta" style="color: #d97706;">--</div>
-                <div class="sim-metric-lbl">Risque Bêta (Faux Négatif)</div>
+                <div class="sim-metric-lbl" data-i18n="sim8MBeta">Risque Bêta (Faux Négatif)</div>
               </div>
               <div class="sim-metric-card">
                 <div class="sim-metric-val" id="metric-power" style="color: #10b981;">--</div>
-                <div class="sim-metric-lbl">Puissance Statistique ($1-\beta$)</div>
+                <div class="sim-metric-lbl" data-i18n-html="sim8MPower">Puissance Statistique ($1-\beta$)</div>
               </div>
             </div>
 
             <div class="sim-insight-card">
-              <h5 class="sim-insight-title"><i class="fas fa-microscope"></i> L'Arbitrage Essentiel entre Erreur d'Espèce I et Puissance</h5>
-              <p class="sim-insight-desc">Le risque $\alpha$ est la probabilité de rejeter $H_0$ à tort (conclure qu'un antioxydant est efficace alors qu'il ne l'est pas). Le risque $\beta$ est la probabilité de manquer un effet réel (faux négatif). <strong>La puissance $1-\beta$ (en vert)</strong> représente la capacité à détecter une différence réelle. Elle augmente vigoureusement lorsque l'on recrute davantage d'individus ($n$) ou lorsque l'effet du traitement ($\Delta$) est marqué.</p>
+              <h5 class="sim-insight-title" data-i18n-html="sim8InsTitle"><i class="fas fa-microscope"></i> L'Arbitrage Essentiel entre Erreur d'Espèce I et Puissance</h5>
+              <p class="sim-insight-desc" data-i18n-html="sim8InsDesc">Le risque $\alpha$ est la probabilité de rejeter $H_0$ à tort (conclure qu'un antioxydant est efficace alors qu'il ne l'est pas). Le risque $\beta$ est la probabilité de manquer un effet réel (faux négatif). <strong>La puissance $1-\beta$ (en vert)</strong> représente la capacité à détecter une différence réelle. Elle augmente vigoureusement lorsque l'on recrute davantage d'individus ($n$) ou lorsque l'effet du traitement ($\Delta$) est marqué.</p>
             </div>
           </div>
         </div>
@@ -1024,44 +1086,52 @@
        ==================================================================== -->
   <section id="telechargements" class="section">
     <div class="section-header">
-      <span class="section-tag">Ressources Officielles Téléchargeables</span>
-      <h2 class="section-title">Hub Central de Téléchargement</h2>
-      <p class="section-subtitle">Retrouvez l'intégralité des 8 cours magistraux, 8 séries de TD (énoncés et corrigés détaillés), 7 TP Python et 5 jeux de données CSV réels.</p>
+      <span class="section-tag" data-i18n="dlTag">Ressources Officielles Téléchargeables</span>
+      <h2 class="section-title" data-i18n="dlTitle">Hub Central de Téléchargement</h2>
+      <p class="section-subtitle" data-i18n="dlSub">Retrouvez l'intégralité des 8 cours magistraux, 8 séries de TD, 7 TP Python et 5 jeux de données CSV réels en Français et en Anglais.</p>
     </div>
 
     <!-- Barre de Recherche & Filtres Thématiques Distincts -->
     <div class="hub-controls">
       <div class="search-box-wrapper">
         <i class="fas fa-search search-icon"></i>
-        <input type="text" id="downloadSearch" class="search-input" placeholder="Rechercher une ressource (ex : ANOVA, Corrigé, Bradford, ACP, Insuline, TP...)...">
+        <input type="text" id="downloadSearch" class="search-input" data-i18n-placeholder="dlSearchPlaceholder" placeholder="Rechercher une ressource (ex : ANOVA, Bradford, ACP, Insuline, TP, English...)...">
       </div>
 
       <!-- Boutons Filtres avec Couleurs Thématiques Spécifiques -->
       <div class="tab-buttons">
-        <button class="tab-btn active" data-filter="all">
-          <i class="fas fa-th"></i> Tous les Supports (26)
+        <button class="tab-btn active" data-filter="all" data-i18n-html="dlFilterAll">
+          <i class="fas fa-th"></i> Tous les Supports (28)
         </button>
-        <button class="tab-btn tab-cours" data-filter="cours">
+        <button class="tab-btn tab-cours" data-filter="cours" data-i18n-html="dlFilterCours">
           <i class="fas fa-file-powerpoint"></i> Cours Magistraux (8)
         </button>
-        <button class="tab-btn tab-td-enonce" data-filter="td-enonce">
+        <button class="tab-btn tab-td-enonce" data-filter="td-enonce" data-i18n-html="dlFilterTd">
           <i class="fas fa-pencil-alt"></i> TD Énoncés (8)
         </button>
-        <button class="tab-btn tab-tp" data-filter="tp">
+        <button class="tab-btn tab-tp" data-filter="tp" data-i18n-html="dlFilterTp">
           <i class="fab fa-python"></i> Travaux Pratiques (7)
         </button>
-        <button class="tab-btn tab-data" data-filter="data">
+        <button class="tab-btn tab-data" data-filter="data" data-i18n-html="dlFilterData">
           <i class="fas fa-table"></i> Données CSV (5)
         </button>
+      </div>
+
+      <!-- Filtre de Langue des Téléchargements -->
+      <div class="dl-lang-bar">
+        <span class="dl-lang-label" data-i18n-html="dlLangLabel"><i class="fas fa-language"></i> Langue des téléchargements :</span>
+        <button type="button" class="dl-lang-btn active" data-dl-lang="both" data-i18n="dlLangBoth">FR &amp; EN</button>
+        <button type="button" class="dl-lang-btn" data-dl-lang="fr" data-i18n="dlLangFr">Français</button>
+        <button type="button" class="dl-lang-btn" data-dl-lang="en" data-i18n="dlLangEn">English</button>
       </div>
     </div>
 
     <!-- Légende de Différenciation Rapide -->
     <div class="category-legend">
-      <span class="legend-item legend-cours"><span class="legend-dot"></span> Cours Magistraux (Diapos PDF)</span>
-      <span class="legend-item legend-enonce"><span class="legend-dot"></span> TD Énoncés (Exercices A4)</span>
-      <span class="legend-item legend-tp"><span class="legend-dot"></span> Travaux Pratiques (.ipynb)</span>
-      <span class="legend-item legend-data"><span class="legend-dot"></span> Jeux de Données (.csv)</span>
+      <span class="legend-item legend-cours" data-i18n-html="dlLegCours"><span class="legend-dot"></span> Cours Magistraux (Polycopié & Diapos PDF)</span>
+      <span class="legend-item legend-enonce" data-i18n-html="dlLegEnonce"><span class="legend-dot"></span> TD Énoncés (Exercices A4)</span>
+      <span class="legend-item legend-tp" data-i18n-html="dlLegTp"><span class="legend-dot"></span> Travaux Pratiques (.ipynb)</span>
+      <span class="legend-item legend-data" data-i18n-html="dlLegData"><span class="legend-dot"></span> Jeux de Données (.csv)</span>
     </div>
 
     <div id="downloadsGrid" class="downloads-grid">
@@ -1073,20 +1143,18 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-cours"><i class="fas fa-file-powerpoint"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-cours">Cours Magistral • Ch. 00</span>
-            <h4 class="dl-card-title">Généralités, Probabilités & Démarche Biostatistique</h4>
+            <span class="dl-card-category category-badge-cours" data-i18n="dlCatC00">Cours Magistral • Ch. 00</span>
+            <h4 class="dl-card-title" data-i18n="dlTitleC00">Généralités, Probabilités & Démarche Biostatistique</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Variabilité du vivant, typologie, moyenne/médiane, variance ($n-1$), SD vs SEM, Boxplots de Tukey, probabilités & Bayes (Se/Sp/VPP), lois Binomiale/Poisson/Normale, TCL et arbre décisionnel.</p>
+        <p class="dl-card-desc" data-i18n="dlDescC00">Variabilité du vivant, typologie, moyenne/médiane, variance ($n-1$), SD vs SEM, Boxplots de Tukey, probabilités & Bayes (Se/Sp/VPP), lois Binomiale/Poisson/Normale, TCL et arbre décisionnel.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-cours">Polycopié Rédigé (A4) & Diapos (16:9)</span>
-          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
-            <a href="downloads/polycopies/Polycopie_Chapitre_00_Introduction_Biostatistiques.pdf" class="dl-action-btn btn-action-polycopie" download target="_blank">
-              <i class="fas fa-book-open"></i> Polycopié
-            </a>
-            <a href="downloads/cours/Chapitre_00_Introduction_Biostatistiques.pdf" class="dl-action-btn btn-action-cours" download target="_blank">
-              <i class="fas fa-file-powerpoint"></i> Diapos
-            </a>
+          <span class="dl-size-badge badge-cours" data-i18n="dlSizeCourse">Polycopié (A4) & Diapos (16:9) • FR / EN</span>
+          <div class="dl-btn-group">
+            <a href="downloads/polycopies/Polycopie_Chapitre_00_Introduction_Biostatistiques.pdf" data-file-lang="fr" class="dl-action-btn btn-action-polycopie" download target="_blank" data-i18n-html="btnPolyFr"><i class="fas fa-book-open"></i> Polycopié FR</a>
+            <a href="downloads/en/polycopies/Handout_Chapter_00_Introduction_Biostatistics.pdf" data-file-lang="en" class="dl-action-btn btn-action-polycopie btn-lang-en" download target="_blank" data-i18n-html="btnPolyEn"><i class="fas fa-book-open"></i> Handout EN</a>
+            <a href="downloads/cours/Chapitre_00_Introduction_Biostatistiques.pdf" data-file-lang="fr" class="dl-action-btn btn-action-cours" download target="_blank" data-i18n-html="btnSlideFr"><i class="fas fa-file-powerpoint"></i> Diapos FR</a>
+            <a href="downloads/en/cours/Chapter_00_Introduction_Biostatistics.pdf" data-file-lang="en" class="dl-action-btn btn-action-cours btn-lang-en" download target="_blank" data-i18n-html="btnSlideEn"><i class="fas fa-file-powerpoint"></i> Slides EN</a>
           </div>
         </div>
       </div>
@@ -1095,20 +1163,18 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-cours"><i class="fas fa-file-powerpoint"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-cours">Cours Magistral • Ch. 01</span>
-            <h4 class="dl-card-title">ANOVA à Deux Facteurs Croisés & Interactions</h4>
+            <span class="dl-card-category category-badge-cours" data-i18n="dlCatC01">Cours Magistral • Ch. 01</span>
+            <h4 class="dl-card-title" data-i18n="dlTitleC01">ANOVA à Deux Facteurs Croisés & Interactions</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Plans factoriels, effets principaux, synergie/antagonisme, partition détaillée des variances ($SS, ddl, MS$), test $F$ de Fisher, analyse des effets simples et post-hoc Tukey/Dunnett.</p>
+        <p class="dl-card-desc" data-i18n="dlDescC01">Plans factoriels, effets principaux, synergie/antagonisme, partition détaillée des variances ($SS, ddl, MS$), test $F$ de Fisher, analyse des effets simples et post-hoc Tukey/Dunnett.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-cours">Polycopié Rédigé (A4) & Diapos (16:9)</span>
-          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
-            <a href="downloads/polycopies/Polycopie_Chapitre_01_ANOVA_Croisee.pdf" class="dl-action-btn btn-action-polycopie" download target="_blank">
-              <i class="fas fa-book-open"></i> Polycopié
-            </a>
-            <a href="downloads/cours/Chapitre_01_ANOVA_Croisee.pdf" class="dl-action-btn btn-action-cours" download target="_blank">
-              <i class="fas fa-file-powerpoint"></i> Diapos
-            </a>
+          <span class="dl-size-badge badge-cours" data-i18n="dlSizeCourse">Polycopié (A4) & Diapos (16:9) • FR / EN</span>
+          <div class="dl-btn-group">
+            <a href="downloads/polycopies/Polycopie_Chapitre_01_ANOVA_Croisee.pdf" data-file-lang="fr" class="dl-action-btn btn-action-polycopie" download target="_blank" data-i18n-html="btnPolyFr"><i class="fas fa-book-open"></i> Polycopié FR</a>
+            <a href="downloads/en/polycopies/Handout_Chapter_01_Two_Way_ANOVA.pdf" data-file-lang="en" class="dl-action-btn btn-action-polycopie btn-lang-en" download target="_blank" data-i18n-html="btnPolyEn"><i class="fas fa-book-open"></i> Handout EN</a>
+            <a href="downloads/cours/Chapitre_01_ANOVA_Croisee.pdf" data-file-lang="fr" class="dl-action-btn btn-action-cours" download target="_blank" data-i18n-html="btnSlideFr"><i class="fas fa-file-powerpoint"></i> Diapos FR</a>
+            <a href="downloads/en/cours/Chapter_01_Two_Way_ANOVA.pdf" data-file-lang="en" class="dl-action-btn btn-action-cours btn-lang-en" download target="_blank" data-i18n-html="btnSlideEn"><i class="fas fa-file-powerpoint"></i> Slides EN</a>
           </div>
         </div>
       </div>
@@ -1117,20 +1183,18 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-cours"><i class="fas fa-file-powerpoint"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-cours">Cours Magistral • Ch. 02</span>
-            <h4 class="dl-card-title">ANOVA Hiérarchisée (Nested ANOVA)</h4>
+            <span class="dl-card-category category-badge-cours" data-i18n="dlCatC02">Cours Magistral • Ch. 02</span>
+            <h4 class="dl-card-title" data-i18n="dlTitleC02">ANOVA Hiérarchisée (Nested ANOVA)</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Facteurs emboîtés ($B \subset A$), lutte contre la pseudoréplication et terme d'erreur approprié (Insuline industrielle).</p>
+        <p class="dl-card-desc" data-i18n="dlDescC02">Facteurs emboîtés ($B \subset A$), lutte contre la pseudoréplication et terme d'erreur approprié (Insuline industrielle).</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-cours">Polycopié Rédigé (A4) & Diapos (16:9)</span>
-          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
-            <a href="downloads/polycopies/Polycopie_Chapitre_02_ANOVA_Hierarchisee.pdf" class="dl-action-btn btn-action-polycopie" download target="_blank">
-              <i class="fas fa-book-open"></i> Polycopié
-            </a>
-            <a href="downloads/cours/Chapitre_02_ANOVA_Hierarchisee.pdf" class="dl-action-btn btn-action-cours" download target="_blank">
-              <i class="fas fa-file-powerpoint"></i> Diapos
-            </a>
+          <span class="dl-size-badge badge-cours" data-i18n="dlSizeCourse">Polycopié (A4) & Diapos (16:9) • FR / EN</span>
+          <div class="dl-btn-group">
+            <a href="downloads/polycopies/Polycopie_Chapitre_02_ANOVA_Hierarchisee.pdf" data-file-lang="fr" class="dl-action-btn btn-action-polycopie" download target="_blank" data-i18n-html="btnPolyFr"><i class="fas fa-book-open"></i> Polycopié FR</a>
+            <a href="downloads/en/polycopies/Handout_Chapter_02_Nested_ANOVA.pdf" data-file-lang="en" class="dl-action-btn btn-action-polycopie btn-lang-en" download target="_blank" data-i18n-html="btnPolyEn"><i class="fas fa-book-open"></i> Handout EN</a>
+            <a href="downloads/cours/Chapitre_02_ANOVA_Hierarchisee.pdf" data-file-lang="fr" class="dl-action-btn btn-action-cours" download target="_blank" data-i18n-html="btnSlideFr"><i class="fas fa-file-powerpoint"></i> Diapos FR</a>
+            <a href="downloads/en/cours/Chapter_02_Nested_ANOVA.pdf" data-file-lang="en" class="dl-action-btn btn-action-cours btn-lang-en" download target="_blank" data-i18n-html="btnSlideEn"><i class="fas fa-file-powerpoint"></i> Slides EN</a>
           </div>
         </div>
       </div>
@@ -1139,20 +1203,18 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-cours"><i class="fas fa-file-powerpoint"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-cours">Cours Magistral • Ch. 03</span>
-            <h4 class="dl-card-title">Corrélation & Régression Linéaire</h4>
+            <span class="dl-card-category category-badge-cours" data-i18n="dlCatC03">Cours Magistral • Ch. 03</span>
+            <h4 class="dl-card-title" data-i18n="dlTitleC03">Corrélation & Régression Linéaire</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Pearson vs Spearman, droite des moindres carrés, diagnostic des résidus et limites analytiques LOD/LOQ.</p>
+        <p class="dl-card-desc" data-i18n="dlDescC03">Pearson vs Spearman, droite des moindres carrés, diagnostic des résidus et limites analytiques LOD/LOQ.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-cours">Polycopié Rédigé (A4) & Diapos (16:9)</span>
-          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
-            <a href="downloads/polycopies/Polycopie_Chapitre_03_Regression_Lineaire.pdf" class="dl-action-btn btn-action-polycopie" download target="_blank">
-              <i class="fas fa-book-open"></i> Polycopié
-            </a>
-            <a href="downloads/cours/Chapitre_03_Regression_Lineaire.pdf" class="dl-action-btn btn-action-cours" download target="_blank">
-              <i class="fas fa-file-powerpoint"></i> Diapos
-            </a>
+          <span class="dl-size-badge badge-cours" data-i18n="dlSizeCourse">Polycopié (A4) & Diapos (16:9) • FR / EN</span>
+          <div class="dl-btn-group">
+            <a href="downloads/polycopies/Polycopie_Chapitre_03_Regression_Lineaire.pdf" data-file-lang="fr" class="dl-action-btn btn-action-polycopie" download target="_blank" data-i18n-html="btnPolyFr"><i class="fas fa-book-open"></i> Polycopié FR</a>
+            <a href="downloads/en/polycopies/Handout_Chapter_03_Linear_Regression.pdf" data-file-lang="en" class="dl-action-btn btn-action-polycopie btn-lang-en" download target="_blank" data-i18n-html="btnPolyEn"><i class="fas fa-book-open"></i> Handout EN</a>
+            <a href="downloads/cours/Chapitre_03_Regression_Lineaire.pdf" data-file-lang="fr" class="dl-action-btn btn-action-cours" download target="_blank" data-i18n-html="btnSlideFr"><i class="fas fa-file-powerpoint"></i> Diapos FR</a>
+            <a href="downloads/en/cours/Chapter_03_Linear_Regression.pdf" data-file-lang="en" class="dl-action-btn btn-action-cours btn-lang-en" download target="_blank" data-i18n-html="btnSlideEn"><i class="fas fa-file-powerpoint"></i> Slides EN</a>
           </div>
         </div>
       </div>
@@ -1161,20 +1223,18 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-cours"><i class="fas fa-file-powerpoint"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-cours">Cours Magistral • Ch. 04</span>
-            <h4 class="dl-card-title">Régression Non Linéaire en Biochimie</h4>
+            <span class="dl-card-category category-badge-cours" data-i18n="dlCatC04">Cours Magistral • Ch. 04</span>
+            <h4 class="dl-card-title" data-i18n="dlTitleC04">Régression Non Linéaire en Biochimie</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Réfutation de Lineweaver-Burk, ajustement direct NLLS, modèles de Michaelis-Menten, Hill et logistique 4PL.</p>
+        <p class="dl-card-desc" data-i18n="dlDescC04">Réfutation de Lineweaver-Burk, ajustement direct NLLS, modèles de Michaelis-Menten, Hill et logistique 4PL.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-cours">Polycopié Rédigé (A4) & Diapos (16:9)</span>
-          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
-            <a href="downloads/polycopies/Polycopie_Chapitre_04_Regression_Non_Lineaire.pdf" class="dl-action-btn btn-action-polycopie" download target="_blank">
-              <i class="fas fa-book-open"></i> Polycopié
-            </a>
-            <a href="downloads/cours/Chapitre_04_Regression_Non_Lineaire.pdf" class="dl-action-btn btn-action-cours" download target="_blank">
-              <i class="fas fa-file-powerpoint"></i> Diapos
-            </a>
+          <span class="dl-size-badge badge-cours" data-i18n="dlSizeCourse">Polycopié (A4) & Diapos (16:9) • FR / EN</span>
+          <div class="dl-btn-group">
+            <a href="downloads/polycopies/Polycopie_Chapitre_04_Regression_Non_Lineaire.pdf" data-file-lang="fr" class="dl-action-btn btn-action-polycopie" download target="_blank" data-i18n-html="btnPolyFr"><i class="fas fa-book-open"></i> Polycopié FR</a>
+            <a href="downloads/en/polycopies/Handout_Chapter_04_Nonlinear_Regression.pdf" data-file-lang="en" class="dl-action-btn btn-action-polycopie btn-lang-en" download target="_blank" data-i18n-html="btnPolyEn"><i class="fas fa-book-open"></i> Handout EN</a>
+            <a href="downloads/cours/Chapitre_04_Regression_Non_Lineaire.pdf" data-file-lang="fr" class="dl-action-btn btn-action-cours" download target="_blank" data-i18n-html="btnSlideFr"><i class="fas fa-file-powerpoint"></i> Diapos FR</a>
+            <a href="downloads/en/cours/Chapter_04_Nonlinear_Regression.pdf" data-file-lang="en" class="dl-action-btn btn-action-cours btn-lang-en" download target="_blank" data-i18n-html="btnSlideEn"><i class="fas fa-file-powerpoint"></i> Slides EN</a>
           </div>
         </div>
       </div>
@@ -1183,20 +1243,18 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-cours"><i class="fas fa-file-powerpoint"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-cours">Cours Magistral • Ch. 05</span>
-            <h4 class="dl-card-title">Analyse en Composantes Principales (ACP)</h4>
+            <span class="dl-card-category category-badge-cours" data-i18n="dlCatC05">Cours Magistral • Ch. 05</span>
+            <h4 class="dl-card-title" data-i18n="dlTitleC05">Analyse en Composantes Principales (ACP)</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Données multivariées omiques, centrage-réduction, cercle des corrélations et plan factoriel des biomarqueurs.</p>
+        <p class="dl-card-desc" data-i18n="dlDescC05">Données multivariées omiques, centrage-réduction, cercle des corrélations et plan factoriel des biomarqueurs.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-cours">Polycopié Rédigé (A4) & Diapos (16:9)</span>
-          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
-            <a href="downloads/polycopies/Polycopie_Chapitre_05_ACP.pdf" class="dl-action-btn btn-action-polycopie" download target="_blank">
-              <i class="fas fa-book-open"></i> Polycopié
-            </a>
-            <a href="downloads/cours/Chapitre_05_ACP.pdf" class="dl-action-btn btn-action-cours" download target="_blank">
-              <i class="fas fa-file-powerpoint"></i> Diapos
-            </a>
+          <span class="dl-size-badge badge-cours" data-i18n="dlSizeCourse">Polycopié (A4) & Diapos (16:9) • FR / EN</span>
+          <div class="dl-btn-group">
+            <a href="downloads/polycopies/Polycopie_Chapitre_05_ACP.pdf" data-file-lang="fr" class="dl-action-btn btn-action-polycopie" download target="_blank" data-i18n-html="btnPolyFr"><i class="fas fa-book-open"></i> Polycopié FR</a>
+            <a href="downloads/en/polycopies/Handout_Chapter_05_PCA.pdf" data-file-lang="en" class="dl-action-btn btn-action-polycopie btn-lang-en" download target="_blank" data-i18n-html="btnPolyEn"><i class="fas fa-book-open"></i> Handout EN</a>
+            <a href="downloads/cours/Chapitre_05_ACP.pdf" data-file-lang="fr" class="dl-action-btn btn-action-cours" download target="_blank" data-i18n-html="btnSlideFr"><i class="fas fa-file-powerpoint"></i> Diapos FR</a>
+            <a href="downloads/en/cours/Chapter_05_PCA.pdf" data-file-lang="en" class="dl-action-btn btn-action-cours btn-lang-en" download target="_blank" data-i18n-html="btnSlideEn"><i class="fas fa-file-powerpoint"></i> Slides EN</a>
           </div>
         </div>
       </div>
@@ -1205,20 +1263,18 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-cours"><i class="fas fa-file-powerpoint"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-cours">Cours Magistral • Ch. 06</span>
-            <h4 class="dl-card-title">Classification Hiérarchique (CAH)</h4>
+            <span class="dl-card-category category-badge-cours" data-i18n="dlCatC06">Cours Magistral • Ch. 06</span>
+            <h4 class="dl-card-title" data-i18n="dlTitleC06">Classification Hiérarchique (CAH)</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Distances euclidienne et Manhattan, critère de Ward, dendrogramme et heatmaps bi-clusterisées.</p>
+        <p class="dl-card-desc" data-i18n="dlDescC06">Distances euclidienne et Manhattan, critère de Ward, dendrogramme et heatmaps bi-clusterisées.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-cours">Polycopié Rédigé (A4) & Diapos (16:9)</span>
-          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
-            <a href="downloads/polycopies/Polycopie_Chapitre_06_CAH.pdf" class="dl-action-btn btn-action-polycopie" download target="_blank">
-              <i class="fas fa-book-open"></i> Polycopié
-            </a>
-            <a href="downloads/cours/Chapitre_06_CAH.pdf" class="dl-action-btn btn-action-cours" download target="_blank">
-              <i class="fas fa-file-powerpoint"></i> Diapos
-            </a>
+          <span class="dl-size-badge badge-cours" data-i18n="dlSizeCourse">Polycopié (A4) & Diapos (16:9) • FR / EN</span>
+          <div class="dl-btn-group">
+            <a href="downloads/polycopies/Polycopie_Chapitre_06_CAH.pdf" data-file-lang="fr" class="dl-action-btn btn-action-polycopie" download target="_blank" data-i18n-html="btnPolyFr"><i class="fas fa-book-open"></i> Polycopié FR</a>
+            <a href="downloads/en/polycopies/Handout_Chapter_06_HCA.pdf" data-file-lang="en" class="dl-action-btn btn-action-polycopie btn-lang-en" download target="_blank" data-i18n-html="btnPolyEn"><i class="fas fa-book-open"></i> Handout EN</a>
+            <a href="downloads/cours/Chapitre_06_CAH.pdf" data-file-lang="fr" class="dl-action-btn btn-action-cours" download target="_blank" data-i18n-html="btnSlideFr"><i class="fas fa-file-powerpoint"></i> Diapos FR</a>
+            <a href="downloads/en/cours/Chapter_06_HCA.pdf" data-file-lang="en" class="dl-action-btn btn-action-cours btn-lang-en" download target="_blank" data-i18n-html="btnSlideEn"><i class="fas fa-file-powerpoint"></i> Slides EN</a>
           </div>
         </div>
       </div>
@@ -1227,20 +1283,18 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-cours"><i class="fas fa-file-powerpoint"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-cours">Cours Magistral • Ch. 07</span>
-            <h4 class="dl-card-title">Interprétation, DoE & Bonnes Pratiques</h4>
+            <span class="dl-card-category category-badge-cours" data-i18n="dlCatC07">Cours Magistral • Ch. 07</span>
+            <h4 class="dl-card-title" data-i18n="dlTitleC07">Interprétation, DoE & Bonnes Pratiques</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Calcul de puissance ($1-\beta$), élimination du p-hacking, directives SAMPL / ARRIVE 2.0 et rédaction scientifique.</p>
+        <p class="dl-card-desc" data-i18n="dlDescC07">Calcul de puissance ($1-\beta$), élimination du p-hacking, directives SAMPL / ARRIVE 2.0 et rédaction scientifique.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-cours">Polycopié Rédigé (A4) & Diapos (16:9)</span>
-          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
-            <a href="downloads/polycopies/Polycopie_Chapitre_07_Interpretation.pdf" class="dl-action-btn btn-action-polycopie" download target="_blank">
-              <i class="fas fa-book-open"></i> Polycopié
-            </a>
-            <a href="downloads/cours/Chapitre_07_Interpretation_Analyse.pdf" class="dl-action-btn btn-action-cours" download target="_blank">
-              <i class="fas fa-file-powerpoint"></i> Diapos
-            </a>
+          <span class="dl-size-badge badge-cours" data-i18n="dlSizeCourse">Polycopié (A4) & Diapos (16:9) • FR / EN</span>
+          <div class="dl-btn-group">
+            <a href="downloads/polycopies/Polycopie_Chapitre_07_Interpretation.pdf" data-file-lang="fr" class="dl-action-btn btn-action-polycopie" download target="_blank" data-i18n-html="btnPolyFr"><i class="fas fa-book-open"></i> Polycopié FR</a>
+            <a href="downloads/en/polycopies/Handout_Chapter_07_Interpretation.pdf" data-file-lang="en" class="dl-action-btn btn-action-polycopie btn-lang-en" download target="_blank" data-i18n-html="btnPolyEn"><i class="fas fa-book-open"></i> Handout EN</a>
+            <a href="downloads/cours/Chapitre_07_Interpretation_Analyse.pdf" data-file-lang="fr" class="dl-action-btn btn-action-cours" download target="_blank" data-i18n-html="btnSlideFr"><i class="fas fa-file-powerpoint"></i> Diapos FR</a>
+            <a href="downloads/en/cours/Chapter_07_Interpretation_Analysis.pdf" data-file-lang="en" class="dl-action-btn btn-action-cours btn-lang-en" download target="_blank" data-i18n-html="btnSlideEn"><i class="fas fa-file-powerpoint"></i> Slides EN</a>
           </div>
         </div>
       </div>
@@ -1252,16 +1306,17 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-enonce"><i class="fas fa-pencil-alt"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-enonce">TD Énoncé • Série 00</span>
-            <h4 class="dl-card-title">Introduction & Rappels (5 Exercices)</h4>
+            <span class="dl-card-category category-badge-enonce" data-i18n="dlCatTd00">TD Énoncé • Série 00</span>
+            <h4 class="dl-card-title" data-i18n="dlTitleTd00">Introduction & Rappels (5 Exercices)</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Typologie des variables, calcul de SD et SEM, IC à 95%, test d'hypothèse et détection des outliers.</p>
+        <p class="dl-card-desc" data-i18n="dlDescTd00">Typologie des variables, calcul de SD et SEM, IC à 95%, test d'hypothèse et détection des outliers.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-enonce">Polycopié A4 • Exercices</span>
-          <a href="downloads/td_enonces/TD_Chapitre_00_Introduction.pdf" class="dl-action-btn btn-action-enonce" download target="_blank">
-            <i class="fas fa-download"></i> Énoncé PDF
-          </a>
+          <span class="dl-size-badge badge-enonce" data-i18n="dlSizeTd">Polycopié A4 • Exercices (FR / EN)</span>
+          <div class="dl-btn-group">
+            <a href="downloads/td_enonces/TD_Chapitre_00_Introduction.pdf" data-file-lang="fr" class="dl-action-btn btn-action-enonce" download target="_blank" data-i18n-html="btnTdFr"><i class="fas fa-download"></i> Énoncé FR</a>
+            <a href="downloads/en/td_enonces/TD_Chapter_00_Introduction.pdf" data-file-lang="en" class="dl-action-btn btn-action-enonce btn-lang-en" download target="_blank" data-i18n-html="btnTdEn"><i class="fas fa-download"></i> Sheet EN</a>
+          </div>
         </div>
       </div>
 
@@ -1269,16 +1324,17 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-enonce"><i class="fas fa-pencil-alt"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-enonce">TD Énoncé • Série 01</span>
-            <h4 class="dl-card-title">ANOVA Croisée (5 Exercices)</h4>
+            <span class="dl-card-category category-badge-enonce" data-i18n="dlCatTd01">TD Énoncé • Série 01</span>
+            <h4 class="dl-card-title" data-i18n="dlTitleTd01">ANOVA Croisée (5 Exercices)</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Plans factoriels $2 \times 3$, calcul manuel du tableau d'ANOVA, détection de synergie et comparaisons Tukey.</p>
+        <p class="dl-card-desc" data-i18n="dlDescTd01">Plans factoriels $2 \times 3$, calcul manuel du tableau d'ANOVA, détection de synergie et comparaisons Tukey.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-enonce">Polycopié A4 • Exercices</span>
-          <a href="downloads/td_enonces/TD_Chapitre_01_ANOVA_Croisee.pdf" class="dl-action-btn btn-action-enonce" download target="_blank">
-            <i class="fas fa-download"></i> Énoncé PDF
-          </a>
+          <span class="dl-size-badge badge-enonce" data-i18n="dlSizeTd">Polycopié A4 • Exercices (FR / EN)</span>
+          <div class="dl-btn-group">
+            <a href="downloads/td_enonces/TD_Chapitre_01_ANOVA_Croisee.pdf" data-file-lang="fr" class="dl-action-btn btn-action-enonce" download target="_blank" data-i18n-html="btnTdFr"><i class="fas fa-download"></i> Énoncé FR</a>
+            <a href="downloads/en/td_enonces/TD_Chapter_01_Two_Way_ANOVA.pdf" data-file-lang="en" class="dl-action-btn btn-action-enonce btn-lang-en" download target="_blank" data-i18n-html="btnTdEn"><i class="fas fa-download"></i> Sheet EN</a>
+          </div>
         </div>
       </div>
 
@@ -1286,16 +1342,17 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-enonce"><i class="fas fa-pencil-alt"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-enonce">TD Énoncé • Série 02</span>
-            <h4 class="dl-card-title">ANOVA Hiérarchisée (5 Exercices)</h4>
+            <span class="dl-card-category category-badge-enonce" data-i18n="dlCatTd02">TD Énoncé • Série 02</span>
+            <h4 class="dl-card-title" data-i18n="dlTitleTd02">ANOVA Hiérarchisée (5 Exercices)</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Facteurs emboîtés $B \subset A$, arborescence, calcul du test $F$ valide et composantes de variance de bioproduction.</p>
+        <p class="dl-card-desc" data-i18n="dlDescTd02">Facteurs emboîtés $B \subset A$, arborescence, calcul du test $F$ valide et composantes de variance de bioproduction.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-enonce">Polycopié A4 • Exercices</span>
-          <a href="downloads/td_enonces/TD_Chapitre_02_ANOVA_Hierarchisee.pdf" class="dl-action-btn btn-action-enonce" download target="_blank">
-            <i class="fas fa-download"></i> Énoncé PDF
-          </a>
+          <span class="dl-size-badge badge-enonce" data-i18n="dlSizeTd">Polycopié A4 • Exercices (FR / EN)</span>
+          <div class="dl-btn-group">
+            <a href="downloads/td_enonces/TD_Chapitre_02_ANOVA_Hierarchisee.pdf" data-file-lang="fr" class="dl-action-btn btn-action-enonce" download target="_blank" data-i18n-html="btnTdFr"><i class="fas fa-download"></i> Énoncé FR</a>
+            <a href="downloads/en/td_enonces/TD_Chapter_02_Nested_ANOVA.pdf" data-file-lang="en" class="dl-action-btn btn-action-enonce btn-lang-en" download target="_blank" data-i18n-html="btnTdEn"><i class="fas fa-download"></i> Sheet EN</a>
+          </div>
         </div>
       </div>
 
@@ -1303,16 +1360,17 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-enonce"><i class="fas fa-pencil-alt"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-enonce">TD Énoncé • Série 03</span>
-            <h4 class="dl-card-title">Régression Linéaire (5 Exercices)</h4>
+            <span class="dl-card-category category-badge-enonce" data-i18n="dlCatTd03">TD Énoncé • Série 03</span>
+            <h4 class="dl-card-title" data-i18n="dlTitleTd03">Régression Linéaire (5 Exercices)</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Gamme Bradford, corrélation de Pearson, droite MCO, estimation d'inconnue avec IC et limites analytiques LOD/LOQ.</p>
+        <p class="dl-card-desc" data-i18n="dlDescTd03">Gamme Bradford, corrélation de Pearson, droite MCO, estimation d'inconnue avec IC et limites analytiques LOD/LOQ.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-enonce">Polycopié A4 • Exercices</span>
-          <a href="downloads/td_enonces/TD_Chapitre_03_Regression_Lineaire.pdf" class="dl-action-btn btn-action-enonce" download target="_blank">
-            <i class="fas fa-download"></i> Énoncé PDF
-          </a>
+          <span class="dl-size-badge badge-enonce" data-i18n="dlSizeTd">Polycopié A4 • Exercices (FR / EN)</span>
+          <div class="dl-btn-group">
+            <a href="downloads/td_enonces/TD_Chapitre_03_Regression_Lineaire.pdf" data-file-lang="fr" class="dl-action-btn btn-action-enonce" download target="_blank" data-i18n-html="btnTdFr"><i class="fas fa-download"></i> Énoncé FR</a>
+            <a href="downloads/en/td_enonces/TD_Chapter_03_Linear_Regression.pdf" data-file-lang="en" class="dl-action-btn btn-action-enonce btn-lang-en" download target="_blank" data-i18n-html="btnTdEn"><i class="fas fa-download"></i> Sheet EN</a>
+          </div>
         </div>
       </div>
 
@@ -1320,16 +1378,17 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-enonce"><i class="fas fa-pencil-alt"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-enonce">TD Énoncé • Série 04</span>
-            <h4 class="dl-card-title">Régression Non Linéaire (5 Exercices)</h4>
+            <span class="dl-card-category category-badge-enonce" data-i18n="dlCatTd04">TD Énoncé • Série 04</span>
+            <h4 class="dl-card-title" data-i18n="dlTitleTd04">Régression Non Linéaire (5 Exercices)</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Michaelis-Menten vs Lineweaver-Burk, Levenberg-Marquardt, équation allostérique de Hill et modèle 4PL ELISA.</p>
+        <p class="dl-card-desc" data-i18n="dlDescTd04">Michaelis-Menten vs Lineweaver-Burk, Levenberg-Marquardt, équation allostérique de Hill et modèle 4PL ELISA.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-enonce">Polycopié A4 • Exercices</span>
-          <a href="downloads/td_enonces/TD_Chapitre_04_Regression_Non_Lineaire.pdf" class="dl-action-btn btn-action-enonce" download target="_blank">
-            <i class="fas fa-download"></i> Énoncé PDF
-          </a>
+          <span class="dl-size-badge badge-enonce" data-i18n="dlSizeTd">Polycopié A4 • Exercices (FR / EN)</span>
+          <div class="dl-btn-group">
+            <a href="downloads/td_enonces/TD_Chapitre_04_Regression_Non_Lineaire.pdf" data-file-lang="fr" class="dl-action-btn btn-action-enonce" download target="_blank" data-i18n-html="btnTdFr"><i class="fas fa-download"></i> Énoncé FR</a>
+            <a href="downloads/en/td_enonces/TD_Chapter_04_Nonlinear_Regression.pdf" data-file-lang="en" class="dl-action-btn btn-action-enonce btn-lang-en" download target="_blank" data-i18n-html="btnTdEn"><i class="fas fa-download"></i> Sheet EN</a>
+          </div>
         </div>
       </div>
 
@@ -1337,16 +1396,17 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-enonce"><i class="fas fa-pencil-alt"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-enonce">TD Énoncé • Série 05</span>
-            <h4 class="dl-card-title">ACP en Biologie (5 Exercices)</h4>
+            <span class="dl-card-category category-badge-enonce" data-i18n="dlCatTd05">TD Énoncé • Série 05</span>
+            <h4 class="dl-card-title" data-i18n="dlTitleTd05">ACP en Biologie (5 Exercices)</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Centrage-réduction $Z$-score, matrice de corrélation, cercle des corrélations et discrimination de patients.</p>
+        <p class="dl-card-desc" data-i18n="dlDescTd05">Centrage-réduction $Z$-score, matrice de corrélation, cercle des corrélations et discrimination de patients.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-enonce">Polycopié A4 • Exercices</span>
-          <a href="downloads/td_enonces/TD_Chapitre_05_ACP.pdf" class="dl-action-btn btn-action-enonce" download target="_blank">
-            <i class="fas fa-download"></i> Énoncé PDF
-          </a>
+          <span class="dl-size-badge badge-enonce" data-i18n="dlSizeTd">Polycopié A4 • Exercices (FR / EN)</span>
+          <div class="dl-btn-group">
+            <a href="downloads/td_enonces/TD_Chapitre_05_ACP.pdf" data-file-lang="fr" class="dl-action-btn btn-action-enonce" download target="_blank" data-i18n-html="btnTdFr"><i class="fas fa-download"></i> Énoncé FR</a>
+            <a href="downloads/en/td_enonces/TD_Chapter_05_PCA.pdf" data-file-lang="en" class="dl-action-btn btn-action-enonce btn-lang-en" download target="_blank" data-i18n-html="btnTdEn"><i class="fas fa-download"></i> Sheet EN</a>
+          </div>
         </div>
       </div>
 
@@ -1354,16 +1414,17 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-enonce"><i class="fas fa-pencil-alt"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-enonce">TD Énoncé • Série 06</span>
-            <h4 class="dl-card-title">Classification CAH (5 Exercices)</h4>
+            <span class="dl-card-category category-badge-enonce" data-i18n="dlCatTd06">TD Énoncé • Série 06</span>
+            <h4 class="dl-card-title" data-i18n="dlTitleTd06">Classification CAH (5 Exercices)</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Distances euclidienne et Manhattan, critère de Ward, dendrogramme et lecture d'une Clustermap omique.</p>
+        <p class="dl-card-desc" data-i18n="dlDescTd06">Distances euclidienne et Manhattan, critère de Ward, dendrogramme et lecture d'une Clustermap omique.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-enonce">Polycopié A4 • Exercices</span>
-          <a href="downloads/td_enonces/TD_Chapitre_06_CAH.pdf" class="dl-action-btn btn-action-enonce" download target="_blank">
-            <i class="fas fa-download"></i> Énoncé PDF
-          </a>
+          <span class="dl-size-badge badge-enonce" data-i18n="dlSizeTd">Polycopié A4 • Exercices (FR / EN)</span>
+          <div class="dl-btn-group">
+            <a href="downloads/td_enonces/TD_Chapitre_06_CAH.pdf" data-file-lang="fr" class="dl-action-btn btn-action-enonce" download target="_blank" data-i18n-html="btnTdFr"><i class="fas fa-download"></i> Énoncé FR</a>
+            <a href="downloads/en/td_enonces/TD_Chapter_06_HCA.pdf" data-file-lang="en" class="dl-action-btn btn-action-enonce btn-lang-en" download target="_blank" data-i18n-html="btnTdEn"><i class="fas fa-download"></i> Sheet EN</a>
+          </div>
         </div>
       </div>
 
@@ -1371,16 +1432,17 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-enonce"><i class="fas fa-pencil-alt"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-enonce">TD Énoncé • Série 07</span>
-            <h4 class="dl-card-title">Interprétation & DoE (5 Exercices)</h4>
+            <span class="dl-card-category category-badge-enonce" data-i18n="dlCatTd07">TD Énoncé • Série 07</span>
+            <h4 class="dl-card-title" data-i18n="dlTitleTd07">Interprétation & DoE (5 Exercices)</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Calcul d'effectif $n$ ($1-\beta$), détection du p-hacking, audit ARRIVE 2.0 / SAMPL et rédaction de mémoire.</p>
+        <p class="dl-card-desc" data-i18n="dlDescTd07">Calcul d'effectif $n$ ($1-\beta$), détection du p-hacking, audit ARRIVE 2.0 / SAMPL et rédaction de mémoire.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-enonce">Polycopié A4 • Exercices</span>
-          <a href="downloads/td_enonces/TD_Chapitre_07_Interpretation.pdf" class="dl-action-btn btn-action-enonce" download target="_blank">
-            <i class="fas fa-download"></i> Énoncé PDF
-          </a>
+          <span class="dl-size-badge badge-enonce" data-i18n="dlSizeTd">Polycopié A4 • Exercices (FR / EN)</span>
+          <div class="dl-btn-group">
+            <a href="downloads/td_enonces/TD_Chapitre_07_Interpretation.pdf" data-file-lang="fr" class="dl-action-btn btn-action-enonce" download target="_blank" data-i18n-html="btnTdFr"><i class="fas fa-download"></i> Énoncé FR</a>
+            <a href="downloads/en/td_enonces/TD_Chapter_07_Interpretation.pdf" data-file-lang="en" class="dl-action-btn btn-action-enonce btn-lang-en" download target="_blank" data-i18n-html="btnTdEn"><i class="fas fa-download"></i> Sheet EN</a>
+          </div>
         </div>
       </div>
 
@@ -1391,16 +1453,17 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-tp"><i class="fab fa-python"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-tp">Notebook Jupyter • TP 00</span>
-            <h4 class="dl-card-title">Prise en Main de Python & Jupyter</h4>
+            <span class="dl-card-category category-badge-tp" data-i18n="dlCatTp00">Notebook Jupyter • TP 00</span>
+            <h4 class="dl-card-title" data-i18n="dlTitleTp00">Prise en Main de Python & Jupyter</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Variables, tableaux NumPy, graphiques Matplotlib et calculs de statistiques descriptives pour biologistes.</p>
+        <p class="dl-card-desc" data-i18n="dlDescTp00">Variables, tableaux NumPy, graphiques Matplotlib et calculs de statistiques descriptives pour biologistes.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-tp">Notebook Interactif (.ipynb)</span>
-          <a href="downloads/tp/TP00_Prise_En_Main_Python_Bio.ipynb" class="dl-action-btn btn-action-tp" download target="_blank">
-            <i class="fas fa-download"></i> Télécharger le Notebook
-          </a>
+          <span class="dl-size-badge badge-tp" data-i18n="dlSizeTp">Notebook Interactif (.ipynb) • FR / EN</span>
+          <div class="dl-btn-group">
+            <a href="downloads/tp/TP00_Prise_En_Main_Python_Bio.ipynb" data-file-lang="fr" class="dl-action-btn btn-action-tp" download target="_blank" data-i18n-html="btnTpFr"><i class="fas fa-download"></i> Notebook FR</a>
+            <a href="downloads/en/tp/TP00_Getting_Started_Python_Bio.ipynb" data-file-lang="en" class="dl-action-btn btn-action-tp btn-lang-en" download target="_blank" data-i18n-html="btnTpEn"><i class="fas fa-download"></i> Notebook EN</a>
+          </div>
         </div>
       </div>
 
@@ -1408,16 +1471,17 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-tp"><i class="fab fa-python"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-tp">Notebook Jupyter • TP 01</span>
-            <h4 class="dl-card-title">ANOVA Croisée (Stress Oxydatif MDA)</h4>
+            <span class="dl-card-category category-badge-tp" data-i18n="dlCatTp01">Notebook Jupyter • TP 01</span>
+            <h4 class="dl-card-title" data-i18n="dlTitleTp01">ANOVA Croisée (Stress Oxydatif MDA)</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Chargement CSV, ANOVA factorielle via Statsmodels, interaction Statut $\times$ Traitement et post-hoc Tukey.</p>
+        <p class="dl-card-desc" data-i18n="dlDescTp01">Chargement CSV, ANOVA factorielle via Statsmodels, interaction Statut $\times$ Traitement et post-hoc Tukey.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-tp">Notebook Interactif (.ipynb)</span>
-          <a href="downloads/tp/TP01_ANOVA_Croisee_Biochimie.ipynb" class="dl-action-btn btn-action-tp" download target="_blank">
-            <i class="fas fa-download"></i> Télécharger le Notebook
-          </a>
+          <span class="dl-size-badge badge-tp" data-i18n="dlSizeTp">Notebook Interactif (.ipynb) • FR / EN</span>
+          <div class="dl-btn-group">
+            <a href="downloads/tp/TP01_ANOVA_Croisee_Biochimie.ipynb" data-file-lang="fr" class="dl-action-btn btn-action-tp" download target="_blank" data-i18n-html="btnTpFr"><i class="fas fa-download"></i> Notebook FR</a>
+            <a href="downloads/en/tp/TP01_Two_Way_ANOVA_Biochemistry.ipynb" data-file-lang="en" class="dl-action-btn btn-action-tp btn-lang-en" download target="_blank" data-i18n-html="btnTpEn"><i class="fas fa-download"></i> Notebook EN</a>
+          </div>
         </div>
       </div>
 
@@ -1425,16 +1489,17 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-tp"><i class="fab fa-python"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-tp">Notebook Jupyter • TP 02</span>
-            <h4 class="dl-card-title">ANOVA Hiérarchisée (Insuline Recombinante)</h4>
+            <span class="dl-card-category category-badge-tp" data-i18n="dlCatTp02">Notebook Jupyter • TP 02</span>
+            <h4 class="dl-card-title" data-i18n="dlTitleTp02">ANOVA Hiérarchisée (Insuline Recombinante)</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Modèle hiérarchisé mixte $B \subset A$, test $F$ contre $CM_{B(A)}$ et estimation des composantes de variance.</p>
+        <p class="dl-card-desc" data-i18n="dlDescTp02">Modèle hiérarchisé mixte $B \subset A$, test $F$ contre $CM_{B(A)}$ et estimation des composantes de variance.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-tp">Notebook Interactif (.ipynb)</span>
-          <a href="downloads/tp/TP02_ANOVA_Hierarchisee_Biochimie.ipynb" class="dl-action-btn btn-action-tp" download target="_blank">
-            <i class="fas fa-download"></i> Télécharger le Notebook
-          </a>
+          <span class="dl-size-badge badge-tp" data-i18n="dlSizeTp">Notebook Interactif (.ipynb) • FR / EN</span>
+          <div class="dl-btn-group">
+            <a href="downloads/tp/TP02_ANOVA_Hierarchisee_Biochimie.ipynb" data-file-lang="fr" class="dl-action-btn btn-action-tp" download target="_blank" data-i18n-html="btnTpFr"><i class="fas fa-download"></i> Notebook FR</a>
+            <a href="downloads/en/tp/TP02_Nested_ANOVA_Biochemistry.ipynb" data-file-lang="en" class="dl-action-btn btn-action-tp btn-lang-en" download target="_blank" data-i18n-html="btnTpEn"><i class="fas fa-download"></i> Notebook EN</a>
+          </div>
         </div>
       </div>
 
@@ -1442,16 +1507,17 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-tp"><i class="fab fa-python"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-tp">Notebook Jupyter • TP 03</span>
-            <h4 class="dl-card-title">Régression Linéaire (Bradford & LOD/LOQ)</h4>
+            <span class="dl-card-category category-badge-tp" data-i18n="dlCatTp03">Notebook Jupyter • TP 03</span>
+            <h4 class="dl-card-title" data-i18n="dlTitleTp03">Régression Linéaire (Bradford & LOD/LOQ)</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Droite d'étalonnage des protéines, régression des moindres carrés, diagnostic graphique des résidus et limites.</p>
+        <p class="dl-card-desc" data-i18n="dlDescTp03">Droite d'étalonnage des protéines, régression des moindres carrés, diagnostic graphique des résidus et limites.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-tp">Notebook Interactif (.ipynb)</span>
-          <a href="downloads/tp/TP03_Regression_Lineaire_Dosage/TP03_Regression_Lineaire_Dosage.ipynb" class="dl-action-btn btn-action-tp" download target="_blank">
-            <i class="fas fa-download"></i> Télécharger le Notebook
-          </a>
+          <span class="dl-size-badge badge-tp" data-i18n="dlSizeTp">Notebook Interactif (.ipynb) • FR / EN</span>
+          <div class="dl-btn-group">
+            <a href="downloads/tp/TP03_Regression_Lineaire_Dosage.ipynb" data-file-lang="fr" class="dl-action-btn btn-action-tp" download target="_blank" data-i18n-html="btnTpFr"><i class="fas fa-download"></i> Notebook FR</a>
+            <a href="downloads/en/tp/TP03_Linear_Regression_Assay.ipynb" data-file-lang="en" class="dl-action-btn btn-action-tp btn-lang-en" download target="_blank" data-i18n-html="btnTpEn"><i class="fas fa-download"></i> Notebook EN</a>
+          </div>
         </div>
       </div>
 
@@ -1459,16 +1525,17 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-tp"><i class="fab fa-python"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-tp">Notebook Jupyter • TP 04</span>
-            <h4 class="dl-card-title">Régression Non Linéaire (Cinétique)</h4>
+            <span class="dl-card-category category-badge-tp" data-i18n="dlCatTp04">Notebook Jupyter • TP 04</span>
+            <h4 class="dl-card-title" data-i18n="dlTitleTp04">Régression Non Linéaire (Cinétique)</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Ajustement direct SciPy pour l'équation de Michaelis-Menten, comparaison avec Lineweaver-Burk et Hill.</p>
+        <p class="dl-card-desc" data-i18n="dlDescTp04">Ajustement direct SciPy pour l'équation de Michaelis-Menten, comparaison avec Lineweaver-Burk et Hill.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-tp">Notebook Interactif (.ipynb)</span>
-          <a href="downloads/tp/TP04_Cinetique_Non_Lineaire/TP04_Cinetique_Non_Lineaire.ipynb" class="dl-action-btn btn-action-tp" download target="_blank">
-            <i class="fas fa-download"></i> Télécharger le Notebook
-          </a>
+          <span class="dl-size-badge badge-tp" data-i18n="dlSizeTp">Notebook Interactif (.ipynb) • FR / EN</span>
+          <div class="dl-btn-group">
+            <a href="downloads/tp/TP04_Cinetique_Non_Lineaire.ipynb" data-file-lang="fr" class="dl-action-btn btn-action-tp" download target="_blank" data-i18n-html="btnTpFr"><i class="fas fa-download"></i> Notebook FR</a>
+            <a href="downloads/en/tp/TP04_Nonlinear_Enzyme_Kinetics.ipynb" data-file-lang="en" class="dl-action-btn btn-action-tp btn-lang-en" download target="_blank" data-i18n-html="btnTpEn"><i class="fas fa-download"></i> Notebook EN</a>
+          </div>
         </div>
       </div>
 
@@ -1476,16 +1543,17 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-tp"><i class="fab fa-python"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-tp">Notebook Jupyter • TP 05</span>
-            <h4 class="dl-card-title">ACP Métabolomique (Cercle & Patients)</h4>
+            <span class="dl-card-category category-badge-tp" data-i18n="dlCatTp05">Notebook Jupyter • TP 05</span>
+            <h4 class="dl-card-title" data-i18n="dlTitleTp05">ACP Métabolomique (Cercle & Patients)</h4>
           </div>
         </div>
-        <p class="dl-card-desc">StandardScaler Scikit-learn, calcul des composantes, cercle des corrélations et cartographie clinique des patients.</p>
+        <p class="dl-card-desc" data-i18n="dlDescTp05">StandardScaler Scikit-learn, calcul des composantes, cercle des corrélations et cartographie clinique des patients.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-tp">Notebook Interactif (.ipynb)</span>
-          <a href="downloads/tp/TP05_ACP_Metabolomique/TP05_ACP_Metabolomique.ipynb" class="dl-action-btn btn-action-tp" download target="_blank">
-            <i class="fas fa-download"></i> Télécharger le Notebook
-          </a>
+          <span class="dl-size-badge badge-tp" data-i18n="dlSizeTp">Notebook Interactif (.ipynb) • FR / EN</span>
+          <div class="dl-btn-group">
+            <a href="downloads/tp/TP05_ACP_Metabolomique.ipynb" data-file-lang="fr" class="dl-action-btn btn-action-tp" download target="_blank" data-i18n-html="btnTpFr"><i class="fas fa-download"></i> Notebook FR</a>
+            <a href="downloads/en/tp/TP05_PCA_Metabolomics.ipynb" data-file-lang="en" class="dl-action-btn btn-action-tp btn-lang-en" download target="_blank" data-i18n-html="btnTpEn"><i class="fas fa-download"></i> Notebook EN</a>
+          </div>
         </div>
       </div>
 
@@ -1493,16 +1561,17 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-tp"><i class="fab fa-python"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-tp">Notebook Jupyter • TP 06</span>
-            <h4 class="dl-card-title">CAH & Clustermap Biologique</h4>
+            <span class="dl-card-category category-badge-tp" data-i18n="dlCatTp06">Notebook Jupyter • TP 06</span>
+            <h4 class="dl-card-title" data-i18n="dlTitleTp06">CAH & Clustermap Biologique</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Matrice de distances, linkage SciPy (Ward), tracé du dendrogramme avec seuil et génération de clustermap Seaborn.</p>
+        <p class="dl-card-desc" data-i18n="dlDescTp06">Matrice de distances, linkage SciPy (Ward), tracé du dendrogramme avec seuil et génération de clustermap Seaborn.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-tp">Notebook Interactif (.ipynb)</span>
-          <a href="downloads/tp/TP06_CAH_Classification_Biologique/TP06_CAH_Classification_Biologique.ipynb" class="dl-action-btn btn-action-tp" download target="_blank">
-            <i class="fas fa-download"></i> Télécharger le Notebook
-          </a>
+          <span class="dl-size-badge badge-tp" data-i18n="dlSizeTp">Notebook Interactif (.ipynb) • FR / EN</span>
+          <div class="dl-btn-group">
+            <a href="downloads/tp/TP06_CAH_Classification_Biologique.ipynb" data-file-lang="fr" class="dl-action-btn btn-action-tp" download target="_blank" data-i18n-html="btnTpFr"><i class="fas fa-download"></i> Notebook FR</a>
+            <a href="downloads/en/tp/TP06_HCA_Biological_Clustering.ipynb" data-file-lang="en" class="dl-action-btn btn-action-tp btn-lang-en" download target="_blank" data-i18n-html="btnTpEn"><i class="fas fa-download"></i> Notebook EN</a>
+          </div>
         </div>
       </div>
 
@@ -1513,14 +1582,14 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-data"><i class="fas fa-table"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-data">Dataset CSV • Étalonnage</span>
+            <span class="dl-card-category category-badge-data" data-i18n="dlCatD01">Dataset CSV • Étalonnage</span>
             <h4 class="dl-card-title">dosage_bradford.csv</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Gamme standard de BSA ($0\text{ à }10\text{ µg/mL}$) vs absorbances $A_{595}$ mesurées en triplicats techniques.</p>
+        <p class="dl-card-desc" data-i18n="dlDescD01">Gamme standard de BSA ($0\text{ à }10\,\mu\text{g/mL}$) vs absorbances $A_{595}$ mesurées en triplicats techniques.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-data">CSV • Données Brutes</span>
-          <a href="downloads/datasets/dosage_bradford.csv" class="dl-action-btn btn-action-data" download target="_blank">
+          <span class="dl-size-badge badge-data" data-i18n="dlSizeDRaw">CSV • Données Brutes</span>
+          <a href="downloads/datasets/dosage_bradford.csv" data-file-lang="both" class="dl-action-btn btn-action-data" download target="_blank" data-i18n-html="btnCsv">
             <i class="fas fa-download"></i> Télécharger le CSV
           </a>
         </div>
@@ -1530,14 +1599,14 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-data"><i class="fas fa-table"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-data">Dataset CSV • Cinétique</span>
+            <span class="dl-card-category category-badge-data" data-i18n="dlCatD02">Dataset CSV • Cinétique</span>
             <h4 class="dl-card-title">cinetique_enzyme_phosphatase.csv</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Concentrations de substrat $[S]$ ($0.1\text{ à }15\text{ mM}$) et vitesses initiales $v$ de la phosphatase alcaline.</p>
+        <p class="dl-card-desc" data-i18n="dlDescD02">Concentrations de substrat $[S]$ ($0.1\text{ à }15\text{ mM}$) et vitesses initiales $v$ de la phosphatase alcaline.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-data">CSV • Données Brutes</span>
-          <a href="downloads/datasets/cinetique_enzyme_phosphatase.csv" class="dl-action-btn btn-action-data" download target="_blank">
+          <span class="dl-size-badge badge-data" data-i18n="dlSizeDRaw">CSV • Données Brutes</span>
+          <a href="downloads/datasets/cinetique_enzyme_phosphatase.csv" data-file-lang="both" class="dl-action-btn btn-action-data" download target="_blank" data-i18n-html="btnCsv">
             <i class="fas fa-download"></i> Télécharger le CSV
           </a>
         </div>
@@ -1547,14 +1616,14 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-data"><i class="fas fa-table"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-data">Dataset CSV • Stress Oxydatif</span>
+            <span class="dl-card-category category-badge-data" data-i18n="dlCatD03">Dataset CSV • Stress Oxydatif</span>
             <h4 class="dl-card-title">peroxydation_mda_diabete.csv</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Plan factoriel $2 \times 3$ : Statut (WT vs db/db) $\times$ 3 Doses d'antioxydant sur la concentration de MDA.</p>
+        <p class="dl-card-desc" data-i18n="dlDescD03">Plan factoriel $2 \times 3$ : Statut (WT vs db/db) $\times$ 3 Doses d'antioxydant sur la concentration de MDA.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-data">CSV • 30 Échantillons</span>
-          <a href="downloads/datasets/peroxydation_mda_diabete.csv" class="dl-action-btn btn-action-data" download target="_blank">
+          <span class="dl-size-badge badge-data" data-i18n="dlSizeD30">CSV • 30 Échantillons</span>
+          <a href="downloads/datasets/peroxydation_mda_diabete.csv" data-file-lang="both" class="dl-action-btn btn-action-data" download target="_blank" data-i18n-html="btnCsv">
             <i class="fas fa-download"></i> Télécharger le CSV
           </a>
         </div>
@@ -1564,14 +1633,14 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-data"><i class="fas fa-table"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-data">Dataset CSV • Biotechnologie</span>
+            <span class="dl-card-category category-badge-data" data-i18n="dlCatD04">Dataset CSV • Biotechnologie</span>
             <h4 class="dl-card-title">production_insuline_nested.csv</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Plan hiérarchisé : 2 Procédés $\times$ 3 Bioréacteurs $\times$ 4 Flacons dosés par HPLC pour le rendement.</p>
+        <p class="dl-card-desc" data-i18n="dlDescD04">Plan hiérarchisé : 2 Procédés $\times$ 3 Bioréacteurs $\times$ 4 Flacons dosés par HPLC pour le rendement.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-data">CSV • 24 Mesures</span>
-          <a href="downloads/datasets/production_insuline_nested.csv" class="dl-action-btn btn-action-data" download target="_blank">
+          <span class="dl-size-badge badge-data" data-i18n="dlSizeD24">CSV • 24 Mesures</span>
+          <a href="downloads/datasets/production_insuline_nested.csv" data-file-lang="both" class="dl-action-btn btn-action-data" download target="_blank" data-i18n-html="btnCsv">
             <i class="fas fa-download"></i> Télécharger le CSV
           </a>
         </div>
@@ -1581,14 +1650,14 @@
         <div class="dl-card-top">
           <div class="file-type-icon icon-data"><i class="fas fa-table"></i></div>
           <div class="dl-card-meta">
-            <span class="dl-card-category category-badge-data">Dataset CSV • Métabolomique</span>
+            <span class="dl-card-category category-badge-data" data-i18n="dlCatD05">Dataset CSV • Métabolomique</span>
             <h4 class="dl-card-title">metabolomique_serum.csv</h4>
           </div>
         </div>
-        <p class="dl-card-desc">Cohorte de 45 patients (Témoins sains, Diabétiques, Stéatose NASH) caractérisés sur 7 biomarqueurs sériques.</p>
+        <p class="dl-card-desc" data-i18n="dlDescD05">Cohorte de 45 patients (Témoins sains, Diabétiques, Stéatose NASH) caractérisés sur 7 biomarqueurs sériques.</p>
         <div class="dl-card-footer">
-          <span class="dl-size-badge badge-data">CSV • Matrice Multivariée</span>
-          <a href="downloads/datasets/metabolomique_serum.csv" class="dl-action-btn btn-action-data" download target="_blank">
+          <span class="dl-size-badge badge-data" data-i18n="dlSizeDMulti">CSV • Matrice Multivariée</span>
+          <a href="downloads/datasets/metabolomique_serum.csv" data-file-lang="both" class="dl-action-btn btn-action-data" download target="_blank" data-i18n-html="btnCsv">
             <i class="fas fa-download"></i> Télécharger le CSV
           </a>
         </div>
@@ -1602,16 +1671,16 @@
        ==================================================================== -->
   <section id="guide-tp" class="section">
     <div class="section-header">
-      <span class="section-tag">Guide Pratique pour Biologistes</span>
-      <h2 class="section-title">Lancer vos Travaux Pratiques sous Jupyter</h2>
-      <p class="section-subtitle">Instructions simples pas-à-pas pour installer l'environnement Python scientifique et exécuter vos notebooks interactifs sans aucune compétence préalable en informatique.</p>
+      <span class="section-tag" data-i18n="guideTag">Guide Pratique pour Biologistes</span>
+      <h2 class="section-title" data-i18n="guideTitle">Lancer vos Travaux Pratiques sous Jupyter</h2>
+      <p class="section-subtitle" data-i18n="guideSub">Instructions simples pas-à-pas pour installer l'environnement Python scientifique et exécuter vos notebooks interactifs sans aucune compétence préalable en informatique.</p>
     </div>
 
     <div class="guide-wrapper">
       <div class="os-selector">
-        <button class="os-btn active" data-os="windows"><i class="fab fa-windows"></i> Windows</button>
-        <button class="os-btn" data-os="macos"><i class="fab fa-apple"></i> macOS (M1/M2/M3 & Intel)</button>
-        <button class="os-btn" data-os="linux"><i class="fab fa-linux"></i> Linux (Ubuntu, Debian)</button>
+        <button class="os-btn active" data-os="windows" data-i18n-html="osWin"><i class="fab fa-windows"></i> Windows</button>
+        <button class="os-btn" data-os="macos" data-i18n-html="osMac"><i class="fab fa-apple"></i> macOS (M1/M2/M3 & Intel)</button>
+        <button class="os-btn" data-os="linux" data-i18n-html="osLinux"><i class="fab fa-linux"></i> Linux (Ubuntu, Debian)</button>
       </div>
 
       <div id="guideStepsContainer" class="steps-container">
@@ -1619,24 +1688,26 @@
       </div>
 
       <div class="troubleshoot-box">
-        <div class="troubleshoot-header">
+        <div class="troubleshoot-header" data-i18n-html="troubleHeader">
           <i class="fas fa-exclamation-triangle"></i> Dépannage des Erreurs Fréquentes en Laboratoire
         </div>
         <ul class="troubleshoot-list">
-          <li>
+          <li data-i18n-html="trouble1">
             <strong>1. Erreur <code>FileNotFoundError: [Errno 2] No such file or directory: '../datasets/...'</code> :</strong>
             Signifie que Jupyter a été ouvert depuis un dossier parent ou distant. Solution : ouvrez votre terminal ou invite Anaconda directement dans le répertoire des TP avant d'exécuter <code>jupyter notebook</code>.
           </li>
-          <li>
+          <li data-i18n-html="trouble2">
             <strong>2. Erreur <code>ModuleNotFoundError: No module named 'seaborn'</code> :</strong>
             La bibliothèque n'est pas installée dans l'environnement actif. Tapez simplement : <code>conda activate biostat</code> puis <code>pip install seaborn scikit-learn statsmodels</code>.
           </li>
           <li>
-            <strong>3. Manuel Complet d'Installation en PDF Imprimable :</strong>
-            Consultez le livret officiel pas-à-pas avec captures d'écran :
-            <a href="downloads/guide/Guide_Installation_Anaconda_Jupyter.pdf" class="guide-link-btn" download target="_blank">
-              <i class="fas fa-file-pdf"></i> Télécharger le Guide d'Installation (PDF)
-            </a>.
+            <span data-i18n-html="trouble3Label"><strong>3. Manuel Complet d'Installation en PDF Imprimable :</strong> Consultez le livret officiel pas-à-pas avec captures d'écran :</span>
+            <a href="downloads/guide/Guide_Installation_Anaconda_Jupyter.pdf" class="guide-link-btn" download target="_blank" data-i18n-html="guidePdfFr">
+              <i class="fas fa-file-pdf"></i> Guide d'Installation (FR)
+            </a>
+            <a href="downloads/en/guide/Anaconda_Jupyter_Installation_Guide.pdf" class="guide-link-btn" download target="_blank" style="margin-left: 0.4rem;" data-i18n-html="guidePdfEn">
+              <i class="fas fa-file-pdf"></i> Installation Guide (EN)
+            </a>
           </li>
         </ul>
       </div>
@@ -1648,9 +1719,9 @@
        ==================================================================== -->
   <section id="galerie" class="section">
     <div class="section-header">
-      <span class="section-tag">Visualisation Biomédicale Haute Définition</span>
-      <h2 class="section-title">Galerie Scientifique des 13 Figures HD</h2>
-      <p class="section-subtitle">Cliquez sur chaque figure pour révéler son contexte biologique d'application, sa formule mathématique associée (rendue par KaTeX) et son interprétation médicale.</p>
+      <span class="section-tag" data-i18n="galTag">Visualisation Biomédicale Haute Définition</span>
+      <h2 class="section-title" data-i18n="galTitle">Galerie Scientifique des 13 Figures HD</h2>
+      <p class="section-subtitle" data-i18n="galSub">Cliquez sur chaque figure pour révéler son contexte biologique d'application, sa formule mathématique associée (rendue par KaTeX) et son interprétation médicale.</p>
     </div>
 
     <div id="galleryGrid" class="gallery-grid">
@@ -1673,16 +1744,16 @@
         <span id="modalChapter" class="modal-chapter"></span>
         <h3 id="modalTitle" class="modal-title"></h3>
 
-        <h5 class="modal-section-title"><i class="fas fa-vial"></i> Contexte Expérimental & Biochimique</h5>
+        <h5 class="modal-section-title" data-i18n-html="modalCtxTitle"><i class="fas fa-vial"></i> Contexte Expérimental & Biochimique</h5>
         <p id="modalContext" class="modal-desc"></p>
 
-        <h5 class="modal-section-title"><i class="fas fa-square-root-alt"></i> Modélisation Mathématique & Formule</h5>
+        <h5 class="modal-section-title" data-i18n-html="modalMathTitle"><i class="fas fa-square-root-alt"></i> Modélisation Mathématique & Formule</h5>
         <p id="modalMethod" class="modal-desc"></p>
 
         <!-- Conteneur d'Équation KaTeX Stylisée -->
         <div id="modalFormula" class="modal-formula-katex"></div>
 
-        <h5 class="modal-section-title"><i class="fas fa-stethoscope"></i> Interprétation Biologique & Prise de Décision</h5>
+        <h5 class="modal-section-title" data-i18n-html="modalInterpTitle"><i class="fas fa-stethoscope"></i> Interprétation Biologique & Prise de Décision</h5>
         <p id="modalInterpretation" class="modal-desc"></p>
       </div>
     </div>
@@ -1693,9 +1764,9 @@
        ==================================================================== -->
   <section id="enseignante" class="section">
     <div class="section-header">
-      <span class="section-tag">Direction Pédagogique & Scientifique</span>
-      <h2 class="section-title">Profil de l'Enseignante</h2>
-      <p class="section-subtitle">Conception et animation pédagogique du module de Biostatistiques Appliquées & Modélisation du Vivant.</p>
+      <span class="section-tag" data-i18n="teachTag">Direction Pédagogique & Scientifique</span>
+      <h2 class="section-title" data-i18n="teachTitle">Profil de l'Enseignante</h2>
+      <p class="section-subtitle" data-i18n="teachSub">Conception et animation pédagogique du module de Biostatistiques Appliquées & Modélisation du Vivant.</p>
     </div>
 
     <div class="teacher-profile-card">
@@ -1704,36 +1775,36 @@
           <i class="fas fa-user-tie"></i>
         </div>
         <h3 class="teacher-profile-name">Dr. Sarra BENMOUMOU-HOSNI</h3>
-        <span class="teacher-profile-degree"><i class="fas fa-certificate"></i> Doctorat en Sciences Biologiques</span>
-        <p class="teacher-profile-role">Enseignante-Chercheuse en Biostatistiques & Bio-informatique Appliquée</p>
+        <span class="teacher-profile-degree" data-i18n-html="teachDegree"><i class="fas fa-certificate"></i> Doctorat en Sciences Biologiques</span>
+        <p class="teacher-profile-role" data-i18n="teachRole">Enseignante-Chercheuse en Biostatistiques & Bio-informatique Appliquée</p>
 
         <div class="teacher-profile-meta-list">
           <div class="tp-meta-item">
             <i class="fas fa-university"></i>
             <div>
-              <strong>Université M'Hamed Bougara de Boumerdès</strong>
-              <span>Faculté des Sciences • Département de Biologie</span>
+              <strong data-i18n="teachUniv">Université M'Hamed Bougara de Boumerdès</strong>
+              <span data-i18n="teachFac">Faculté des Sciences • Département de Biologie</span>
             </div>
           </div>
           <div class="tp-meta-item">
             <i class="fas fa-map-marker-alt"></i>
             <div>
-              <strong>Campus Universitaire</strong>
-              <span>Boumerdès, 35000, Algérie</span>
+              <strong data-i18n="teachCampus">Campus Universitaire</strong>
+              <span data-i18n="teachLoc">Boumerdès, 35000, Algérie</span>
             </div>
           </div>
           <div class="tp-meta-item">
             <i class="fas fa-envelope"></i>
             <div>
-              <strong>Contact Académique</strong>
+              <strong data-i18n="teachContact">Contact Académique</strong>
               <span>s.benmoumou@univ-boumerdes.dz</span>
             </div>
           </div>
           <div class="tp-meta-item">
             <i class="fas fa-calendar-check"></i>
             <div>
-              <strong>Permanence Pédagogique</strong>
-              <span>Mardi & Jeudi (Bureau de Consultation Master)</span>
+              <strong data-i18n="teachHoursLbl">Permanence Pédagogique</strong>
+              <span data-i18n="teachHoursVal">Mardi & Jeudi (Bureau de Consultation Master)</span>
             </div>
           </div>
         </div>
@@ -1741,21 +1812,21 @@
 
       <div class="teacher-profile-main">
         <div class="teacher-bio-section">
-          <h4><i class="fas fa-microscope"></i> Biographie & Domaine de Recherche</h4>
-          <p>
+          <h4 data-i18n-html="teachBioTitle"><i class="fas fa-microscope"></i> Biographie & Domaine de Recherche</h4>
+          <p data-i18n-html="teachBio1">
             Docteure en Sciences Biologiques, le <strong>Dr. Sarra BENMOUMOU-HOSNI</strong> consacre ses travaux d'enseignement et de recherche à la modélisation mathématique du vivant, à la biostatistique expérimentale et à l'analyse de données biomédicales massives (omiques, métabolomique et transcriptomique).
           </p>
-          <p>
+          <p data-i18n="teachBio2">
             Elle s'investit particulièrement dans l'optimisation des plans d'expériences (DoE) en laboratoire et la validation de méthodes bioanalytiques selon les normes internationales (ICH, FDA, ARRIVE 2.0).
           </p>
         </div>
 
         <div class="teacher-bio-section">
-          <h4><i class="fas fa-lightbulb"></i> Philosophie Pédagogique du Cours</h4>
-          <blockquote class="teacher-quote">
+          <h4 data-i18n-html="teachPhilTitle"><i class="fas fa-lightbulb"></i> Philosophie Pédagogique du Cours</h4>
+          <blockquote class="teacher-quote" data-i18n="teachQuote">
             « La biostatistique ne doit plus être perçue comme un obstacle mathématique abstrait, mais comme la boussole incontournable du biologiste moderne. Mon objectif est d'éliminer la boîte noire informatique et de donner à chaque étudiant les clés méthodologiques pour concevoir des expériences robustes, reproductibles et publiables. »
           </blockquote>
-          <p>
+          <p data-i18n="teachPhilP">
             Ce cours a été pensé pour guider pas-à-pas les étudiants de Master en Biochimie, sans barrière informatique préalable, en remplaçant les calculs rébarbatifs manuels par l'automatisation intelligente sous Python et Jupyter, tout en conservant une rigueur d'interprétation biologique sans compromis.
           </p>
         </div>
@@ -1763,27 +1834,27 @@
         <div class="teacher-skills-grid">
           <div class="teacher-skill-item">
             <i class="fas fa-check-circle"></i>
-            <span>Plans Factoriels & ANOVA Avancée</span>
+            <span data-i18n="teachSkill1">Plans Factoriels & ANOVA Avancée</span>
           </div>
           <div class="teacher-skill-item">
             <i class="fas fa-check-circle"></i>
-            <span>Cinétique Enzymatique Non Linéaire (NLLS)</span>
+            <span data-i18n="teachSkill2">Cinétique Enzymatique Non Linéaire (NLLS)</span>
           </div>
           <div class="teacher-skill-item">
             <i class="fas fa-check-circle"></i>
-            <span>Analyse Multivariée (ACP & CAH Omique)</span>
+            <span data-i18n="teachSkill3">Analyse Multivariée (ACP & CAH Omique)</span>
           </div>
           <div class="teacher-skill-item">
             <i class="fas fa-check-circle"></i>
-            <span>Validation Analytique (LOD, LOQ, ICH Q2)</span>
+            <span data-i18n="teachSkill4">Validation Analytique (LOD, LOQ, ICH Q2)</span>
           </div>
           <div class="teacher-skill-item">
             <i class="fas fa-check-circle"></i>
-            <span>Programmation Scientifique Python / R</span>
+            <span data-i18n="teachSkill5">Programmation Scientifique Python / R</span>
           </div>
           <div class="teacher-skill-item">
             <i class="fas fa-check-circle"></i>
-            <span>Directives Éthiques 3R & ARRIVE 2.0</span>
+            <span data-i18n="teachSkill6">Directives Éthiques 3R & ARRIVE 2.0</span>
           </div>
         </div>
       </div>
@@ -1796,47 +1867,48 @@
   <footer class="footer">
     <div class="footer-container">
       <div class="footer-brand">
-        <div class="footer-brand-title">
+        <div class="footer-brand-title" data-i18n-html="footTitle">
           <i class="fas fa-dna"></i> Biostatistiques & Modélisation
         </div>
-        <p>Portail académique officiel d'enseignement supérieur de Master 2 en Biochimie Appliquée. Faculté des Sciences, Département de Biologie, Université M'Hamed Bougara de Boumerdès (UMBB).</p>
-        <p class="footer-subtext">Ressources complètes : Diapositives Beamer, Polycopiés de TD, Corrigés d'exercices, Notebooks interactifs Jupyter et Jeux de données réels.</p>
+        <p data-i18n="footDesc1">Portail académique officiel d'enseignement supérieur de Master 2 en Biochimie Appliquée. Faculté des Sciences, Département de Biologie, Université M'Hamed Bougara de Boumerdès (UMBB).</p>
+        <p class="footer-subtext" data-i18n="footDesc2">Ressources complètes (FR / EN) : Diapositives Beamer, Polycopiés de cours, Séries de TD, Notebooks interactifs Jupyter et Jeux de données réels.</p>
       </div>
 
       <div class="footer-links">
-        <h4>Navigation Rapide</h4>
+        <h4 data-i18n="footNavTitle">Navigation Rapide</h4>
         <ul>
-          <li><a href="#accueil"><i class="fas fa-chevron-right"></i> Accueil du Portail</a></li>
-          <li><a href="#programme"><i class="fas fa-chevron-right"></i> Programme & 3 Piliers</a></li>
-          <li><a href="#simulateur"><i class="fas fa-chevron-right"></i> Simulateur Interactif (Ch. 0)</a></li>
-          <li><a href="#telechargements"><i class="fas fa-chevron-right"></i> Hub de Téléchargement</a></li>
-          <li><a href="#guide-tp"><i class="fas fa-chevron-right"></i> Guide Pratique Python/Jupyter</a></li>
-          <li><a href="#galerie"><i class="fas fa-chevron-right"></i> Galerie des 13 Figures HD</a></li>
-          <li><a href="#enseignante"><i class="fas fa-chevron-right"></i> Profil de l'Enseignante</a></li>
+          <li><a href="#accueil" data-i18n-html="footNav1"><i class="fas fa-chevron-right"></i> Accueil du Portail</a></li>
+          <li><a href="#programme" data-i18n-html="footNav2"><i class="fas fa-chevron-right"></i> Programme & 3 Piliers</a></li>
+          <li><a href="#simulateur" data-i18n-html="footNav3"><i class="fas fa-chevron-right"></i> Simulateur Interactif (Ch. 0)</a></li>
+          <li><a href="#telechargements" data-i18n-html="footNav4"><i class="fas fa-chevron-right"></i> Hub de Téléchargement</a></li>
+          <li><a href="#guide-tp" data-i18n-html="footNav5"><i class="fas fa-chevron-right"></i> Guide Pratique Python/Jupyter</a></li>
+          <li><a href="#galerie" data-i18n-html="footNav6"><i class="fas fa-chevron-right"></i> Galerie des 13 Figures HD</a></li>
+          <li><a href="#enseignante" data-i18n-html="footNav7"><i class="fas fa-chevron-right"></i> Profil de l'Enseignante</a></li>
         </ul>
       </div>
 
       <div class="footer-links">
-        <h4>Enseignante Responsable</h4>
+        <h4 data-i18n="footRespTitle">Enseignante Responsable</h4>
         <ul>
           <li><strong>Dr. Sarra BENMOUMOU-HOSNI</strong></li>
-          <li>Enseignante-Chercheuse</li>
-          <li>Département de Biologie</li>
-          <li>Faculté des Sciences — UMBB</li>
-          <li>Boumerdès, Algérie</li>
-          <li>Année Universitaire 2026 — 2027</li>
+          <li data-i18n="footRespRole">Enseignante-Chercheuse</li>
+          <li data-i18n="footRespDept">Département de Biologie</li>
+          <li data-i18n="footRespFac">Faculté des Sciences — UMBB</li>
+          <li data-i18n="footRespCity">Boumerdès, Algérie</li>
+          <li data-i18n="footRespYear">Année Universitaire 2026 — 2027</li>
         </ul>
       </div>
     </div>
 
     <div class="footer-bottom">
-      <p>&copy; 2026 — 2027 Dr. Sarra BENMOUMOU-HOSNI • Université M'Hamed Bougara de Boumerdès. Tous droits réservés.</p>
-      <p>Module de Biostatistiques (Master 2 Biochimie Appliquée)</p>
+      <p data-i18n-html="footCopy">&copy; 2026 — 2027 Dr. Sarra BENMOUMOU-HOSNI • Université M'Hamed Bougara de Boumerdès. Tous droits réservés.</p>
+      <p data-i18n="footMod">Module de Biostatistiques (Master 2 Biochimie Appliquée)</p>
     </div>
   </footer>
 
   <!-- Scripts applicatifs -->
-  <script src="simulator.js?v=2.2"></script>
-  <script src="app.js?v=2.2"></script>
+  <script src="i18n.js?v=3.1"></script>
+  <script src="simulator.js?v=3.1"></script>
+  <script src="app.js?v=3.1"></script>
 </body>
 </html>

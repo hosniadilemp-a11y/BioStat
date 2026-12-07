@@ -1,0 +1,388 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../common/polycopie_style_en}
+
+\begin{document}
+
+\makepolycopieheader{Nested (Hierarchical) Analysis of Variance}{Nested Factors \& Fighting Pseudoreplication}{CHAPTER 2}
+
+\section{Introduction: Why Nested ANOVA?}
+
+In biological and biopharmaceutical research, experimental protocols very often exhibit an organization into \textbf{nested (hierarchical) levels}.
+
+\begin{warnbox}{The Danger of Pseudoreplication in the Laboratory}
+Consider the following experiment: a Master's student wants to test two culture media on monoclonal antibody production. He inoculates \textbf{a single culture flask} with Medium 1 and \textbf{a single flask} with Medium 2. At the end of culture, he collects \textbf{10 aliquots of $100\,\mu\text{L}$} from each flask and assays them by spectrophotometry.
+\begin{itemize}[leftmargin=*, label=\faTimes]
+  \item The student feeds his $2 \times 10 = 20$ values into statistical software and obtains a triumphant Student's $t$-test with $p < 0.001$.
+  \item \textbf{This is a severe methodological error!} The student confused $n=10$ technical measurements with 10 biological replicates. In reality, the biological sample size is \textbf{$N = 1$ flask per condition}.
+  \item If Flask 1 produced more than Flask 2, this could be due to the medium, but also to minor contamination, a local temperature difference in the incubator, or poor oxygenation. \textbf{The medium effect is completely confounded with the flask effect!}
+\end{itemize}
+This error is called \textbf{pseudoreplication}. \textbf{Nested ANOVA} is precisely the mathematical tool that rigorously handles these nested structures.
+\end{warnbox}
+
+\begin{conceptbox}{Crossed Factors ($A \times B$) vs Nested Factors ($B \subset A$)}
+To choose properly between crossed ANOVA (Chapter 1) and nested ANOVA (Chapter 2), ask a simple question: \textbf{``Does level 1 of Factor B have the exact same biological meaning under all levels of Factor A?''}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{p{7.5cm}p{7.5cm}}
+\toprule
+\textbf{Crossed Design ($A \times B$)} & \textbf{Hierarchical / Nested Design ($B \subset A$)} \\
+\midrule
+Every level of B is combined with every level of A. & Levels of B are \textbf{unique and distinct} for each level of A. \\
+\textbf{Example:} Factor A = Genotype (Healthy vs Diabetic), Factor B = Insulin dose ($0, 10, 50\,\text{nM}$). The $10\,\text{nM}$ dose is identical for both genotypes. & \textbf{Example:} Factor A = Bacterial strain (Strain 1 vs Strain 2), Factor B = Bioreactor tank (Tanks 1, 2, 3 under Strain 1; Tanks 4, 5, 6 under Strain 2). Tank 1 of Strain 1 has nothing to do with Tank 1 of Strain 2! \\
+\textbf{Test:} We test main effect A, main effect B, and the \textbf{Interaction $A \times B$}. & \textbf{Test:} An interaction has \textbf{no mathematical meaning}. We test main effect A and the \textbf{nested effect $B(A)$}. \\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+\end{conceptbox}
+
+\begin{figurebox}{Tree Architecture of a Nested Design ($B \subset A$)}
+\begin{center}
+\includegraphics[width=0.86\linewidth]{../../sources/figures_en/fig02_nested_design_tree.png}
+\end{center}
+\textbf{Analysis of the experimental nesting diagram:}
+\begin{itemize}[leftmargin=*, label=\faAngleRight]
+  \item \textbf{Level 1 (Main Factor A, fixed):} The two experimental conditions or strains ($A_1$ and $A_2$).
+  \item \textbf{Level 2 (Nested Factor B, random):} Independent biological units (bioreactors, animals, tanks). Note that tanks $B_1, B_2, B_3$ exist only under Strain 1, while tanks $B_4, B_5, B_6$ exist only under Strain 2. \textbf{No crossing is possible}.
+  \item \textbf{Level 3 (Subsamples / Aliquots):} Technical replicates within each tank ($R_1, R_2, R_3$). They measure only instrumental precision (measurement error).
+  \item \textbf{Why test $A$ against $B(A)$?} Variability between strain means ($\bar{x}_{1\cdot\cdot}$ and $\bar{x}_{2\cdot\cdot}$) must exceed random biological fluctuations from one tank to another within the same strain ($MS_{B(A)}$). Comparing $MS_A$ to pipetting error $MS_R$ would risk declaring a strain superior when it is merely a non-reproducible tank effect.
+\end{itemize}
+\end{figurebox}
+
+\section{Nested Linear Model \& Variance Partitioning}
+
+\subsection{Model Equation}
+For a balanced two-level nested design:
+\begin{itemize}[leftmargin=*, label=\faAngleRight]
+  \item $a$ levels of Main Factor A ($i = 1, 2, \dots, a$).
+  \item $b$ subunits of Nested Factor B within each level of A ($j = 1, 2, \dots, b$).
+  \item $n$ technical replicates or aliquots per subunit ($k = 1, 2, \dots, n$).
+  \item Total number of measurements: $N = a \times b \times n$.
+\end{itemize}
+
+Each biological measurement $x_{ijk}$ is written as:
+\begin{equation*}
+x_{ijk} = \mu + \alpha_i + \beta_{j(i)} + \varepsilon_{ijk}
+\end{equation*}
+where:
+\begin{itemize}[leftmargin=*, label=\faCircle]
+  \item $\mu$ is the grand reference mean.
+  \item $\alpha_i$ is the effect of Main Factor A ($\sum \alpha_i = 0$).
+  \item $\beta_{j(i)}$ is the effect of subunit $j$ nested within level $i$ of A.
+  \item $\varepsilon_{ijk} \sim \mathcal{N}(0, \sigma^2)$ is the random residual measurement error.
+\end{itemize}
+
+\subsection{Decomposition of Sums of Squares}
+The total variability $SS_T$ decomposes into three independent components:
+\begin{equation*}
+\mathbf{SS_T = SS_A + SS_{B(A)} + SS_R}
+\end{equation*}
+
+\begin{enumerate}[leftmargin=*, label=\faCalculator\ \textbf{\arabic*.}]
+  \item \textbf{Main Factor Sum of Squares ($SS_A$):}
+  Variability among the means of the main factor levels:
+  \begin{equation*}
+    SS_A = b \cdot n \sum_{i=1}^a (\bar{x}_{i\cdot\cdot} - \bar{X})^2 \quad \text{with} \quad df_A = a - 1
+  \end{equation*}
+  \item \textbf{Nested Factor Sum of Squares ($SS_{B(A)}$):}
+  Variability among subunits within the same level of A:
+  \begin{equation*}
+    SS_{B(A)} = n \sum_{i=1}^a \sum_{j=1}^b (\bar{x}_{ij\cdot} - \bar{x}_{i\cdot\cdot})^2 \quad \text{with} \quad df_{B(A)} = a(b - 1)
+  \end{equation*}
+  \item \textbf{Residual Sum of Squares ($SS_R$):}
+  Technical variability among replicates within each subunit:
+  \begin{equation*}
+    SS_R = \sum_{i=1}^a \sum_{j=1}^b \sum_{k=1}^n (x_{ijk} - \bar{x}_{ij\cdot})^2 \quad \text{with} \quad df_{\text{res}} = ab(n - 1)
+  \end{equation*}
+  \item \textbf{Total Sum of Squares ($SS_T$):}
+  \begin{equation*}
+    SS_T = \sum_{i=1}^a \sum_{j=1}^b \sum_{k=1}^n (x_{ijk} - \bar{X})^2 \quad \text{with} \quad df_{\text{total}} = N - 1
+  \end{equation*}
+\end{enumerate}
+
+\section{The Crucial Golden Rule of the $F$-Test in Nested ANOVA}
+
+\begin{warnbox}{Watch the Denominator of the $F$-Test for Main Factor A!}
+In standard ANOVA, one always divides by the residual mean square $MS_R$. \textbf{In nested ANOVA, doing so for the main factor is strictly forbidden!}
+\begin{itemize}[leftmargin=*, label=\faExclamationTriangle]
+  \item \textbf{To test Nested Factor B ($B \subset A$):}
+  \begin{equation*}
+    F_{B(A)} = \frac{MS_{B(A)}}{MS_R} \quad \text{with} \quad df = [a(b-1), \, ab(n-1)]
+  \end{equation*}
+  This tests whether tanks/animals differ significantly from one another relative to pipetting error.
+  \item \textbf{To test Main Factor A:}
+  \begin{equation*}
+    \mathbf{F_A = \frac{MS_A}{MS_{B(A)}}} \quad \text{\textbf{(and NOT }} \frac{MS_A}{MS_R} \text{\textbf{!)}} \quad \text{with} \quad df = [a-1, \, a(b-1)]
+  \end{equation*}
+  \textbf{Fundamental biological reason:} To prove that Factor A (e.g., Bacterial strain) is truly effective, its variability $MS_A$ must dominate the natural biological variability between tanks $MS_{B(A)}$, not merely the precision of the spectrophotometer $MS_R$! Dividing by $MS_R$ would artificially inflate $F$ and lead to false therapeutic or industrial claims.
+\end{itemize}
+\end{warnbox}
+
+\subsection{Nested ANOVA Summary Table}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Source of Variation} & \textbf{$df$} & \textbf{Sum of Squares} & \textbf{Mean Square ($MS$)} & \textbf{$F_{\text{obs}}$ Statistic} & \textbf{Critical Value ($\alpha=5\%$)} \\
+\midrule
+\textbf{Main Factor A} & $a - 1$ & $SS_A$ & $MS_A = \frac{SS_A}{a - 1}$ & $\mathbf{F_A = \frac{MS_A}{MS_{B(A)}}}$ & $F_{0.05}(a-1, \, a(b-1))$ \\[1.5mm]
+\textbf{Nested Factor B(A)} & $a(b - 1)$ & $SS_{B(A)}$ & $MS_{B(A)} = \frac{SS_{B(A)}}{a(b - 1)}$ & $\mathbf{F_{B(A)} = \frac{MS_{B(A)}}{MS_R}}$ & $F_{0.05}(a(b-1), \, ab(n-1))$ \\[1.5mm]
+\textbf{Residual (Technical)} & $ab(n - 1)$ & $SS_R$ & $MS_R = \frac{SS_R}{ab(n - 1)}$ & --- & --- \\
+\midrule
+\textbf{Total} & $N - 1$ & $SS_T$ & & & \\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+
+\subsection{Theoretical Justification: Expected Mean Squares $E(MS)$}
+
+Mixed-model theory rigorously establishes the mathematical expectations of the mean squares:
+\begin{align*}
+  E(MS_R) &= \sigma_R^2 \quad \text{(Pure variance of measurement instrument / pipetting)} \\[1mm]
+  E(MS_{B(A)}) &= \sigma_R^2 + n \cdot \sigma_{B(A)}^2 \quad \text{(Technical variance} + n \times \text{Between-tank biological variance)} \\[1mm]
+  E(MS_A) &= \sigma_R^2 + n \cdot \sigma_{B(A)}^2 + b \cdot n \cdot \frac{\sum \alpha_i^2}{a - 1} \quad \text{(Residual, tank, and strain effect components)}
+\end{align*}
+
+\begin{conceptbox}{Proof of the Denominator for $F_A$}
+Under the null hypothesis of no main factor effect ($H_0 : \alpha_1 = \dots = \alpha_a = 0$):
+\begin{equation*}
+  E(MS_A) = \sigma_R^2 + n \cdot \sigma_{B(A)}^2 = E(MS_{B(A)})
+\end{equation*}
+The ratio $\frac{MS_A}{MS_{B(A)}}$ is therefore centered around 1 and strictly follows Fisher's distribution $\mathcal{F}(a-1, \, a(b-1))$.\\
+If an experimenter mistakenly divides $MS_A$ by $MS_R$, the ratio under $H_0$ becomes:
+\begin{equation*}
+  \frac{E(MS_A)}{E(MS_R)} = \frac{\sigma_R^2 + n \sigma_{B(A)}^2}{\sigma_R^2} = 1 + n \frac{\sigma_{B(A)}^2}{\sigma_R^2} > 1
+\end{equation*}
+The $F$-test becomes artificially inflated whenever biological variability exists among tanks ($\sigma_{B(A)}^2 > 0$), causing an uncontrolled surge in false positives!
+\end{conceptbox}
+
+\begin{biobox}{Variance Component Decomposition \& Quality Control}
+Nested ANOVA quantitatively estimates each source of biological and technical variance:
+\begin{align*}
+  \hat{\sigma}_R^2 &= MS_R \quad \text{(Technical repeatability variance)} \\[1mm]
+  \hat{\sigma}_{B(A)}^2 &= \frac{MS_{B(A)} - MS_R}{n} \quad \text{(Net between-tank biological variance)}
+\end{align*}
+The proportion of variance attributable to fermentation fluctuations (tanks) out of total uncontrolled variance is:
+\begin{equation*}
+  \% \text{ Biological Variance} = \frac{\hat{\sigma}_{B(A)}^2}{\hat{\sigma}_{B(A)}^2 + \hat{\sigma}_R^2} \times 100
+\end{equation*}
+If this fraction exceeds $50\%$, the biologist should prioritize standardizing aeration and temperature across tanks rather than purchasing a more precise microplate reader.
+\end{biobox}
+
+\section{Worked Numerical Example: Bioproduction in Bioreactors}
+
+\paragraph{Biological Problem:}
+A bioengineering team optimizes the production yield of a therapeutic recombinant protein (in g/L of fermentation supernatant):
+\begin{itemize}[leftmargin=*, label=\faCheck]
+  \item \textbf{Main Factor A (Expression Strain):} $a = 2$ strains tested: Wild-Type Strain ($A_1$) vs CRISPR-Modified Strain ($A_2$).
+  \item \textbf{Nested Factor B (Bioreactors / Tanks):} For each strain, $b = 3$ independent culture tanks are run in parallel (Tanks 1, 2, 3 under Strain 1; Tanks 4, 5, 6 under Strain 2).
+  \item \textbf{Technical assay replicates:} Within each tank, $n = 3$ independent aliquots are collected and quantified by HPLC ($N = 2 \times 3 \times 3 = 18$ assays in total).
+\end{itemize}
+
+\begin{stepbox}{Raw Data Table \& Tank Means ($n=3$)}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Strain (Factor A)} & \textbf{Bioreactor 1} & \textbf{Bioreactor 2} & \textbf{Bioreactor 3} & \textbf{Strain Mean ($\bar{x}_{i\cdot\cdot}$)} \\
+\midrule
+\textbf{Wild-Type Strain ($A_1$)} & 10, 12, 11 $\implies \mathbf{11.0}$ & 11, 13, 12 $\implies \mathbf{12.0}$ & 9, 11, 10 $\implies \mathbf{10.0}$ & $\bar{x}_{1\cdot\cdot} = \frac{11+12+10}{3} = \mathbf{11.0\,\text{g/L}}$ \\[1mm]
+\textbf{CRISPR Strain ($A_2$)} & 18, 20, 19 $\implies \mathbf{19.0}$ & 20, 22, 21 $\implies \mathbf{21.0}$ & 19, 21, 20 $\implies \mathbf{20.0}$ & $\bar{x}_{2\cdot\cdot} = \frac{19+21+20}{3} = \mathbf{20.0\,\text{g/L}}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+\end{stepbox}
+
+\begin{stepbox}{Step 1: Compute the Grand Mean ($\bar{X}$)}
+\begin{equation*}
+\bar{X} = \frac{11.0 + 20.0}{2} = \mathbf{15.5\,\text{g/L}}
+\end{equation*}
+\end{stepbox}
+
+\begin{stepbox}{Step 2: Sum of Squares for Main Factor (Strains -- $SS_A$)}
+$a = 2$, each strain totals $b \times n = 3 \times 3 = 9$ observations:
+\begin{align*}
+\text{Wild-Type Strain ($A_1$):} \quad & 9 \times (11.0 - 15.5)^2 = 9 \times (-4.5)^2 = 9 \times 20.25 = 182.25 \\
+\text{CRISPR Strain ($A_2$):} \quad & 9 \times (20.0 - 15.5)^2 = 9 \times (+4.5)^2 = 9 \times 20.25 = 182.25 \\[2mm]
+\mathbf{SS_A} &= 182.25 + 182.25 = \mathbf{364.5} \quad \text{with } df_A = a - 1 = 2 - 1 = \mathbf{1}
+\end{align*}
+\end{stepbox}
+
+\begin{stepbox}{Step 3: Sum of Squares for Nested Factor (Tanks -- $SS_{B(A)}$)}
+Each tank mean $\bar{x}_{ij\cdot}$ is compared to its own strain mean $\bar{x}_{i\cdot\cdot}$ (weighted by $n = 3$):
+\begin{align*}
+\text{Strain 1:} \quad & 3 \times \left[ (11.0 - 11.0)^2 + (12.0 - 11.0)^2 + (10.0 - 11.0)^2 \right] = 3 \times [0 + 1 + 1] = 6.0 \\[1mm]
+\text{Strain 2:} \quad & 3 \times \left[ (19.0 - 20.0)^2 + (21.0 - 20.0)^2 + (20.0 - 20.0)^2 \right] = 3 \times [1 + 1 + 0] = 6.0 \\[2mm]
+\mathbf{SS_{B(A)}} &= 6.0 + 6.0 = \mathbf{12.0} \quad \text{with } df_{B(A)} = a(b - 1) = 2 \times (3 - 1) = 2 \times 2 = \mathbf{4}
+\end{align*}
+\end{stepbox}
+
+\begin{stepbox}{Step 4: Residual Sum of Squares (Technical Error -- $SS_R$)}
+Within each of the 6 tanks, the 3 HPLC aliquots deviate around their tank mean:
+For each tank, the values are $(m-1, m+1, m) \implies (-1)^2 + (+1)^2 + 0^2 = 2.0$.
+Since there are 6 independent tanks:
+\begin{equation*}
+\mathbf{SS_R} = 6 \times 2.0 = \mathbf{12.0} \quad \text{with } df_{\text{res}} = ab(n - 1) = 2 \times 3 \times (3 - 1) = 6 \times 2 = \mathbf{12}
+\end{equation*}
+\textbf{Total sum check:} $SS_T = 364.5 + 12.0 + 12.0 = \mathbf{388.5}$ with $df_{\text{total}} = 18 - 1 = \mathbf{17}$.
+\end{stepbox}
+
+\begin{stepbox}{Step 5: Nested ANOVA Table \& $F_{\text{obs}}$ Calculations}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Source of Variation} & \textbf{$df$} & \textbf{$SS$} & \textbf{Mean Square ($MS$)} & \textbf{$F_{\text{obs}}$ Statistic} & \textbf{$F_{\text{crit}}(5\%)$} & \textbf{Decision} \\
+\midrule
+\textbf{Strains (Factor A)} & 1 & 364.5 & $MS_A = \frac{364.5}{1} = \mathbf{364.5}$ & $\mathbf{F_A = \frac{MS_A}{MS_{B(A)}} = \frac{364.5}{3.0} = 121.5}$ & $F_{0.05}(1, 4) = \mathbf{7.71}$ & $p < 0.001$ (Signif.) \\[2mm]
+\textbf{Tanks(Strains) ($B \subset A$)} & 4 & 12.0 & $MS_{B(A)} = \frac{12.0}{4} = \mathbf{3.0}$ & $\mathbf{F_{B(A)} = \frac{MS_{B(A)}}{MS_R} = \frac{3.0}{1.0} = 3.00}$ & $F_{0.05}(4, 12) = \mathbf{3.26}$ & $p = 0.063$ (Non-signif.) \\[2mm]
+\textbf{Residual (HPLC)} & 12 & 12.0 & $MS_R = \frac{12.0}{12} = \mathbf{1.0}$ & --- & --- & --- \\
+\midrule
+\textbf{Total} & 17 & 388.5 & & & & \\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+\end{stepbox}
+
+\begin{takeawaybox}{Decisions \& Written Biological Conclusions}
+\begin{enumerate}[leftmargin=*, label=\faCheckCircle\ \textbf{\arabic*.}]
+  \item \textbf{Test of the Tank Effect [$F_{B(A)} = 3.00 < F_{\text{crit}}(4, 12) = 3.26$, $p = 0.063$]:}
+  Between-bioreactor variability is \textbf{not statistically significant at the 5\% threshold}. This confirms that the fermentation tanks are well calibrated and the bioprocess is highly reproducible.
+  \item \textbf{Test of the Strain Effect [$F_A = 121.5 \gg F_{\text{crit}}(1, 4) = 7.71$, $p < 0.001$]:}
+  Because $F_A$ was rigorously tested against between-tank variance ($MS_{B(A)} = 3.0$), we have formal mathematical proof that \textbf{the CRISPR Strain outperforms the Wild-Type Strain highly significantly}.
+  \item \textbf{Industrial impact:} The modified strain produces on average $\mathbf{20.0\,\text{g/L}}$ of protein versus only $\mathbf{11.0\,\text{g/L}}$ for the wild-type strain, a dramatic yield gain of \textbf{+81.8\%}, ready for pilot-scale industrial deployment without tank bias.
+\end{enumerate}
+\end{takeawaybox}
+
+\section{Practice Exercises with Detailed Solutions}
+
+\begin{exercicebox}{Exercise 1: Methodological Audit \& Pseudoreplication Diagnosis}
+Analyze the following two experimental protocols reported by laboratory interns:
+\begin{itemize}
+  \item \textbf{Protocol 1:} To evaluate a neuroprotective drug, a researcher treats $2$ rats with placebo and $2$ rats with the neuroprotector. After sacrifice, he cuts $5$ coronal brain sections per rat and counts viable neurons per section ($N = 2 \times 2 \times 5 = 20$ measurements). He claims his sample size is $N = 10$ sections per condition and runs a Student's $t$-test with $df = 18$.
+  \item \textbf{Protocol 2:} In an agronomic trial, a biologist compares $2$ types of biofertilizers ($a = 2$). For each fertilizer, she prepares $3$ independent greenhouse plots ($b = 3$). In each plot, she measures the yield of $4$ plants ($n = 4$, $N = 24$ plants). She analyzes the data using nested ANOVA.
+\end{itemize}
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Does Protocol 1 exhibit pseudoreplication? Why? What is the true number of biological replicates ($N$)?
+  \item How should the data from Protocol 1 be properly analyzed?
+  \item In Protocol 2, identify the main factor and the nested factor. Write the degrees of freedom for each source ($SS_A, SS_{B(A)}, SS_R, SS_T$).
+  \item Which $F$-ratio tests the significance of the biofertilizer?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{solutionbox}{Solution: Exercise 1}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Diagnosis of Protocol 1:}
+  \textbf{Yes, this is blatant pseudoreplication.} The 5 brain sections taken from the same animal are not independent individuals, but \textbf{technical replicates (histological aliquots)} of a single animal. The true biological sample size is \textbf{$N = 2$ rats per group} (dramatically underpowered sample size, $df = 2 + 2 - 2 = 2$).
+  \item \textbf{Methodological correction:}
+  Two rigorous options exist:
+  \begin{itemize}
+    \item Either average the 5 sections for each rat to obtain a single value per rat ($n=2$ per group).
+    \item Or apply a nested ANOVA (Sections nested within Rats) where treatment effect is tested against between-animal variance ($MS_{\text{Rats}}$); however, with only 2 rats per group, statistical power remains far too low ($df_{\text{denominator}} = 2(2-1) = 2$). The number of rats must be increased ($n \ge 6$).
+  \end{itemize}
+  \item \textbf{Analysis of Protocol 2:}
+  \begin{itemize}
+    \item Main Factor A = Biofertilizer ($a = 2$ levels).
+    \item Nested Factor B = Plots ($b = 3$ plots per fertilizer, $B \subset A$).
+    \item Technical replicates = Plants per plot ($n = 4$).
+    \item Degrees of freedom:
+    \begin{align*}
+      df_A &= a - 1 = 2 - 1 = \mathbf{1} \\
+      df_{B(A)} &= a(b - 1) = 2 \times (3 - 1) = \mathbf{4} \\
+      df_{\text{res}} &= ab(n - 1) = 2 \times 3 \times (4 - 1) = 6 \times 3 = \mathbf{18} \\
+      df_{\text{total}} &= N - 1 = 24 - 1 = \mathbf{23}
+    \end{align*}
+  \end{itemize}
+  \item \textbf{Valid test statistic:}
+  For the biofertilizer: $\mathbf{F_A = \frac{MS_A}{MS_{B(A)}}}$ compared against $F_{0.05}(1, 4) = \mathbf{7.71}$ (and NOT against $MS_R$!).
+\end{enumerate}
+\end{solutionbox}
+
+\begin{exercicebox}{Exercise 2: Complete Nested ANOVA (Production of a Recombinant Vaccine)}
+A biopharmaceutical laboratory compares two purification Processes for a recombinant vaccine (Main Factor A, $a = 2$: Standard Process $A_1$ vs Optimized Process $A_2$). For each process, $b = 2$ independent industrial Batches are produced ($B \subset A$). Within each batch, $n = 3$ vials are assayed by chromatography ($N = 2 \times 2 \times 3 = 12$ assays):
+\begin{itemize}
+  \item Process $A_1$, Batch 1: 11.0, 13.0, 12.0 $\implies \bar{x}_{11} = 12.0\,\mu\text{g/mL}$.
+  \item Process $A_1$, Batch 2: 9.0, 11.0, 10.0 $\implies \bar{x}_{12} = 10.0\,\mu\text{g/mL}$.
+  \item Process $A_2$, Batch 3: 19.0, 21.0, 20.0 $\implies \bar{x}_{21} = 20.0\,\mu\text{g/mL}$.
+  \item Process $A_2$, Batch 4: 17.0, 19.0, 18.0 $\implies \bar{x}_{22} = 18.0\,\mu\text{g/mL}$.
+\end{itemize}
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Calculate the process means $\bar{x}_{1\cdot\cdot}$, $\bar{x}_{2\cdot\cdot}$ and the grand mean $\bar{X}$.
+  \item Calculate $SS_A$, $SS_{B(A)}$, and $SS_R$.
+  \item Complete the nested ANOVA table and determine $F_A$ and $F_{B(A)}$.
+  \item At $\alpha = 5\%$ with $F_{\text{crit}}(1, 2) = 18.51$ and $F_{\text{crit}}(2, 8) = 4.46$, draw conclusions for the process and for the batches.
+\end{enumerate}
+\end{exercicebox}
+
+\begin{solutionbox}{Solution: Exercise 2}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Means:}
+  $\bar{x}_{1\cdot\cdot} = \frac{12.0 + 10.0}{2} = 11.0\,\mu\text{g/mL}$; $\bar{x}_{2\cdot\cdot} = \frac{20.0 + 18.0}{2} = 19.0\,\mu\text{g/mL}$.\\
+  Grand mean: $\bar{X} = \frac{11.0 + 19.0}{2} = \mathbf{15.0\,\mu\text{g/mL}}$.
+  \item \textbf{Sums of squares:}
+  \begin{align*}
+    SS_A &= b \cdot n \times \left[ (11.0 - 15.0)^2 + (19.0 - 15.0)^2 \right] \\
+    &= 6 \times [(-4)^2 + (+4)^2] = 6 \times 32 = \mathbf{192.0} \quad (df = 1) \\
+    SS_{B(A)} &= n \times \sum \left[ (\bar{x}_{ij} - \bar{x}_i)^2 \right] \\
+    &= 3 \times \left[ (12-11)^2 + (10-11)^2 + (20-19)^2 + (18-19)^2 \right] \\
+    &= 3 \times [1 + 1 + 1 + 1] = 3 \times 4 = \mathbf{12.0} \quad (df = 2(2-1) = 2) \\
+    SS_R &= 4 \text{ batches} \times [(-1)^2 + (+1)^2 + 0^2] = 4 \times 2 = \mathbf{8.0} \quad (df = 8) \\
+    SS_T &= 192.0 + 12.0 + 8.0 = \mathbf{212.0} \quad (df = 12 - 1 = 11)
+  \end{align*}
+  \item \textbf{Nested ANOVA Table:}
+  \begin{center}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{lcccccc}
+  \toprule
+  \textbf{Source} & \textbf{$df$} & \textbf{$SS$} & \textbf{Mean Square ($MS$)} & \textbf{$F_{\text{obs}}$} & \textbf{$F_{\text{crit}}(5\%)$} & \textbf{Decision} \\
+  \midrule
+  \textbf{Process (A)} & 1 & 192.0 & $MS_A = \frac{192.0}{1} = 192.0$ & $F_A = \frac{MS_A}{MS_{B(A)}} = \frac{192.0}{6.0} = \mathbf{32.0}$ & $F_{0.05}(1, 2) = \mathbf{18.51}$ & Reject $H_0$ ($p < 0.05$) \\
+  \textbf{Batches(Process) ($B \subset A$)} & 2 & 12.0 & $MS_{B(A)} = \frac{12.0}{2} = 6.0$ & $F_{B(A)} = \frac{MS_{B(A)}}{MS_R} = \frac{6.0}{1.0} = \mathbf{6.0}$ & $F_{0.05}(2, 8) = \mathbf{4.46}$ & Reject $H_0$ ($p = 0.026$) \\
+  \textbf{Residual (Vials)} & 8 & 8.0 & $MS_R = \frac{8.0}{8} = 1.0$ & --- & --- & --- \\
+  \midrule
+  \textbf{Total} & 11 & 212.0 & & & & \\
+  \bottomrule
+  \end{tabular}%
+  }
+  \end{center}
+  \item \textbf{Biological \& Industrial Conclusions:}
+  \begin{itemize}
+    \item \textbf{Batch Effect [$F_{B(A)} = 6.0 > 4.46$, $p < 0.05$]:} There is significant batch-to-batch variability ($12.0$ vs $10.0$ in Process A; $20.0$ vs $18.0$ in Process B). Manufacturing conditions vary slightly from tank to tank.
+    \item \textbf{Process Effect [$F_A = 32.0 > 18.51$, $p = 0.030$]:} Even after accounting for this between-batch instability ($MS_{B(A)} = 6.0$), the Optimized Process produces significantly more antigen ($19.0\,\mu\text{g/mL}$ vs $11.0\,\mu\text{g/mL}$, a $+72.7\%$ gain). The process change is validated.
+  \end{itemize}
+\end{enumerate}
+\end{solutionbox}
+
+\section*{Appendix: Excerpt from the Fisher-Snedecor $F$-Table ($\alpha = 0.05$)}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{cccccccccc}
+\toprule
+\textbf{Denominator $df_2$} & \textbf{$df_1 = 1$} & \textbf{$df_1 = 2$} & \textbf{$df_1 = 3$} & \textbf{$df_1 = 4$} & \textbf{$df_1 = 5$} & \textbf{$df_1 = 6$} & \textbf{$df_1 = 8$} & \textbf{$df_1 = 12$} \\
+\midrule
+1 & 161.45 & 199.50 & 215.71 & 224.58 & 230.16 & 233.99 & 238.88 & 243.91 \\
+\rowcolor{BioTealLight}
+\textbf{2 (Process Test Ex. 2)} & \textbf{18.51} & 19.00 & 19.16 & 19.25 & 19.30 & 19.33 & 19.37 & 19.41 \\
+3 & 10.13 & 9.55 & 9.28 & 9.12 & 9.01 & 8.94 & 8.85 & 8.74 \\
+\rowcolor{BioTealLight}
+\textbf{4 (Strain Test Lecture)} & \textbf{7.71} & 6.94 & 6.59 & 6.39 & 6.26 & 6.16 & 6.04 & 5.91 \\
+5 & 6.61 & 5.79 & 5.41 & 5.19 & 5.05 & 4.95 & 4.82 & 4.68 \\
+6 & 5.99 & 5.14 & 4.76 & 4.53 & 4.39 & 4.28 & 4.15 & 4.00 \\
+\rowcolor{BioTealLight}
+\textbf{8 (Batch Test Ex. 2)} & 5.32 & \textbf{4.46} & 4.07 & 3.84 & 3.69 & 3.58 & 3.44 & 3.28 \\
+10 & 4.96 & 4.10 & 3.71 & 3.48 & 3.33 & 3.22 & 3.07 & 2.91 \\
+\rowcolor{BioTealLight}
+\textbf{12 (Tank Test Lecture)} & 4.75 & 3.89 & 3.49 & \textbf{3.26} & 3.11 & 3.00 & 2.85 & 2.69 \\
+20 & 4.35 & 3.49 & 3.10 & 2.87 & 2.71 & 2.60 & 2.45 & 2.28 \\
+$\infty$ & 3.84 & 3.00 & 2.60 & 2.37 & 2.21 & 2.10 & 1.94 & 1.75 \\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+
+\end{document}

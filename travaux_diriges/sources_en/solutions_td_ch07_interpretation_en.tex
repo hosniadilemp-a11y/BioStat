@@ -1,0 +1,109 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../common/td_style_en}
+
+\begin{document}
+
+\makeuniversityheader{Tutorial Solutions: Series 07}{Experimental Analysis Interpretation, DoE \& Best Practices}{\textcolor{BioTeal}{\textbf{DETAILED SOLUTIONS}}}
+
+\begin{solutionbox}{Exercise 1: Statistical Power Calculation ($1-\beta$) \& Sample Size Determination ($N$)}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Cohen's effect size ($d$):}
+  \begin{equation*}
+    d = \frac{|\mu_1 - \mu_2|}{s} = \frac{|8.5 - 6.5|}{2.0} = \frac{2.0}{2.0} = \mathbf{1.00}
+  \end{equation*}
+  According to Cohen's classification ($0.2$: small, $0.5$: moderate, $0.8$: large), $d = 1.00$ corresponds to a \textbf{large biological effect} (the difference between groups equals one full standard deviation of dispersion).
+
+  \item \textbf{Required number of animals per group ($n$):}
+  With two-tailed $\alpha = 0.05$ ($Z_{\alpha/2} = 1.960$) and $1 - \beta = 0.80$ ($Z_\beta = 0.842$):
+  \begin{equation*}
+    n = \frac{2 \cdot (1.960 + 0.842)^2}{1.00^2} = \frac{2 \cdot (2.802)^2}{1.00} = 2 \times 7.851 = 15.7 \approx \mathbf{16\text{ rats per group}}
+  \end{equation*}
+  At least \textbf{16 animals per group} (32 rats in total) are therefore required to have an 80\% chance of detecting this significant MDA reduction.
+
+  \item \textbf{Consequence of underpowering at $n = 3$:}
+  With $n = 3$ and $d = 1.0$, the non-centrality parameter is $\delta = d \sqrt{n/2} = 1.0 \times \sqrt{1.5} \approx 1.22$. True statistical power drops below \textbf{$20\%$}.
+  \par There is more than a 4-in-5 chance ($> 80\%$) of falsely concluding that the treatment has no effect (Type II error / false negative), wasting animals and research time needlessly.
+
+  \item \textbf{The Winner's Curse:}
+  In an underpowered study (20\% power), a difference can only cross the $p < 0.05$ threshold if, purely by sampling luck, the observed sample difference is much larger than the true population difference. The published effect is thus systematically \textbf{exaggerated by 2- to 4-fold} compared to biological reality. When other laboratories attempt to replicate the experiment with adequate sample sizes, the effect collapses (replication crisis).
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 2: Detecting Questionable Practices ($p$-hacking, HARKing, Early Stopping)}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{False-positive risk inflation ($\alpha_{\text{global}}$):}
+  \begin{equation*}
+    \alpha_{\text{global}} = 1 - (1 - 0.05)^{20} = 1 - (0.95)^{20} = 1 - 0.3585 = \mathbf{0.6415} \quad (\mathbf{64.15\%})
+  \end{equation*}
+  By testing 20 parameters without correction, there is \textbf{nearly a 2-in-3 chance} of finding at least one falsely significant variable ($p < 0.05$) out of pure random noise!
+
+  \item \textbf{HARKing (\textit{Hypothesizing After Results are Known}):}
+  Consists of presenting a fortuitous observation discovered during data exploration as if it were the result of a hypothesis formulated \textit{a priori}.
+  \par \textit{Danger:} This practice turns a random fluctuation into a false physiological theory. It misleads the scientific community, which may spend years trying to elucidate a non-existent molecular mechanism.
+
+  \item \textbf{Early stopping bias (\textit{Data Peeking}):}
+  Sequentially checking significance after each subject and halting the experiment as soon as $p < 0.05$ inflates the actual $\alpha$ risk from 5\% to over \textbf{25--30\%}. A $p$-value trajectory fluctuates randomly and will almost inevitably cross the $0.05$ threshold at some point.
+
+  \item \textbf{Adjustment for multiple testing:}
+  \begin{itemize}
+    \item \textbf{Bonferroni correction:} Very strict adjusted threshold $\alpha' = \frac{0.05}{20} = 0.0025$.
+    \item \textbf{Benjamini-Hochberg procedure (FDR):} Controls the \textit{False Discovery Rate}, the modern standard in metabolomics and omics transcriptomics.
+  \end{itemize}
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 3: Graphical Transparency \& Replacing ``Dynamite'' Barplots}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Why ban barplots (``dynamite plots''):}
+  A solid bar of height $\bar{x}$ with a $SD$ whisker hides the true distribution of the data. It conceals skewness, major outliers, and multimodal distributions. Moreover, it wastes ink representing the empty space between 0 and the bottom of the distribution instead of showing actual observations.
+
+  \item \textbf{Illustration of the two cases with $\bar{x} = 25, SD = 5$:}
+  \begin{itemize}
+    \item \textbf{Case 1 (Homogeneous):} Points are evenly distributed between 18 and 32. The mean faithfully summarizes the population.
+    \item \textbf{Case 2 (Bimodal):} Half the animals are at 15 (non-responders) and the other half are at 35 (complete responders). Not a single animal has a value near 25! The barplot presents a fictitious ``mean'' with no biological meaning, hiding a major medical discovery: the existence of two phenotypic subpopulations.
+  \end{itemize}
+
+  \item \textbf{Anatomy of a Tukey Boxplot:}
+  \begin{itemize}
+    \item \textbf{Central line:} The Median ($Q_2$, 50\textsuperscript{th} percentile).
+    \item \textbf{Box:} Bounded by the 1\textsuperscript{st} quartile ($Q_1$, bottom) and 3\textsuperscript{rd} quartile ($Q_3$, top); its height represents the interquartile range ($IQR$).
+    \item \textbf{Whiskers:} Extend to the most extreme data point within $1.5 \times IQR$.
+    \item \textbf{Isolated points:} Any value beyond $1.5 \times IQR$ is plotted individually as an outlier.
+  \end{itemize}
+
+  \item \textbf{Modern standard (Boxplot + Scatter/Jitter plot):}
+  Overlaying every individual experimental point (with slight random horizontal jitter to prevent overlap) allows reviewers to immediately verify sample size $N$, dispersion, and absence of artifacts.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 4: Compliance Audit with SAMPL \& ARRIVE 2.0 Guidelines}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Omissions under the SAMPL guidelines:}
+  \begin{enumerate}
+    \item No statistical test named (Student's $t$-test? ANOVA? Non-parametric test?).
+    \item No dispersion metric provided (neither Mean $\pm$ SD nor Median).
+    \item No indication of checking normality or homogeneity of variances.
+    \item Absence of an exact $p$-value (vague threshold ``$p < 0.05$'' without confidence interval or effect size).
+  \end{enumerate}
+
+  \item \textbf{Omissions under the ARRIVE 2.0 guidelines:}
+  \begin{itemize}
+    \item No specification of animal sample size ($N$ per group omitted).
+    \item Randomization method not described (simple random draw? block randomization?).
+    \item No mention of blinding during injections and measurements.
+    \item No ethical justification of sample size calculation under the 3Rs rule.
+  \end{itemize}
+
+  \item \textbf{Need for exact $p$-value and effect size:}
+  The notation $p < 0.05$ hides the strength of evidence ($p = 0.049$ is marginal, whereas $p = 0.0002$ is highly conclusive). Furthermore, with a massive sample size, a tiny effect with no biological relevance can yield ``$p < 0.05$''. Only the effect size and its 95\% confidence interval allow assessing genuine therapeutic impact.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 5: Writing a ``Statistical Analysis'' Paragraph for a Thesis}
+\begin{tcolorbox}[colback=BioNavyLight, colframe=BioNavy, title={\faEdit\quad Model Paragraph Compliant with International Standards}, width=\linewidth, boxrule=0.8pt]
+\small
+\textit{``Quantitative data are presented as Mean $\pm$ Standard Deviation ($SD$) for $N = 6$ independent biological replicates per group. Normality of distributions was confirmed using the Shapiro-Wilk test and homogeneity of variances via Levene's test. Protein concentrations were determined by ordinary least squares (OLS) linear regression ($R^2 \ge 0.995$). The effects of genetic status, antioxidant treatment, and their potential interaction on lipid peroxidation (MDA) were evaluated by a balanced two-way crossed analysis of variance (ANOVA). When a statistically significant effect or interaction was detected, multiple pairwise comparisons among group means were performed using Tukey's HSD post-hoc test while controlling the family-wise error rate at 5\%. Unsupervised exploration of the metabolomic profile was conducted via standardized Principal Component Analysis (PCA) on centered and scaled data ($Z$-scores). Differences were considered statistically significant for a two-tailed $p < 0.05$. All biostatistical analyses and graphical representations (boxplots overlaid with individual data points) were executed in Python 3.11 using the SciPy (v1.11), Statsmodels (v0.14), Scikit-Learn (v1.3), and Seaborn (v0.13) libraries.''}
+\end{tcolorbox}
+\end{solutionbox}
+
+\end{document}

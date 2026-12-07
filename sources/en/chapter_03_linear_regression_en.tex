@@ -1,0 +1,909 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{../common/beamer_theme_bio_en}
+\graphicspath{{../figures_en/}}
+
+\title{\textbf{Applied Biostatistics \& Modeling of Living Systems}}
+\subtitle{Chapter III: Correlation, Linear Regression \& Calibration Curves}
+\author{\textbf{Dr. Sarra BENMOUMOU-HOSNI (Ph.D.)}}
+\institute{
+  Faculty of Sciences --- Department of Biology\\
+  Master 2: Applied Biochemistry\\
+  \textbf{M'Hamed Bougara University of Boumerdes (UMBB)}
+}
+\date{Academic Year 2024 -- 2025}
+
+% Automatic transition slide between sections (Full screen without overflow)
+\AtBeginSection[]{
+  \begin{frame}[plain]
+    \vspace{2mm}
+    \begin{tcolorbox}[colback=BioNavy,coltext=white,boxrule=0pt,arc=2mm,left=6pt,right=6pt,top=3pt,bottom=3pt]
+      \centering\bfseries\normalsize Course Pedagogical Roadmap
+    \end{tcolorbox}
+    \vspace{1mm}
+    {\small\tableofcontents[currentsection, hideothersubsections]}
+  \end{frame}
+}
+
+\begin{document}
+
+% --- Slide 1: Title ---
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% --- Slide 2: General Outline ---
+\begin{frame}{Detailed Outline of Chapter III}
+  \begin{conceptbox}{1. Fundamental Theory \& Modeling}
+    \footnotesize
+    \textbf{Section 1:} Correlation vs. Regression: Conceptual Foundations\\
+    \textbf{Section 2:} Measures of Association: Pearson \& Spearman\\
+    \textbf{Section 3:} Simple Linear Model \& Ordinary Least Squares (OLS)\\
+    \textbf{Section 4:} Goodness-of-Fit, Variance \& ANOVA Table
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{2. Inference, Metrology \& Laboratory Diagnostics}
+    \footnotesize
+    \textbf{Section 5:} Statistical Inference on Parameters (\texorpdfstring{$\beta_0$ \& $\beta_1$}{Slope and Intercept})\\
+    \textbf{Section 6:} Inverse Prediction \& Assay of Unknown Samples (Mandel's Formula)\\
+    \textbf{Section 7:} Analytical Validation \& Regulatory Parameters (LOD, LOQ, ICH Q2R1)\\
+    \textbf{Section 8:} Residual Diagnostics, Model Limits \& Best Practices
+  \end{biobox}
+\end{frame}
+
+% ========================================================
+\section{Correlation vs. Regression: Conceptual Foundations}
+% ========================================================
+
+% --- Slide 3: Biological Problem ---
+\begin{frame}{The Biological Problem: Analytical Signal Transduction}
+  \begin{biobox}{From Measuring Instrument to Biological Quantity}
+    \footnotesize
+    In biochemistry, automated instruments never count molecules directly:
+    \begin{itemize}
+      \item The \textbf{spectrophotometer} measures light beam attenuation ($A_{595}$).
+      \item The \textbf{ELISA luminometer} detects enzymatic photon emission (RLU).
+      \item The \textbf{qPCR thermocycler} measures fluorescence amplification kinetics ($C_t$).
+    \end{itemize}
+  \end{biobox}
+  \vspace{1mm}
+  \begin{conceptbox}{The Vital Role of Laboratory Calibration}
+    \footnotesize
+    To convert this abstract physical signal into an actual molar or mass concentration ($\mu\text{g/mL}$), the biologist must:
+    \begin{enumerate}
+      \item Prepare a \textbf{standard curve} of known concentrations ($X$).
+      \item Measure the corresponding raw signal ($Y$) and establish the functional relationship: $Y = f(X) + \varepsilon$.
+      \item \textbf{Invert the relationship} to quantify unknown tissue extracts with controlled uncertainty.
+    \end{enumerate}
+  \end{conceptbox}
+\end{frame}
+
+% --- Slide 4: Concept 1: Correlation ---
+\begin{frame}{Concept 1: Bivariate Correlation (Symmetric Association)}
+  \begin{conceptbox}{Statistical Definition: An Undirected Association}
+    \footnotesize
+    \textbf{Correlation} quantifies the \textbf{strength} and \textbf{direction} of the linear association between two variables:
+    \begin{equation*}
+      \text{cor}(X,Y) = \text{cor}(Y,X) \quad \text{(Strictly symmetric role; neither variable explains the other)}
+    \end{equation*}
+    $X$ and $Y$ are two random variables varying jointly under multiple uncontrolled factors.
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Concrete Example in Medical Biochemistry}
+    \footnotesize
+    \textbf{Simultaneous assay of serum transaminases (AST and ALT):}
+    \begin{itemize}
+      \item In rats with $\text{CCl}_4$-induced toxic hepatitis, serum AST and ALT rise together.
+      \item AST does not cause ALT: both are released by hepatocyte membrane lysis.
+      \item $\implies$ Correlation measures this co-variation, but does not allow deducing one from the other via a causal law.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 5: Concept 2: Linear Regression ---
+\begin{frame}{Concept 2: Linear Regression (Asymmetric Functional Dependence)}
+  \begin{conceptbox}{Statistical Definition: A Directed Dependence Relationship}
+    \footnotesize
+    \textbf{Linear regression} models an \textbf{asymmetric} functional relationship:
+    \begin{equation*}
+      Y = f(X) + \varepsilon = \beta_0 + \beta_1 X + \varepsilon
+    \end{equation*}
+    \begin{itemize}
+      \item $X$ is the \textbf{explanatory variable}: fixed and controlled without error by the experimenter (weighed standard).
+      \item $Y$ is the \textbf{response variable}: measured on the instrument with random experimental dispersion $\varepsilon$.
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Application to Laboratory Protein Assay}
+    \footnotesize
+    \textbf{Bradford standard curve (BSA):}
+    \begin{itemize}
+      \item $X$ = known concentration of Bovine Serum Albumin ($2, 4, 6, 8, 10\,\mu\text{g/mL}$).
+      \item $Y$ = optical absorbance measured at $595\,\text{nm}$.
+      \item \textbf{Key objective:} Calibrate the instrument to \textbf{predict unknown concentration} from measured absorbance.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 6: Concept 3: Correlation != Causation Trap ---
+\begin{frame}{Concept 3: The Fundamental Trap: Correlation $\neq$ Causation!}
+  \begin{warnbox}{The Danger of Illusory Statistical Associations}
+    \footnotesize
+    A strong correlation ($r = 0.95$, $p < 10^{-6}$) \textbf{never proves a direct cause-and-effect link}:
+    \begin{itemize}
+      \item \textbf{Confounding factor (Confounder):} An unmeasured 3\textsuperscript{rd} variable simultaneously drives $X$ and $Y$.
+      \item Two cytokines may be co-secreted during the same reaction without direct dependence.
+    \end{itemize}
+  \end{warnbox}
+  \vspace{1mm}
+  \begin{biobox}{Concrete Clinical Case: Interleukin-6 (IL-6) and C-Reactive Protein (CRP)}
+    \footnotesize
+    \begin{itemize}
+      \item In sepsis, IL-6 and CRP exhibit a striking correlation ($r = 0.92$).
+      \item \textit{Biological reality:} Macrophage IL-6 stimulates hepatocyte CRP synthesis.
+      \item $\implies$ Only experimental inhibition (anti-IL-6 antibody) demonstrates the causal link!
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% ========================================================
+\section{Measures of Association: Pearson \& Spearman}
+% ========================================================
+
+% --- Slide 7: Running Dataset ---
+\begin{frame}{Running Dataset: The Bradford Calibration Curve ($A_{595}$)}
+  \begin{biobox}{Bovine Serum Albumin (BSA) Standard Curve}
+    \footnotesize
+    Coomassie Brilliant Blue G-250 spectrophotometric assay ($\lambda = 595\,\text{nm}$) against reagent blank:
+    \begin{center}
+      \resizebox{0.92\linewidth}{!}{
+      \begin{tabular}{lccccc}
+        \toprule
+        \textbf{Standard Tube ($i$)} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} \\
+        \midrule
+        BSA Concentration ($X_i$, $\mu\text{g/mL}$) & 2.0 & 4.0 & 6.0 & 8.0 & 10.0 \\
+        Absorbance at $595\,\text{nm}$ ($Y_i$)        & 0.125 & 0.245 & 0.380 & 0.495 & 0.635 \\
+        \bottomrule
+      \end{tabular}
+      }
+    \end{center}
+  \end{biobox}
+  \vspace{1mm}
+  \begin{conceptbox}{Computed Elementary Sums ($n = 5$)}
+    \footnotesize
+    \begin{equation*}
+      \sum X_i = 30.0\,\mu\text{g/mL} \implies \bar{X} = 6.00\,\mu\text{g/mL}, \qquad \sum Y_i = 1.880\,\text{OD} \implies \bar{Y} = 0.376\,\text{OD}
+    \end{equation*}
+    \begin{equation*}
+      \sum X_i^2 = 220.00, \qquad \sum Y_i^2 = 0.86830, \qquad \sum X_i Y_i = 13.820
+    \end{equation*}
+  \end{conceptbox}
+\end{frame}
+
+% --- Slide 8: Concept 4: Cross-Products SPxy ---
+\begin{frame}{Concept 4: Sum of Cross-Products $SP_{xy}$ \& Covariance}
+  \begin{conceptbox}{Mathematical Formula for Covariation}
+    \footnotesize
+    The centered sum of cross-products measures the tendency of two quantities to vary together:
+    \begin{equation*}
+      SP_{xy} = \sum_{i=1}^n (X_i - \bar{X})(Y_i - \bar{Y}) = \sum_{i=1}^n X_i Y_i - \frac{(\sum X_i)(\sum Y_i)}{n}, \qquad \text{Cov}(X,Y) = \frac{SP_{xy}}{n - 1}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Step-by-Step Numerical Application (Bradford Curve)}
+    \footnotesize
+    \begin{equation*}
+      SP_{xy} = 13.820 - \frac{30.0 \times 1.880}{5} = 13.820 - \frac{56.400}{5} = 13.820 - 11.280 = \mathbf{+2.540}
+    \end{equation*}
+    \textbf{Biological meaning:}
+    The strictly positive sign ($+2.540$) confirms a synchronous rise in absorbance with protein mass in solution.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 9: Concept 5: Pearson r ---
+\begin{frame}{Concept 5: Pearson's Linear Correlation Coefficient ($r$)}
+  \begin{conceptbox}{Mathematical Formula: Unitless Normalized Covariance}
+    \footnotesize
+    Normalization of covariance by the product of sample standard deviations:
+    \begin{equation*}
+      r = \frac{SP_{xy}}{\sqrt{SS_{xx} \cdot SS_{yy}}} \quad \text{with } 
+      SS_{xx} = \sum X_i^2 - \frac{(\sum X_i)^2}{n}, \quad SS_{yy} = \sum Y_i^2 - \frac{(\sum Y_i)^2}{n}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Step-by-Step Numerical Application (Bradford Curve)}
+    \footnotesize
+    \begin{equation*}
+      SS_{xx} = 220.0 - \frac{30.0^2}{5} = \mathbf{40.00}, \qquad SS_{yy} = 0.86830 - \frac{1.880^2}{5} = \mathbf{0.16142}
+    \end{equation*}
+    \begin{equation*}
+      r = \frac{2.540}{\sqrt{40.00 \times 0.16142}} = \frac{2.540}{\sqrt{6.4568}} = \frac{2.540}{2.54102} = \mathbf{0.9996}
+    \end{equation*}
+    \textbf{Biological meaning:} $r \in [-1; +1]$. The value $r = +0.9996 \approx 1$ demonstrates a near-perfect positive linear association.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 10: Concept 6: Pearson Significance Test ---
+\begin{frame}{Concept 6: Statistical Significance Test for Pearson's $r$ ($t_{\text{obs}}$)}
+  \begin{conceptbox}{Hypotheses \& Student's $t$-Test Statistic}
+    \footnotesize
+    We test whether the population correlation $\rho$ differs significantly from 0:
+    \begin{equation*}
+      H_0 : \rho = 0 \quad \text{vs.} \quad H_1 : \rho \neq 0, \qquad t_{\text{obs}} = \frac{r \sqrt{n - 2}}{\sqrt{1 - r^2}} \sim \mathcal{T}(df = n - 2)
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Numerical Calculation ($n = 5, df = 3$)}
+    \footnotesize
+    \begin{equation*}
+      t_{\text{obs}} = \frac{0.9996 \times \sqrt{3}}{\sqrt{1 - (0.9996)^2}} = \frac{0.9996 \times 1.73205}{\sqrt{1 - 0.99920}} = \frac{1.73136}{\sqrt{0.00080}} = \frac{1.73136}{0.02828} = \mathbf{61.22}
+    \end{equation*}
+    At the strict $\alpha = 0.01$ level, the tabulated Student's value is $t_{\text{crit}}(3) = 5.841$.
+    \begin{itemize}
+      \item Since $t_{\text{obs}} = 61.22 \gg 5.841$, we reject $H_0$ with $p < 0.0001$.
+      \item $\implies$ The association between protein concentration and optical density is highly significant.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 11: Concept 7: Spearman ---
+\begin{frame}{Concept 7: Spearman's Non-Parametric Rank Coefficient ($\rho_s$)}
+  \begin{conceptbox}{Principle \& Rank-Based Mathematical Formula}
+    \footnotesize
+    Measures any \textbf{monotonic association} (continuous increase, even curved) without requiring normality:
+    \begin{equation*}
+      \rho_s = 1 - \frac{6 \sum_{i=1}^n d_i^2}{n(n^2 - 1)} \quad \text{with } d_i = \text{rank}(X_i) - \text{rank}(Y_i)
+    \end{equation*}
+    Completely robust to extreme outliers and moderate nonlinearities.
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Example in Hepatic Toxicology}
+    \footnotesize
+    \textbf{Liver fibrosis stage (METAVIR F0 to F4) vs. tissue MDA:}
+    \begin{itemize}
+      \item Histological stage is a discrete ordinal variable (F0, F1, F2, F3, F4).
+      \item Malondialdehyde (MDA) rises exponentially with tissue lesions.
+      \item Pearson fails due to exponential curvature, whereas Spearman yields $\rho_s = +0.89$ ($p < 0.01$).
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% ========================================================
+\section{Simple Linear Model \& Ordinary Least Squares (OLS)}
+% ========================================================
+
+% --- Slide 12: Concept 8: Model Equation ---
+\begin{frame}{Concept 8: Mathematical Equation of the Simple Linear Model}
+  \begin{conceptbox}{Universal Theoretical Formulation}
+    \footnotesize
+    Decomposition of each experimental point into a deterministic part and a stochastic fluctuation:
+    \begin{equation*}
+      Y_i = \beta_0 + \beta_1 X_i + \varepsilon_i \quad \text{with } \varepsilon_i \overset{\text{iid}}{\sim} \mathcal{N}(0, \sigma^2)
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Physical \& Biochemical Interpretation of Parameters}
+    \footnotesize
+    \begin{itemize}
+      \item $\beta_1$ = \textbf{Theoretical slope (Analytical sensitivity):} Signal gain per unit of biomolecule (Beer-Lambert law $\varepsilon \cdot l$).
+      \item $\beta_0$ = \textbf{Intercept (Blank signal):} Residual optical density in the absence of protein.
+      \item $\varepsilon_i$ = \textbf{Random measurement error:} Micropipetting imprecision, air bubbles, and detector noise.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 13: Concept 9: OLS Principle ---
+\begin{frame}{Concept 9: The Principle of Ordinary Least Squares (OLS)}
+  \begin{conceptbox}{Geometric Criterion of Vertical Optimization}
+    \footnotesize
+    Fit the line that \textbf{minimizes the sum of squared vertical deviations} (residuals) between observed points and the line:
+    \begin{equation*}
+      \min_{\beta_0, \beta_1} S(\beta_0, \beta_1) = \sum_{i=1}^n e_i^2 = \sum_{i=1}^n [Y_i - (\beta_0 + \beta_1 X_i)]^2
+    \end{equation*}
+    \textbf{Why minimize vertical distance rather than perpendicular distance?}
+    Because concentration $X$ is fixed without error by weighing; only the optical reading $Y$ carries experimental error.
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Setting Partial Derivatives to Zero (Normal Equations)}
+    \footnotesize
+    \begin{equation*}
+      \frac{\partial S}{\partial \beta_0} = 0 \implies \sum (Y_i - \beta_0 - \beta_1 X_i) = 0, \qquad \frac{\partial S}{\partial \beta_1} = 0 \implies \sum X_i (Y_i - \beta_0 - \beta_1 X_i) = 0
+    \end{equation*}
+    $\implies$ Exact algebraic solution yielding the unbiased estimators $\hat{\beta}_1$ and $\hat{\beta}_0$.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 14: Concept 10: Slope beta1 ---
+\begin{frame}{Concept 10: Estimation and Role of the Slope $\hat{\beta}_1$ (Sensitivity)}
+  \begin{conceptbox}{Slope Estimator Formula}
+    \footnotesize
+    Ratio of experimental covariance to the variance of the explanatory variable:
+    \begin{equation*}
+      \hat{\beta}_1 = \frac{SP_{xy}}{SS_{xx}} = \frac{\sum (X_i - \bar{X})(Y_i - \bar{Y})}{\sum (X_i - \bar{X})^2}, \qquad \text{Unit: } \frac{[\text{Unit of } Y]}{[\text{Unit of } X]} = \frac{\text{OD}}{\mu\text{g/mL}}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Numerical Calculation \& Analytical Meaning (Bradford Curve)}
+    \footnotesize
+    \begin{equation*}
+      \hat{\beta}_1 = \frac{2.540}{40.00} = \mathbf{0.0635\,\text{OD}/(\mu\text{g/mL})}
+    \end{equation*}
+    \textbf{Biochemical meaning:}
+    Each additional $1\,\mu\text{g/mL}$ of BSA induces an increase of $0.0635$ absorbance units at $595\,\text{nm}$.
+    The steeper the slope, the better the spectrophotometer resolves two closely spaced biological concentrations.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 15: Concept 11: Intercept beta0 ---
+\begin{frame}{Concept 11: Estimation and Role of the Intercept $\hat{\beta}_0$ (Blank)}
+  \begin{conceptbox}{Intercept Formula}
+    \footnotesize
+    Ensures the calibration line passes exactly through the centroid of the data $(\bar{X}, \bar{Y})$:
+    \begin{equation*}
+      \hat{\beta}_0 = \bar{Y} - \hat{\beta}_1 \bar{X} \quad \text{with } \bar{X} = 6.00\,\mu\text{g/mL} \text{ and } \bar{Y} = 0.376\,\text{OD}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Numerical Calculation \& Analytical Meaning (Bradford Curve)}
+    \footnotesize
+    \begin{equation*}
+      \hat{\beta}_0 = 0.376 - (0.0635 \times 6.00) = 0.376 - 0.381 = \mathbf{-0.005\,\text{OD}}
+    \end{equation*}
+    \textbf{Biochemical meaning:}
+    The value $\hat{\beta}_0 = -0.005\,\text{OD}$ is virtually zero.
+    This confirms an excellent ``spectrophotometric zero'' performed on the cuvette containing pure Bradford reagent without protein.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 16: Concept 12: Final Equation ---
+\begin{frame}{Concept 12: Final Calibration Equation \& Graphical Representation}
+  \begin{conceptbox}{Operational Predictive Equation of the Standard Curve}
+    \scriptsize
+    \begin{equation*}
+      \mathbf{\hat{Y}_i = 0.0635 \, X_i - 0.005} \quad (\text{Predicted absorbance at } 595\,\text{nm})
+    \end{equation*}
+    Comparison with observed points: for $X = 2.0 \implies \hat{Y} = 0.122$ ($0.125$ obs); for $X = 6.0 \implies \hat{Y} = 0.376$ ($0.380$ obs); for $X = 10.0 \implies \hat{Y} = 0.630$ ($0.635$ obs).
+  \end{conceptbox}
+  \vspace{0.5mm}
+  \begin{center}
+    \includegraphics[height=0.45\textheight]{../figures_en/fig03_bradford_calibration.png}
+  \end{center}
+\end{frame}
+
+% ========================================================
+\section{Goodness-of-Fit, Variance \& ANOVA Table}
+% ========================================================
+
+% --- Slide 17: Concept 13: Variance Decomposition ---
+\begin{frame}{Concept 13: Decomposition of the Sum of Squares ($SS$)}
+  \begin{conceptbox}{Fundamental Variability Partitioning Theorem}
+    \footnotesize
+    Total observed optical variability is split into explained and residual components:
+    \begin{equation*}
+      \mathbf{SS_{\text{tot}} = SS_{\text{reg}} + SS_{\text{res}}} \quad \text{with } 
+      SS_{\text{tot}} = SS_{yy} = \sum (Y_i - \bar{Y})^2, \quad SS_{\text{reg}} = \hat{\beta}_1 \cdot SP_{xy} = \frac{SP_{xy}^2}{SS_{xx}}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Step-by-Step Numerical Application (Bradford Curve)}
+    \footnotesize
+    \begin{equation*}
+      SS_{\text{tot}} = \mathbf{0.16142}, \qquad SS_{\text{reg}} = 0.0635 \times 2.540 = \mathbf{0.16129}
+    \end{equation*}
+    \begin{equation*}
+      SS_{\text{res}} = SS_{\text{tot}} - SS_{\text{reg}} = 0.16142 - 0.16129 = \mathbf{0.00013}
+    \end{equation*}
+    \textbf{Interpretation:} The residual component from pipetting imprecision ($0.00013$) is negligible compared to explained variability ($0.16129$).
+  \end{biobox}
+\end{frame}
+
+% --- Slide 18: Concept 14: Residual Variance ---
+\begin{frame}{Concept 14: Residual Variance $s_{y/x}^2$ \& Residual Standard Error $s_{y/x}$}
+  \begin{conceptbox}{Formulas for Inherent Experimental Dispersion}
+    \footnotesize
+    The unbiased estimator of the spectrophotometric reading error variance $\sigma^2$ is:
+    \begin{equation*}
+      s_{y/x}^2 = \frac{SS_{\text{res}}}{n - 2} = MS_{\text{res}}, \qquad s_{y/x} = \sqrt{s_{y/x}^2} \quad \text{($n-2$ df because 2 parameters estimated: $\beta_0, \beta_1$)}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Numerical Calculation (Bradford Curve)}
+    \footnotesize
+    \begin{equation*}
+      s_{y/x}^2 = \frac{0.00013}{5 - 2} = \frac{0.00013}{3} \approx \mathbf{0.0000433\,\text{OD}^2} \implies s_{y/x} = \sqrt{0.0000433} \approx \mathbf{0.00658\,\text{OD}}
+    \end{equation*}
+    {\scriptsize (Tutorial reference value with replicates: $s_{y/x}^2 = 0.000080 \implies s_{y/x} = 0.00894\,\text{OD}$)}\\
+    \textbf{Biological meaning:} Typical reading uncertainty on the spectrophotometer is roughly $0.007$ to $0.009$ absorbance units.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 19: Concept 15: ANOVA Table ---
+\begin{frame}{Concept 15: The Linear Regression ANOVA Table}
+  \begin{conceptbox}{Global Linearity Test of the Regression ($F_{\text{obs}}$)}
+    \footnotesize
+    We test $H_0 : \beta_1 = 0$ (no concentration effect) against $H_1 : \beta_1 \neq 0$ via the variance ratio:
+    \begin{equation*}
+      F_{\text{obs}} = \frac{MS_{\text{reg}}}{MS_{\text{res}}} \sim \mathcal{F}(1, n - 2)
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{center}
+    \resizebox{0.88\linewidth}{!}{
+    \begin{tabular}{lccccc}
+      \toprule
+      \textbf{Source of variation} & \textbf{Sum of Squares ($SS$)} & \textbf{df} & \textbf{Mean Square ($MS$)} & \textbf{$F_{\text{obs}}$} & \textbf{$p$-value} \\
+      \midrule
+      \textbf{Regression (Explained)} & $0.16129$ & $1$ & $0.16129$ & $\frac{0.16129}{0.0000433} \approx \mathbf{3725}$ & $< 10^{-5}$ \\
+      \textbf{Residual (Error)}       & $0.00013$ & $3$ & $0.0000433$ & --- & --- \\
+      \midrule
+      \textbf{Corrected Total}        & $\mathbf{0.16142}$ & $\mathbf{4}$ & --- & --- & --- \\
+      \bottomrule
+    \end{tabular}
+    }
+  \end{center}
+  \vspace{1mm}
+  \begin{takeawaybox}{Statistical Decision}
+    \scriptsize
+    Since $F_{\text{obs}} \approx 3725 \gg F_{\text{crit}}(1, 3; \alpha=0.001) = 34.12$, the linear model is valid with an overwhelming signal-to-noise ratio.
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 20: Concept 16: R2 and Standards ---
+\begin{frame}{Concept 16: Coefficient of Determination $R^2$ \& Quality Standards}
+  \begin{conceptbox}{Definition \& Formula for $R^2$}
+    \footnotesize
+    Proportion of variance in the optical response explained by the calibration line:
+    \begin{equation*}
+      R^2 = \frac{SS_{\text{reg}}}{SS_{\text{tot}}} = 1 - \frac{SS_{\text{res}}}{SS_{\text{tot}}} = r^2 = (0.9996)^2 = \mathbf{0.9992} \quad (\mathbf{99.92\%})
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Laboratory Accreditation Requirements (ISO 17025 / ICH Q2R1)}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{Exploratory basic research:} A threshold of $R^2 \ge 0.98$ is generally tolerated.
+      \item \textbf{Accredited bioanalytical assay laboratory:} Formal requirement $R^2 \ge 0.995$.
+      \item \textbf{Clinical biological diagnostics:} Strict requirement $R^2 \ge 0.998$.
+      \item $\implies$ With $R^2 = 0.9992 \ge 0.995$, the Bradford curve is officially validated to assay tissue extracts.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% ========================================================
+\section{Statistical Inference on Parameters (\texorpdfstring{$\beta_0$ \& $\beta_1$}{beta0 and beta1})}
+% ========================================================
+
+% --- Slide 21: Concept 17: SE(beta1) and CI ---
+\begin{frame}{Concept 17: Standard Error and Confidence Interval of Slope $\hat{\beta}_1$}
+  \begin{conceptbox}{Formulas for Uncertainty on Sensitivity}
+    \footnotesize
+    \begin{equation*}
+      SE(\hat{\beta}_1) = \frac{s_{y/x}}{\sqrt{SS_{xx}}}, \qquad \text{CI}_{95\%}(\beta_1) = \hat{\beta}_1 \pm t_{0.025, \, n-2} \cdot SE(\hat{\beta}_1)
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Step-by-Step Numerical Application ($s_{y/x} = 0.00894, \, t_{\text{crit}} = 3.182$)}
+    \footnotesize
+    \begin{equation*}
+      SE(\hat{\beta}_1) = \frac{0.00894}{\sqrt{40.00}} = \frac{0.00894}{6.3245} = \mathbf{0.001414\,\text{OD}/(\mu\text{g/mL})}
+    \end{equation*}
+    \begin{equation*}
+      \text{CI}_{95\%}(\beta_1) = 0.0635 \pm (3.182 \times 0.001414) = 0.0635 \pm 0.0045 = \mathbf{[0.0590 \,;\, 0.0680]\,\text{OD}/(\mu\text{g/mL})}
+    \end{equation*}
+    \textbf{Biological meaning:} The true sensitivity of the method lies with 95\% confidence between $0.059$ and $0.068$.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 22: Concept 18: Student t-test on Slope ---
+\begin{frame}{Concept 18: Student's $t$-Test on Slope ($H_0: \beta_1 = 0$) \& $F = t^2$ Equivalence}
+  \begin{conceptbox}{Student's Statistic \& Equivalence Theorem}
+    \footnotesize
+    We test whether sensitivity is statistically nonzero: $H_0 : \beta_1 = 0$ vs. $H_1 : \beta_1 \neq 0$.
+    \begin{equation*}
+      t_{\text{obs}} = \frac{\hat{\beta}_1 - 0}{SE(\hat{\beta}_1)} \sim \mathcal{T}(n - 2) \qquad \text{\textbf{Remarkable property: }} (t_{\text{slope}})^2 = F_{\text{ANOVA}}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Numerical Calculation (Bradford Curve)}
+    \footnotesize
+    \begin{equation*}
+      t_{\text{obs}} = \frac{0.0635}{0.001414} = \mathbf{44.91}, \qquad (44.91)^2 = 2017 \approx F_{\text{ANOVA}}
+    \end{equation*}
+    Since $t_{\text{obs}} = 44.91 \gg t_{\text{crit}}(3; \alpha=0.05) = 3.182$, $H_0$ is unambiguously rejected ($p < 10^{-4}$).
+    Measured absorbance is strongly tied to protein concentration.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 23: Concept 19: Student t-test on Intercept ---
+\begin{frame}{Concept 19: Standard Error of Intercept $\hat{\beta}_0$ \& Blank Test ($H_0: \beta_0 = 0$)}
+  \begin{conceptbox}{Standard Error Formula \& Reagent Blank Test}
+    \footnotesize
+    Uncertainty on $\hat{\beta}_0$ depends on the distance of the origin from the centroid $\bar{X}$:
+    \begin{equation*}
+      SE(\hat{\beta}_0) = s_{y/x} \sqrt{\frac{1}{n} + \frac{\bar{X}^2}{SS_{xx}}}, \qquad t_{\beta_0} = \frac{\hat{\beta}_0 - 0}{SE(\hat{\beta}_0)} \quad \text{to test } H_0 : \beta_0 = 0
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Step-by-Step Numerical Application (Bradford Curve)}
+    \footnotesize
+    \begin{equation*}
+      SE(\hat{\beta}_0) = 0.00894 \sqrt{\frac{1}{5} + \frac{6.00^2}{40.00}} = 0.00894 \sqrt{0.20 + 0.90} = 0.00894 \times \sqrt{1.10} = \mathbf{0.00938\,\text{OD}}
+    \end{equation*}
+    \begin{equation*}
+      t_{\beta_0} = \frac{-0.005 - 0}{0.00938} = \mathbf{-0.533}
+    \end{equation*}
+    Since $|-0.533| < t_{\text{crit}}(3) = 3.182$, \textbf{we fail to reject $H_0$}. Blank absorbance does not statistically differ from 0.
+  \end{biobox}
+\end{frame}
+
+% ========================================================
+\section{Inverse Prediction \& Assay of Unknown Samples}
+% ========================================================
+
+% --- Slide 24: Concept 20: Confidence Band of Mean Line ---
+\begin{frame}{Concept 20: Confidence Band of the Mean Line (Hourglass Effect)}
+  \begin{conceptbox}{Confidence Interval Formula for the Mean Response}
+    \footnotesize
+    For a given concentration $X_0$, the 95\% confidence interval of the true mean absorbance is:
+    \begin{equation*}
+      \text{CI}_{95\%}[\mathbb{E}(Y \mid X_0)] = \hat{Y}_0 \pm t_{\text{crit}} \cdot s_{y/x} \sqrt{\frac{1}{n} + \frac{(X_0 - \bar{X})^2}{SS_{xx}}}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Hourglass Phenomenon \& Laboratory Golden Rule}
+    \footnotesize
+    \begin{itemize}
+      \item At the centroid ($X_0 = \bar{X} = 6.0\,\mu\text{g/mL}$): the $(X_0 - \bar{X})^2$ term vanishes; uncertainty is minimal.
+      \item At the extremes ($X_0 = 2$ or $10\,\mu\text{g/mL}$): slope uncertainty amplifies $\implies$ the band flares into an hourglass.
+      \item \textbf{Golden rule:} Always dilute biological samples so their absorbance falls \textbf{near the middle of the curve}.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 25: Concept 21: Prediction Band for Single Future Observation ---
+\begin{frame}{Concept 21: Prediction Band for a Single Future Measurement}
+  \begin{conceptbox}{Prediction Formula for an Isolated Future Tube}
+    \footnotesize
+    To bracket the absorbance of a \textbf{single} standard tube prepared in a future assay:
+    \begin{equation*}
+      \text{PI}_{95\%}[Y_{\text{new}}] = \hat{Y}_0 \pm t \cdot s_{y/x} \sqrt{\mathbf{1} + \frac{1}{n} + \frac{(X_0 - \bar{X})^2}{SS_{xx}}}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Where Does the ``$+1$'' Come From and What Is Its Practical Use?}
+    \footnotesize
+    \begin{itemize}
+      \item The ``$+1$'' term under the radical accounts for the experimental variance of the future individual reading.
+      \item The prediction band is \textbf{much wider} than the confidence band of the mean line.
+      \item It acts as a quality-control tool: a standard point falling outside this band flags a pipetting error to be rejected.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 26: Concept 22: Inverse Prediction Unknown ---
+\begin{frame}{Concept 22: The Core Laboratory Problem: Inverse Prediction ($\hat{X}_0$)}
+  \begin{conceptbox}{Analytical Inversion Formula}
+    \footnotesize
+    In clinical practice, the unknown is the \textbf{concentration} $X_0$ associated with a measured absorbance $Y_0$:
+    \begin{equation*}
+      Y_0 = \hat{\beta}_0 + \hat{\beta}_1 \hat{X}_0 \implies \mathbf{\hat{X}_0 = \frac{Y_0 - \hat{\beta}_0}{\hat{\beta}_1}} \quad \text{(Never extrapolate outside the standard range)}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Concrete Case: Assay of a Rat Liver Lysate}
+    \footnotesize
+    Proteins are assayed in a rat liver homogenate diluted $1/100$:
+    \begin{itemize}
+      \item Spectrophotometer absorbance reading: $Y_0 = \mathbf{0.410\,\text{OD}}$.
+      \item Bradford calibration equation: $\hat{\beta}_1 = 0.0635$, $\hat{\beta}_0 = -0.005$.
+    \end{itemize}
+    \begin{equation*}
+      \hat{X}_0 = \frac{0.410 - (-0.005)}{0.0635} = \frac{0.415}{0.0635} = \mathbf{6.535\,\mu\text{g/mL}} \quad (\text{Concentration in diluted sample})
+    \end{equation*}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 27: Concept 23: Mandel's Error ---
+\begin{frame}{Concept 23: Standard Error of Inverse Prediction (Mandel's Formula)}
+  \begin{conceptbox}{Official Mandel / ISO 11095 Formula}
+    \footnotesize
+    For $m$ replicate readings of the unknown sample (here single reading $m = 1$):
+    \begin{equation*}
+      s_{\hat{x}_0} = \frac{s_{y/x}}{\hat{\beta}_1} \sqrt{\frac{1}{m} + \frac{1}{n} + \frac{(Y_0 - \bar{Y})^2}{\hat{\beta}_1^2 \cdot SS_{xx}}}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Step-by-Step Numerical Application (Liver Homogenate)}
+    \footnotesize
+    \begin{equation*}
+      \frac{s_{y/x}}{\hat{\beta}_1} = \frac{0.00894}{0.0635} = 0.1408, \qquad \text{Term under radical} = 1 + \frac{1}{5} + \frac{(0.410 - 0.376)^2}{(0.0635)^2 \times 40.00} = 1.20 + 0.0072 = 1.2072
+    \end{equation*}
+    \begin{equation*}
+      s_{\hat{x}_0} = 0.1408 \times \sqrt{1.2072} = 0.1408 \times 1.0987 = \mathbf{0.155\,\mu\text{g/mL}}
+    \end{equation*}
+    \textbf{Biochemical meaning:} The standard uncertainty on the estimated concentration is $\pm 0.155\,\mu\text{g/mL}$.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 28: Concept 24: 95% CI and Tissue Dilution ---
+\begin{frame}{Concept 24: 95\% Confidence Interval \& Tissue Dilution Factor}
+  \begin{conceptbox}{95\% Confidence Interval of the Measurement}
+    \footnotesize
+    \begin{equation*}
+      \text{CI}_{95\%}(X_0) = \hat{X}_0 \pm t_{0.025, \, n-2} \times s_{\hat{x}_0} = 6.535 \pm (3.182 \times 0.155) = 6.535 \pm 0.493 = \mathbf{[6.04 \,;\, 7.03]\,\mu\text{g/mL}}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Back-Calculation to Native Tissue (Dilution Factor 100)}
+    \footnotesize
+    Since the liver extract was diluted $1/100$ prior to spectrophotometry:
+    \begin{equation*}
+      C_{\text{liver}} = \hat{X}_0 \times 100 = 6.535 \times 100 = \mathbf{653.5\,\mu\text{g/mL}} = \mathbf{0.654\,\text{mg/mL}} \quad (\text{or g/L})
+    \end{equation*}
+    \textbf{Interval in native tissue:}
+    \begin{equation*}
+      \text{CI}_{95\%} = [6.04 \,;\, 7.03] \times 100 = \mathbf{[604 \,;\, 703]\,\mu\text{g/mL}} = \mathbf{[0.60 \,;\, 0.70]\,\text{mg/mL}}
+    \end{equation*}
+  \end{biobox}
+\end{frame}
+
+% ========================================================
+\section{Analytical Validation \& Regulatory Parameters (ICH Q2R1)}
+% ========================================================
+
+% --- Slide 29: Concept 25: LOD ---
+\begin{frame}{Concept 25: Limit of Detection (LOD)}
+  \begin{conceptbox}{Official Metrological Definition (ICH Q2B)}
+    \footnotesize
+    The lowest amount of biomolecule in a sample that can be \textbf{reliably distinguished from the blank}:
+    \begin{equation*}
+      \mathbf{\text{LOD} = \frac{3.3 \cdot s_{y/x}}{\hat{\beta}_1}} \quad \text{(The factor 3.3 corresponds to a 99\% confidence level)}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Numerical Application (Bradford Curve)}
+    \footnotesize
+    \begin{equation*}
+      \text{LOD} = \frac{3.3 \times 0.00894}{0.0635} = \frac{0.02950}{0.0635} = \mathbf{0.465\,\mu\text{g/mL}}
+    \end{equation*}
+    \textbf{Biological meaning:}
+    Below $0.46\,\mu\text{g/mL}$, the optical signal is indistinguishable from spectrophotometric background noise ($p > 0.01$).
+  \end{biobox}
+\end{frame}
+
+% --- Slide 30: Concept 26: LOQ ---
+\begin{frame}{Concept 26: Limit of Quantification (LOQ)}
+  \begin{conceptbox}{Official Metrological Definition (ICH Q2B)}
+    \footnotesize
+    The lowest amount of biomolecule that can be \textbf{quantitatively assayed} with acceptable precision ($CV < 15\%$) and accuracy:
+    \begin{equation*}
+      \mathbf{\text{LOQ} = \frac{10.0 \cdot s_{y/x}}{\hat{\beta}_1}} \quad \text{(Guarantees a signal-to-noise ratio of at least 10:1)}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Numerical Application (Bradford Curve)}
+    \footnotesize
+    \begin{equation*}
+      \text{LOQ} = \frac{10.0 \times 0.00894}{0.0635} = \frac{0.08940}{0.0635} = \mathbf{1.408\,\mu\text{g/mL}}
+    \end{equation*}
+    \textbf{Biological meaning:}
+    The LOQ ($1.41\,\mu\text{g/mL}$) defines the lower boundary of the valid quantification range.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 31: Concept 27: Decision Zones ---
+\begin{frame}{Concept 27: The Three Analytical Decision Zones in the Laboratory}
+  \begin{conceptbox}{The Regulatory Interpretation Triptych}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{Zone 1 ($C < \text{LOD} = 0.46\,\mu\text{g/mL}$):} \textit{Not detected}. Signal indistinguishable from background noise.
+      \item \textbf{Zone 2 ($\text{LOD} \le C < \text{LOQ} = 1.41\,\mu\text{g/mL}$):} \textit{Detected but not quantifiable}. Presence confirmed, but $CV > 20\%$.
+      \item \textbf{Zone 3 ($C \ge \text{LOQ} = 1.41\,\mu\text{g/mL}$):} \textit{Rigorous and validated quantification}.
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{warnbox}{Case Study: Sample Measured at $0.80\,\mu\text{g/mL}$}
+    \footnotesize
+    An endothelial cell extract yields a calculated concentration of $0.80\,\mu\text{g/mL}$.\\
+    \textbf{Can we report ``$0.80\,\mu\text{g/mL}$'' on the analytical report?}
+    \begin{itemize}
+      \item \textbf{NO!} Since $0.46 < 0.80 < 1.41$, the sample falls in Zone 2.
+      \item \textbf{Mandatory official wording:} ``\textit{Proteins detected, $< \text{LOQ}$ ($1.41\,\mu\text{g/mL}$)}'' or re-assay a more concentrated extract.
+    \end{itemize}
+  \end{warnbox}
+\end{frame}
+
+% ========================================================
+\section{Residual Diagnostics \& Model Limits}
+% ========================================================
+
+% --- Slide 32: Concept 28: Gauss-Markov Assumptions ---
+\begin{frame}{Concept 28: The 4 Fundamental Gauss-Markov Assumptions}
+  \begin{conceptbox}{Mathematical Conditions for Optimality (BLUE)}
+    \footnotesize
+    For OLS estimators to be the Best Linear Unbiased Estimators:
+    \begin{enumerate}
+      \item \textbf{Linearity \& Zero Mean:} $\mathbb{E}(\varepsilon_i) = 0 \implies$ The straight line is the true biological model.
+      \item \textbf{Homoscedasticity:} $\text{Var}(\varepsilon_i) = \sigma^2 = \text{constant} \implies$ Imprecision is uniform across all concentrations.
+      \item \textbf{Independence:} $\text{Cov}(\varepsilon_i, \varepsilon_j) = 0 \implies$ No carryover or contamination between tubes.
+      \item \textbf{Normality:} $\varepsilon_i \sim \mathcal{N}(0, \sigma^2) \implies$ Strictly validates $t$- and $F$-tests.
+    \end{enumerate}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Concrete Meaning at the Bench}
+    \footnotesize
+    Residual diagnostics verify visually and statistically that these 4 assumptions are not violated during the assay.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 33: Concept 29: Properties of Residuals ---
+\begin{frame}{Concept 29: Definition, Properties \& Zero Sum of Residuals ($e_i$)}
+  \begin{conceptbox}{Universal Algebraic Properties of Residuals}
+    \footnotesize
+    The ordinary residual $e_i$ represents the individual vertical gap between observation and line:
+    \begin{equation*}
+      e_i = Y_i - \hat{Y}_i = Y_i - (\hat{\beta}_0 + \hat{\beta}_1 X_i), \qquad \mathbf{\sum_{i=1}^n e_i = 0} \quad \text{and} \quad \mathbf{\sum_{i=1}^n e_i X_i = 0}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Residual Table for the Bradford Curve}
+    \footnotesize
+    \begin{itemize}
+      \item Tube 1 ($X=2$): $0.125 - 0.122 = \mathbf{+0.003}$ \quad $\vert$ \quad Tube 2 ($X=4$): $0.245 - 0.249 = \mathbf{-0.004}$
+      \item Tube 3 ($X=6$): $0.380 - 0.376 = \mathbf{+0.004}$ \quad $\vert$ \quad Tube 4 ($X=8$): $0.495 - 0.503 = \mathbf{-0.008}$
+      \item Tube 5 ($X=10$): $0.635 - 0.630 = \mathbf{+0.005}$
+    \end{itemize}
+    \textbf{Zero-sum check:}
+    $\sum e_i = +0.003 - 0.004 + 0.004 - 0.008 + 0.005 = \mathbf{0.000}$.
+  \end{biobox}
+\end{frame}
+
+% --- Slide 34: Concept 30: Linearity Diagnostic ---
+\begin{frame}{Concept 30: Graphical Diagnostic 1: Linearity \& Optical Saturation}
+  \begin{conceptbox}{Residuals vs. Fitted Values Plot ($e_i$ vs. $\hat{Y}_i$)}
+    \footnotesize
+    \textbf{Expected pattern:} A cloud of points scattered randomly and symmetrically around the zero line.
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{warnbox}{Detecting Deviation from Beer-Lambert Law (Inverted U-Shape)}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{Frequent biochemical pathology:} If residuals trace an ``inverted U'' parabola, the signal plateaus at high concentration.
+      \item \textbf{Physicochemical cause:} Optical saturation! Free Coomassie Blue dye is depleted in the presence of excess protein.
+      \item \textbf{Corrective action:} Truncate the curve at $8\,\mu\text{g/mL}$ or switch to nonlinear modeling (Chapter IV).
+    \end{itemize}
+  \end{warnbox}
+\end{frame}
+
+% --- Slide 35: Concept 31: Heteroscedasticity and WLS ---
+\begin{frame}{Concept 31: Graphical Diagnostic 2: Heteroscedasticity \& Weighted Regression (WLS)}
+  \begin{warnbox}{The Funnel Shape Trap}
+    \footnotesize
+    \begin{itemize}
+      \item If residual spread widens with concentration, homoscedasticity is violated.
+      \item \textbf{Laboratory origin:} Pipetting error and optical scatter scale proportionally with concentration ($CV \approx \text{const}$).
+      \item \textbf{Harmful consequence:} OLS gives excessive weight to high concentrations and distorts the slope near zero, ruining LOD accuracy!
+    \end{itemize}
+  \end{warnbox}
+  \vspace{1mm}
+  \begin{conceptbox}{The Methodological Solution: Weighted Least Squares (WLS)}
+    \footnotesize
+    Assign each standard level a weight $w_i$ inversely proportional to its variance:
+    \begin{equation*}
+      \min \sum_{i=1}^n w_i [Y_i - (\beta_0 + \beta_1 X_i)]^2 \quad \text{with } w_i = \frac{1}{s_i^2} \quad \text{or} \quad w_i = \frac{1}{X_i^2}
+    \end{equation*}
+    This weighting restores priority to low concentrations to secure the detection limit.
+  \end{conceptbox}
+\end{frame}
+
+% --- Slide 36: Concept 32: Normality Q-Q Plot ---
+\begin{frame}{Concept 32: Graphical Diagnostic 3: Residual Normality (Q-Q Plot)}
+  \begin{conceptbox}{Principle of the Quantile-Quantile Plot}
+    \scriptsize
+    Compares observed residual quantiles against theoretical quantiles of a standard normal $\mathcal{N}(0,1)$. Alignment along the identity diagonal confirms error normality and validates $t$-tests, $F$-tests, and Mandel intervals ($W > 0.90, p > 0.05$).
+  \end{conceptbox}
+  \vspace{0.5mm}
+  \begin{center}
+    \includegraphics[height=0.48\textheight]{../figures_en/fig03_residuals_diagnostics.png}
+  \end{center}
+\end{frame}
+
+% --- Slide 37: Concept 33: Outliers, Leverage, Cook's Distance ---
+\begin{frame}{Concept 33: Outliers, Leverage ($h_{ii}$) \& Cook's Distance}
+  \begin{conceptbox}{Distinguishing an Outlier from an Influential Point}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{Outlier (Aberrant residual):} Measurement with an abnormally large standardized residual ($|r_i| > 2$ or $> 3$).
+      \item \textbf{Leverage ($h_{ii}$):} Standard point located at the range extremes ($X_{\min}$ or $X_{\max}$), capable of tilting the line.
+      \item \textbf{Cook's Distance ($D_i$):} Measures overall impact of removing the point on calibration coefficients:
+      \begin{equation*}
+        D_i = \frac{e_i^2}{p \cdot s_{y/x}^2} \left(\frac{h_{ii}}{(1 - h_{ii})^2}\right) \quad (\text{Influential point if } D_i > 1)
+      \end{equation*}
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Practical Example: Air Bubble in Tube 5 ($10\,\mu\text{g/mL}$)}
+    \footnotesize
+    Tube 5 has high leverage. An air bubble creates a large residual $\implies D_5 > 1$: the line tilts and biases all assays!
+  \end{biobox}
+\end{frame}
+
+% --- Slide 38: Concept 34: Force Through Origin? ---
+\begin{frame}{Concept 34: Should the Line Be Forced Through the Origin ($\beta_0 = 0$)?}
+  \begin{warnbox}{The Simplistic Reasoning Trap}
+    \footnotesize
+    \textit{``Without protein, absorbance must be zero ($A = 0$), so I force the software to set $b = 0$''}.\\
+    \textbf{Why this practice is strongly discouraged in biochemistry:}
+    \begin{itemize}
+      \item If slight residual reagent coloration exists ($b \neq 0$), forcing $b=0$ \textbf{artificially pivots the line}.
+      \item Slope $a$ becomes \textbf{biased}, introducing systematic errors across all assayed samples.
+      \item The $R^2$ recomputed by spreadsheets becomes mathematically misleading (uncentered formula).
+    \end{itemize}
+  \end{warnbox}
+  \vspace{1mm}
+  \begin{takeawaybox}{Golden Rule of Best Practice}
+    \footnotesize
+    \begin{enumerate}
+      \item Always fit the full model $Y = ax + b$ with an intercept.
+      \item Test whether the intercept is statistically zero ($H_0 : \beta_0 = 0$).
+      \item Only constrain $b = 0$ if the test supports $H_0$ and the blank was properly subtracted beforehand.
+    \end{enumerate}
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 39: Concept 35: Deming and Passing-Bablok ---
+\begin{frame}{Concept 35: Error in Both Variables: Deming \& Passing-Bablok Regression}
+  \begin{conceptbox}{Major Limitation of OLS in Method Comparisons}
+    \footnotesize
+    OLS assumes $X$ is measured with zero error.
+    In clinical chemistry, when \textbf{comparing two assay methods} (e.g., Legacy analyzer $X$ vs. New HPLC kit $Y$):
+    \begin{itemize}
+      \item Both methods carry random experimental uncertainty!
+      \item OLS systematically underestimates the concordance slope (regression dilution / attenuation bias).
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{The Two Reference Methods in Clinical Biology}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{Deming Orthogonal Regression:} Minimizes oblique distances accounting for the error variance ratio $\lambda = \sigma_x^2 / \sigma_y^2$.
+      \item \textbf{Passing-Bablok Non-Parametric Regression:} Computes the median of all pairwise slopes between samples. Robust to non-normal distributions and outliers.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 40: Methodological Synthesis ---
+\begin{frame}{Synthesis: The Biochemist's Decision Algorithm}
+  \begin{conceptbox}{Phase 1: Calibration \& Standard Curve Diagnostics}
+    \footnotesize
+    \begin{itemize}
+      \item Prepare 5 to 7 standards in duplicates $\longrightarrow$ Compute $SP_{xy}, SS_{xx} \implies \hat{\beta}_1, \hat{\beta}_0$.
+      \item Check acceptance criteria: $R^2 \ge 0.995$ and significant $F_{\text{ANOVA}}$ ($p < 0.001$).
+      \item Diagnose residuals: zero sum $\sum e_i = 0$, absence of saturation (linearity), and homoscedasticity.
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Phase 2: Metrological Validation \& Reporting Unknown Results}
+    \footnotesize
+    \begin{itemize}
+      \item Compute regulatory thresholds: $\text{LOD} = \frac{3.3 \cdot s_{y/x}}{\hat{\beta}_1}$ and $\text{LOQ} = \frac{10.0 \cdot s_{y/x}}{\hat{\beta}_1}$.
+      \item If $Y_{\text{unknown}} < \text{LOQ}$: refuse to report a numerical concentration (state ``$< \text{LOQ}$'' or reconcentrate).
+      \item If $Y_{\text{unknown}} \ge \text{LOQ}$: estimate $\hat{X}_0$, compute $\text{CI}_{95\%}$ via Mandel's formula, and apply tissue dilution factor.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 41: Conclusion & Outlook ---
+\begin{frame}[plain]
+  \begin{center}
+    \vspace{1.5cm}
+    {\Huge\color{BioNavy}\textbf{End of Chapter III}}\\[0.6cm]
+    {\large\color{BioTeal}\textbf{Congratulations! You have mastered linear modeling and calibration.}}\\[1.0cm]
+    {\normalsize\textbf{Next step: What if the biological response is intrinsically curved?}}\\[0.3cm]
+    {\large\textbf{Chapter IV: Nonlinear Regression \& Enzyme Kinetics (Michaelis-Menten)}}\\[1.2cm]
+    \textbf{Dr. Sarra BENMOUMOU-HOSNI (Ph.D.)}\\
+    \small Faculty of Sciences --- Department of Biology\\
+    \textbf{M'Hamed Bougara University of Boumerdes (UMBB)}
+  \end{center}
+\end{frame}
+
+\end{document}

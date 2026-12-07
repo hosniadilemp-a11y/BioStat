@@ -1,0 +1,133 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../common/td_style_en}
+
+\begin{document}
+
+\makeuniversityheader{Tutorial Solutions: Series 04}{Nonlinear Regression in Biochemistry}{\textcolor{BioTeal}{\textbf{DETAILED SOLUTIONS}}}
+
+\begin{solutionbox}{Exercise 1: Michaelis-Menten Kinetics \& Lineweaver-Burk Distortion}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Hyperbolic Michaelis-Menten equation:}
+  \begin{equation*}
+    v = \frac{V_{max} \cdot [S]}{K_m + [S]}
+  \end{equation*}
+
+  \item \textbf{Lineweaver-Burk linearization (Double reciprocal):}
+  Taking the reciprocal of both sides:
+  \begin{equation*}
+    \frac{1}{v} = \frac{K_m + [S]}{V_{max} \cdot [S]} = \left(\frac{K_m}{V_{max}}\right) \cdot \frac{1}{[S]} + \frac{1}{V_{max}}
+  \end{equation*}
+  This is a straight line $Y = a X + b$ with $Y = 1/v$, $X = 1/[S]$, slope $a = K_m/V_{max}$, and intercept $b = 1/V_{max}$.
+
+  \item \textbf{Calculation of extreme double-reciprocal values:}
+  \begin{itemize}
+    \item At $[S] = 0.20\,\text{mM}$: $\frac{1}{[S]} = \frac{1}{0.20} = \mathbf{5.00\,\text{mM}^{-1}}$, and $\frac{1}{v} = \frac{1}{8.5} = \mathbf{0.1176\,\mu\text{mol}^{-1}\cdot\text{min}\cdot\text{mg}}$.
+    \item At $[S] = 10.00\,\text{mM}$: $\frac{1}{[S]} = \frac{1}{10.00} = \mathbf{0.10\,\text{mM}^{-1}}$, and $\frac{1}{v} = \frac{1}{39.5} = \mathbf{0.0253\,\mu\text{mol}^{-1}\cdot\text{min}\cdot\text{mg}}$.
+  \end{itemize}
+
+  \item \textbf{Error distortion \& Refutation of Lineweaver-Burk:}
+  The reciprocal transformation $1/v$ artificially compresses high-velocity points and disproportionately stretches low-velocity points:
+  \begin{itemize}
+    \item If $v = 8.5 \pm 1$ ($11.7\%$ relative error), $1/v$ ranges from $1/9.5 = 0.105$ to $1/7.5 = 0.133$ ($\Delta = 0.028$).
+    \item If $v = 39.5 \pm 1$ ($2.5\%$ relative error), $1/v$ ranges from $0.0247$ to $0.0260$ ($\Delta = 0.0013$).
+  \end{itemize}
+  Points at very low $[S]$ (the least precise experimentally in the laboratory) receive overwhelming visual and statistical leverage, severely biasing the slope and systematically overestimating $K_m$. Direct nonlinear least squares (NLLS) fitting preserves the original metric of $v$, ensuring homoscedasticity and rigorous error estimation.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 2: Direct Nonlinear Least Squares (NLLS) \& Levenberg-Marquardt}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Minimization criterion:}
+  The NLLS algorithm minimizes the raw residual sum of squares:
+  \begin{equation*}
+    \text{RSS}(V_{max}, K_m) = \sum_{i=1}^n \left( v_i - \frac{V_{max} [S]_i}{K_m + [S]_i} \right)^2
+  \end{equation*}
+
+  \item \textbf{Operation of the Levenberg-Marquardt (LM) algorithm:}
+  \begin{itemize}
+    \item \textbf{Far from the optimal solution:} The algorithm behaves like \textbf{steepest descent} (gradient descent), guaranteeing convergence even from rough initial parameter guesses.
+    \item \textbf{Near the minimum:} The algorithm automatically switches to the \textbf{Gauss-Newton} method, ensuring ultra-fast quadratic convergence toward the global minimum.
+  \end{itemize}
+
+  \item \textbf{95\% Confidence Interval for $K_m$:}
+  \begin{align*}
+    \text{CI}_{95\%}(K_m) &= \hat{K}_m \pm t_{0.05, \, 4} \times SE(K_m) \\
+    &= 0.842 \pm (2.776 \times 0.045) = 0.842 \pm 0.125 = \mathbf{[0.717, \, 0.967]\,\text{mM}}
+  \end{align*}
+
+  \item \textbf{Biochemical meaning of $K_m$:}
+  The Michaelis constant $K_m$ is the substrate concentration at which the initial velocity equals half the maximum velocity ($v = V_{max}/2$). It is inversely proportional to the apparent affinity of the enzyme for its substrate.
+  \par If a mutation shifts $K_m$ from $0.84\,\text{mM}$ to $5.20\,\text{mM}$, more than 6 times higher substrate concentration is required to reach the same saturation: this indicates a \textbf{massive loss of affinity} for the substrate.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 3: Allosteric Cooperativity \& Hill Modeling}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Interpretation of the Hill coefficient $n_H$:}
+  \begin{itemize}
+    \item $n_H > 1$ ($n_H = 2.85$): \textbf{Positive cooperativity}. Binding of a first substrate molecule to one protomer of PFK-1 induces a conformational transition that increases the affinity of the remaining binding sites.
+    \item $n_H = 1$: Complete absence of cooperativity (classical hyperbolic Michaelis-Menten kinetics).
+    \item $n_H < 1$: Negative cooperativity.
+  \end{itemize}
+
+  \item \textbf{Calculation of predicted velocities:}
+  \begin{itemize}
+    \item At $[S] = K_{0.5} = 1.80\,\text{mM}$: By definition, the velocity is half of $V_{max}$:
+    $v(1.80) = \frac{120 \times 1.80^{2.85}}{1.80^{2.85} + 1.80^{2.85}} = \frac{120}{2} = \mathbf{60.0\,\text{U/mg}}$.
+    \item At $[S] = 0.90\,\text{mM}$ (i.e., $0.5 \times K_{0.5}$):
+    $v(0.90) = \frac{120 \times 0.90^{2.85}}{1.80^{2.85} + 0.90^{2.85}} = \frac{120 \times 0.741}{5.340 + 0.741} = \frac{88.92}{6.081} = \mathbf{14.62\,\text{U/mg}}$.
+  \end{itemize}
+
+  \item \textbf{Role as an ultrasensitive biochemical switch:}
+  When substrate rises from $0.90\,\text{mM}$ to $1.80\,\text{mM}$ (only a 2-fold increase), velocity jumps from $14.6$ to $60.0\,\text{U/mg}$ (more than a 4-fold increase!). Under hyperbolic Michaelis-Menten kinetics, doubling $[S]$ would have increased velocity by only a factor of 1.5. This sigmoidal response enables rapid activation of glycolysis as soon as cellular energy charge drops.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 4: ELISA Immunoassay \& 4PL Model}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Median concentration without calculation:}
+  For $y = \frac{A + D}{2} = \frac{0.045 + 2.450}{2} = 1.2475\,\text{OD}$, the signal sits exactly at the inflection point. By definition of the 4PL model, this value corresponds to parameter $C = EC_{50}$:
+  The patient's concentration is therefore immediately: $\mathbf{x = 62.5\,\text{pg/mL}}$.
+
+  \item \textbf{Derivation of the inverse equation:}
+  \begin{align*}
+    y - D = \frac{A - D}{1 + (x/C)^B} &\implies 1 + \left(\frac{x}{C}\right)^B = \frac{A - D}{y - D} \\
+    &\implies \left(\frac{x}{C}\right)^B = \frac{A - D - (y - D)}{y - D} = \frac{A - y}{y - D} \\
+    &\implies \mathbf{x = C \cdot \left(\frac{A - y}{y - D}\right)^{1/B}}
+  \end{align*}
+
+  \item \textbf{Calculation for $y = 0.650\,\text{OD}$:}
+  \begin{align*}
+    x &= 62.5 \times \left( \frac{0.045 - 0.650}{0.650 - 2.450} \right)^{1/1.15} = 62.5 \times \left( \frac{-0.605}{-1.800} \right)^{0.8696} \\
+    &= 62.5 \times (0.3361)^{0.8696} = 62.5 \times 0.3872 = \mathbf{24.20\,\text{pg/mL}}
+  \end{align*}
+  This patient's serum IL-6 concentration is $\mathbf{24.2\,\text{pg/mL}}$.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 5: Model Selection using AICc and BIC}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Calculation of $\text{AICc}_1$ ($N = 18, p_1 = 2, \text{RSS}_1 = 4.250$):}
+  \begin{align*}
+    \text{AICc}_1 &= 18 \cdot \ln\left(\frac{4.250}{18}\right) + (2 \times 2) + \frac{2 \times 2 \times 3}{18 - 2 - 1} \\
+    &= 18 \times (-1.4435) + 4 + \frac{12}{15} = -25.983 + 4.800 = \mathbf{-21.18}
+  \end{align*}
+
+  \item \textbf{Calculation of $\text{AICc}_2$ ($N = 18, p_2 = 3, \text{RSS}_2 = 2.110$):}
+  \begin{align*}
+    \text{AICc}_2 &= 18 \cdot \ln\left(\frac{2.110}{18}\right) + (2 \times 3) + \frac{2 \times 3 \times 4}{18 - 3 - 1} \\
+    &= 18 \times (-2.1437) + 6 + \frac{24}{14} = -38.587 + 7.714 = \mathbf{-30.87}
+  \end{align*}
+
+  \item \textbf{Difference $\Delta\text{AICc}$ and model selection:}
+  \begin{equation*}
+    \Delta\text{AICc} = \text{AICc}_1 - \text{AICc}_2 = -21.18 - (-30.87) = \mathbf{+9.69}
+  \end{equation*}
+  A model with a lower AICc is superior. According to Burnham \& Anderson's empirical rule, $\Delta\text{AICc} > 7$ provides \textbf{virtually certain evidence in favor of Model 2} (Mixed / Allosteric Inhibition).
+
+  \item \textbf{Occam's Razor in AIC / BIC:}
+  Adding a free parameter always mathematically decreases the residual sum of squares $\text{RSS}$, even if it merely fits noise. The penalty term ($+2p$ in AIC, $+p \cdot \ln(N)$ in BIC) acts as a strict referee: for an extra parameter to be accepted, it must improve the biological fit far more than the cost imposed by the complexity penalty.
+\end{enumerate}
+\end{solutionbox}
+
+\end{document}

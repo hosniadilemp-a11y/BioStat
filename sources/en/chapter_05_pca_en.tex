@@ -1,0 +1,798 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{../common/beamer_theme_bio_en}
+\graphicspath{{../figures_en/}}
+
+\title{\textbf{Applied Biostatistics \& Biological Modeling}}
+\subtitle{Chapter V: Principal Component Analysis (PCA) \& Multivariate Profiling}
+\author{\textbf{Dr. Sarra BENMOUMOU-HOSNI (Ph.D.)}}
+\institute{
+  Faculty of Sciences --- Department of Biology\\
+  Master 2: Applied Biochemistry\\
+  \textbf{M'Hamed Bougara University of Boumerdes (UMBB)}
+}
+\date{Academic Year 2024 -- 2025}
+
+% Automatic section transition slide (full-screen without overflow)
+\AtBeginSection[]{
+  \begin{frame}[plain]
+    \vspace{2mm}
+    \begin{tcolorbox}[colback=BioNavy,coltext=white,boxrule=0pt,arc=2mm,left=6pt,right=6pt,top=3pt,bottom=3pt]
+      \centering\bfseries\normalsize Course Pedagogical Roadmap --- Chapter V
+    \end{tcolorbox}
+    \vspace{1mm}
+    {\small\tableofcontents[currentsection, hideothersubsections]}
+  \end{frame}
+}
+
+\begin{document}
+
+% --- Slide 1: Title ---
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% --- Slide 2: General Outline ---
+\begin{frame}{Chapter V Detailed Outline}
+  \begin{conceptbox}{1. Foundations \& 2D $\to$ 1D Geometric Demonstration}
+    \footnotesize
+    \textbf{Section 1:} The Omics Era \& The Need for Dimensionality Reduction\\
+    \textbf{Section 2:} Running Mouse Example: 2D Linear Redundancy\\
+    \textbf{Section 3:} Geometry of PCA: Axis Rotation \& Reduction to 1D
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{2. Algebra, Factorial Spaces \& Multivariate Diagnostics}
+    \footnotesize
+    \textbf{Section 4:} Matrix Algebra: Correlation Matrix $R$, Eigenvalues \& Kaiser Scree Plot\\
+    \textbf{Section 5:} Variable Space: Correlation Circle, $\cos^2$ \& Contributions\\
+    \textbf{Section 6:} Individual Space: Factorial Score Plot\\
+    \textbf{Section 7:} Methodological Pitfalls, Biomarker Selection \& Synthesis
+  \end{biobox}
+\end{frame}
+
+% ========================================================
+\section{The Omics Era \& The Need for Dimensionality Reduction}
+% ========================================================
+
+% --- Slide 3: High Dimensionality Challenge ---
+\begin{frame}{The Omics Challenge: The Explosion of High Dimensionality}
+  \begin{biobox}{The Modern Experimental Matrix ($n \times p$)}
+    \footnotesize
+    In medical biochemistry, mass spectrometry, metabolomics, and transcriptomics:
+    \begin{itemize}
+      \item $n$ biological samples (rows: mice, patients, tissue lysates).
+      \item $p$ simultaneously quantified biomarkers (columns: metabolites, lipids, transaminases, cytokines).
+      \item A single LC-MS/MS run simultaneously quantifies 40 to 300 metabolites from a single drop of plasma!
+    \end{itemize}
+  \end{biobox}
+  \vspace{1mm}
+  \begin{warnbox}{Why Does the Classical Univariate Approach Fail?}
+    \footnotesize
+    \begin{itemize}
+      \item Testing all 40 metabolites one by one (40 separate $t$-tests or ANOVAs) inflates the family-wise Type I error rate $\alpha$ (false positives).
+      \item Even worse: it \textbf{completely ignores biological correlations} among molecules belonging to the same metabolic pathway!
+    \end{itemize}
+  \end{warnbox}
+\end{frame}
+
+% --- Slide 4: Fundamental Mission of PCA ---
+\begin{frame}{The Core Mission of PCA: Unsupervised Dimensionality Reduction}
+  \begin{conceptbox}{Statistical Definition: Compressing Without Losing the Essentials}
+    \footnotesize
+    \textbf{Principal Component Analysis (PCA)} is a dimensionality reduction method that transforms $p$ correlated initial variables into a small number $k$ ($k \ll p$, typically 2 or 3) of new \textbf{synthetic, mutually uncorrelated} variables called \textbf{principal components}:
+    \begin{equation*}
+      \mathbb{R}^p \xrightarrow{\quad \text{Orthogonal projection} \quad} \mathbb{R}^k \quad (k = 2 \text{ or } 3)
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{takeawaybox}{Three Major Goals for the Biochemist}
+    \footnotesize
+    \begin{enumerate}
+      \item \textbf{Summarize:} Retain as much inertia (total biological variance) as possible on a 2D plane readable at a glance.
+      \item \textbf{Detect redundancy:} Identify groups of biomarkers that co-vary (shared metabolic pathways).
+      \item \textbf{Discriminate:} Spontaneously separate phenotypic states (Healthy vs. Diseased) in an unsupervised manner.
+    \end{enumerate}
+  \end{takeawaybox}
+\end{frame}
+
+% ========================================================
+\section{Running Mouse Example: 2D Linear Redundancy}
+% ========================================================
+
+% --- Slide 5: Preclinical Mouse Protocol ---
+\begin{frame}{Preclinical Mouse Study: Metabolic Obesity Model}
+  \begin{biobox}{Experimental Protocol ($N = 24$ C57BL/6J Mice)}
+    \footnotesize
+    To understand the geometric mechanics of PCA, let us examine a concrete preclinical adiposity model:
+    \begin{itemize}
+      \item \textbf{Group 1 (Chow Controls, $n = 12$):} Mice fed a standard laboratory chow diet.
+      \item \textbf{Group 2 (Obese HFD, $n = 12$):} Mice subjected to a lipid-rich diet (\textit{High-Fat Diet}, 60\% kcal from fat).
+    \end{itemize}
+    Two classical biometric variables are measured on each mouse:
+    \begin{enumerate}
+      \item \textbf{Variable 1 ($X_1$):} Total body weight (expressed in grams, g).
+      \item \textbf{Variable 2 ($X_2$):} Epididymal adipose tissue mass (expressed in milligrams, mg).
+    \end{enumerate}
+  \end{biobox}
+  \vspace{1mm}
+  \begin{conceptbox}{The Fundamental Pedagogical Question}
+    \footnotesize
+    Since adipose tissue mass increases directly with total body weight, the two variables are strongly linked.\\
+    \textbf{How can PCA reduce these 2 dependent variables into 1 synthetic adiposity axis without losing information?}
+  \end{conceptbox}
+\end{frame}
+
+% --- Slide 6: Concept 1: 2D Linear Redundancy ---
+\begin{frame}{Concept 1: The Biological Observation of Linear Redundancy}
+  \begin{conceptbox}{High Linear Correlation: The ``Cigar'' Effect}
+    \footnotesize
+    When two variables measure two facets of the same physiological phenomenon, experimental points stretch along a diagonal in 2D space:
+    \begin{equation*}
+      r(X_1, X_2) = \frac{\sum (X_{i1} - \bar{X}_1)(X_{i2} - \bar{X}_2)}{\sqrt{SS_{X_1} \cdot SS_{X_2}}} = \mathbf{+0.96} \quad (p < 10^{-10})
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{The Biochemist's Diagnosis: Why Keep Two Axes?}
+    \footnotesize
+    \begin{itemize}
+      \item Knowing a mouse's body weight ($45\,\text{g}$) allows us to predict its adipose mass ($1450\,\text{mg}$) with high accuracy.
+      \item Both axes $X_1$ and $X_2$ carry $96\%$ of the \textbf{same biological information}.
+      \item A 2-dimensional space is redundant: a single tilted axis would suffice to describe nearly all inter-mouse variability!
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 7: 2D Redundancy Visualization ---
+\begin{frame}{Graphical Visualization: 2D Linear Redundancy in Mice}
+  \begin{center}
+    \includegraphics[height=0.55\textheight]{../figures_en/fig05_mice_2d_redundancy.png}
+  \end{center}
+  \vspace{-1mm}
+  \begin{takeawaybox}{Reading the 2D Scatter Plot}
+    \scriptsize
+    Control mice (green) and obese mice (red) align along a single linear trajectory ($r = 0.96$). Variability perpendicular to this line is minimal (merely minor individual biological noise).
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 8: Concept 2: Centering and Scaling ---
+\begin{frame}{Concept 2: Why Centering and Scaling Is Mandatory}
+  \begin{warnbox}{The Fatal Trap of Disparate Scales \& Units}
+    \footnotesize
+    Let us compare the numerical dispersions of our two unstandardized quantities:
+    \begin{itemize}
+      \item $X_1$ (Weight in g): mean $\bar{X}_1 = 35.0\,\text{g}$, variance $s_1^2 \approx \mathbf{85.0\,\text{g}^2}$.
+      \item $X_2$ (Adipose in mg): mean $\bar{X}_2 = 860.0\,\text{mg}$, variance $s_2^2 \approx \mathbf{280\,000\,\text{mg}^2}$!
+    \end{itemize}
+    If raw data were fed into PCA, variable $X_2$ alone would hold $99.97\%$ of the numerical variance simply because it was measured in milligrams!
+  \end{warnbox}
+  \vspace{1mm}
+  \begin{takeawaybox}{Golden Rule of PCA in Life Sciences}
+    \footnotesize
+    In biology, we \textbf{exclusively use standardized PCA} (centered and scaled to unit variance) based on the \textbf{correlation matrix} $R$. Each variable receives an initial normalized variance equal to 1, giving every variable equal analytical weight.
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 9: Concept 3: Z-Score Transformation ---
+\begin{frame}{Concept 3: Transformation into Standardized Variables ($Z$-Scores)}
+  \begin{conceptbox}{Mathematical Formula of the $Z$-Score}
+    \footnotesize
+    Each individual measurement $X_{ij}$ (mouse $i$, variable $j$) is standardized according to:
+    \begin{equation*}
+      Z_{ij} = \frac{X_{ij} - \bar{X}_j}{s_j} \quad \text{where } \bar{X}_j = \text{mean of variable } j, \quad s_j = \text{standard deviation of variable } j
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Algebraic Properties \& Biological Meaning}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{Zero mean:} $\mathbb{E}(Z_j) = 0 \implies$ The point cloud is shifted so its centroid lies at the origin $(0,0)$.
+      \item \textbf{Unit variance:} $\text{Var}(Z_j) = 1 \implies$ All variables compete on equal footing without instrument-scale bias.
+      \item \textbf{Interpretation:} A mouse with $Z_{i1} = +2.0$ has a body weight $+2$ standard deviations above the mean.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% ========================================================
+\section{Geometry of PCA: Axis Rotation \& Reduction to 1D}
+% ========================================================
+
+% --- Slide 10: Concept 4: Rotation Principle ---
+\begin{frame}{Concept 4: The Geometric Principle: Maximizing Projected Variance}
+  \begin{conceptbox}{Finding the Optimal Projection Line}
+    \footnotesize
+    Instead of projecting onto the original axes $Z_1$ and $Z_2$, PCA rotates the coordinate system by an optimal angle $\theta$:
+    \begin{equation*}
+      \text{PC1 Axis} = \text{Direction that maximizes the dispersion (variance) of the projected points}
+    \end{equation*}
+    \textbf{Pythagorean geometric equivalence:}
+    Maximizing the variance of orthogonal projections is strictly equivalent to \textbf{minimizing the sum of squared residual distances} (minimum information loss).
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Application to the Mouse Model}
+    \footnotesize
+    The direction of greatest elongation of the ellipse coincides with the line connecting the center of the lean controls and the center of the obese mice. This is precisely the first principal component axis (PC1).
+  \end{biobox}
+\end{frame}
+
+% --- Slide 11: Concept 5: PC1 Axis ---
+\begin{frame}{Concept 5: The First Principal Component (PC1)}
+  \begin{conceptbox}{Algebraic Definition: Optimal Linear Combination}
+    \footnotesize
+    Each mouse's coordinate (score) on the new PC1 axis is a weighted sum of the standardized variables:
+    \begin{equation*}
+      \text{PC1}_i = a_{11} Z_{i1} + a_{12} Z_{i2} \quad \text{subject to the unit-norm constraint: } a_{11}^2 + a_{12}^2 = 1
+    \end{equation*}
+    The coefficients $(a_{11}, a_{12})$ form the first \textbf{unit eigenvector} $\mathbf{v}_1$.
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Eigenvector Obtained in the Mouse Study}
+    \footnotesize
+    For our highly correlated dataset ($r = 0.96$):
+    \begin{equation*}
+      \mathbf{v}_1 = \begin{pmatrix} 0.707 \\ 0.707 \end{pmatrix} \implies \mathbf{\text{PC1}_i = 0.707 \cdot Z_{i1} + 0.707 \cdot Z_{i2}}
+    \end{equation*}
+    \textbf{Biological meaning:}
+    Both variables contribute equally and positively to PC1. The heavier and more adipose a mouse is, the more strongly positive its PC1 score!
+  \end{biobox}
+\end{frame}
+
+% --- Slide 12: Concept 6: Orthogonal PC2 Axis ---
+\begin{frame}{Concept 6: The Second Principal Component (PC2): Orthogonality}
+  \begin{conceptbox}{Definition of the Orthogonal (Uncorrelated) Axis}
+    \footnotesize
+    The second axis PC2 must be \textbf{strictly perpendicular} to PC1 ($\mathbf{v}_1 \cdot \mathbf{v}_2 = 0$) while capturing the maximum remaining variance:
+    \begin{equation*}
+      \mathbf{v}_2 = \begin{pmatrix} -0.707 \\ +0.707 \end{pmatrix} \implies \mathbf{\text{PC2}_i = -0.707 \cdot Z_{i1} + 0.707 \cdot Z_{i2}}
+    \end{equation*}
+    \textbf{Fundamental statistical property:} $\text{cor}(\text{PC1}, \text{PC2}) = 0$. The two axes are mathematically independent!
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Biological Interpretation of the Contrast on PC2}
+    \footnotesize
+    \begin{itemize}
+      \item $\text{PC2}$ contrasts adipose mass against total body weight (difference $Z_{i2} - Z_{i1}$).
+      \item A mouse with $\text{PC2} > 0$ has disproportionate adipose tissue relative to its overall body size.
+      \item A mouse with $\text{PC2} < 0$ is leaner or denser (higher weight but moderate adiposity).
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 13: Axis Rotation Visualization ---
+\begin{frame}{Graphical Visualization: Axis Rotation in the Mouse Study}
+  \begin{center}
+    \includegraphics[height=0.55\textheight]{../figures_en/fig05_mice_pca_axes_rotation.png}
+  \end{center}
+  \vspace{-1mm}
+  \begin{takeawaybox}{Geometric Reading}
+    \scriptsize
+    The PC1 axis (dark blue) aligns with the major axis of the dispersion ellipse. The PC2 axis (teal) is orthogonal. Dashed lines illustrate the distortion-free orthogonal projection of each mouse onto PC1.
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 14: Concept 7: 2D to 1D Reduction ---
+\begin{frame}{Concept 7: How PCA Reduces 2 Correlated Dimensions into 1}
+  \begin{conceptbox}{Variance Budget: Partition of Total Inertia}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{Initial total inertia:} $\text{Var}(Z_1) + \text{Var}(Z_2) = 1.0 + 1.0 = \mathbf{2.00}$ (Total inertia = $p$).
+      \item \textbf{Variance captured by PC1:} $\lambda_1 = \mathbf{1.93}$ (i.e., $\frac{1.93}{2.00} \times 100 = \mathbf{96.5\%}$ of all information!).
+      \item \textbf{Residual variance on PC2:} $\lambda_2 = \mathbf{0.07}$ (i.e., $\frac{0.07}{2.00} \times 100 = \mathbf{3.5\%}$).
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{takeawaybox}{The Reduction Decision: Dropping PC2}
+    \footnotesize
+    By simply discarding the PC2 axis, the biologist:
+    \begin{enumerate}
+      \item Loses only $3.5\%$ of random variation or minor individual noise.
+      \item \textbf{Retains $96.5\%$ of the true biological variability} in a single composite dimension (PC1).
+      \item Reduces a complex 2D table into an intuitive continuous 1D scale.
+    \end{enumerate}
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 15: 1D Reduction Visualization ---
+\begin{frame}{Graphical Visualization: Mice Projected onto the Single PC1 Axis}
+  \begin{center}
+    \includegraphics[height=0.55\textheight]{../figures_en/fig05_mice_1d_reduction.png}
+  \end{center}
+  \vspace{-1mm}
+  \begin{takeawaybox}{Phenotypic Separation in 1D}
+    \scriptsize
+    Along the single 1D PC1 axis, the boundary between control mice (green) and obese mice (red) is absolute ($p < 10^{-8}$). The distribution shows a perfect bimodal separation.
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 16: Concept 8: Biological Meaning of 1D Score ---
+\begin{frame}{Concept 8: Biological Meaning of the New 1D Score}
+  \begin{conceptbox}{Emergence of a Latent Synthetic Variable}
+    \footnotesize
+    The PC1 axis is no longer simply ``Weight'' nor ``Adipose Tissue'':\\
+    It is a \textbf{Composite Score of Global Adiposity / Metabolic Severity}.
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Biomedical \& Pharmacological Application}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{Control Mice (Chow):} Negative PC1 scores ($\text{PC1} \in [-2.5 \,;\, -0.5]$). Lean, metabolically healthy phenotype.
+      \item \textbf{HFD Mice (High-Fat Diet):} Positive PC1 scores ($\text{PC1} \in [+0.5 \,;\, +2.8]$). Pathological obese phenotype.
+      \item \textbf{Evaluating an antidiabetic treatment:} If a therapeutic compound shifts HFD mice PC1 scores from $+2.2$ back to $-0.4$, its global efficacy is demonstrated on a validated, non-redundant synthetic index!
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% ========================================================
+\section{Matrix Algebra: Correlation Matrix R, Eigenvalues \& Kaiser}
+% ========================================================
+
+% --- Slide 17: Concept 9: Matrix R ---
+\begin{frame}{Concept 9: The Correlation Matrix $R$ ($p \times p$)}
+  \begin{conceptbox}{Mathematical Structure of Matrix $R$}
+    \footnotesize
+    For $p$ standardized biological variables, the correlation matrix is written as:
+    \begin{equation*}
+      R = \frac{1}{n} Z^T Z = \begin{pmatrix} 1 & r_{12} & \cdots & r_{1p} \\ r_{21} & 1 & \cdots & r_{2p} \\ \vdots & \vdots & \ddots & \vdots \\ r_{p1} & r_{p2} & \cdots & 1 \end{pmatrix} \quad \text{In our 2D example: } R = \begin{pmatrix} 1.00 & 0.96 \\ 0.96 & 1.00 \end{pmatrix}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Key Properties for PCA}
+    \footnotesize
+    \begin{itemize}
+      \item $R$ is a \textbf{square symmetric} ($r_{jk} = r_{kj}$), positive semi-definite matrix.
+      \item Its main diagonal consists exclusively of 1s (correlation of each variable with itself).
+      \item Diagonalizing this matrix $R$ extracts the axes of biological variability.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 18: Concept 10: Eigenvalue Equation ---
+\begin{frame}{Concept 10: The Eigenvalue Equation: $R \mathbf{v} = \lambda \mathbf{v}$}
+  \begin{conceptbox}{Spectral Diagonalization Theory}
+    \footnotesize
+    Finding the principal axes amounts to finding scalars $\lambda$ and vectors $\mathbf{v} \neq 0$ satisfying:
+    \begin{equation*}
+      R \mathbf{v} = \lambda \mathbf{v} \iff (R - \lambda I) \mathbf{v} = 0 \implies \det(R - \lambda I) = 0
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Complete Analytical Solution on the Mouse Example ($p = 2$)}
+    \footnotesize
+    \begin{equation*}
+      \det \begin{pmatrix} 1 - \lambda & 0.96 \\ 0.96 & 1 - \lambda \end{pmatrix} = (1 - \lambda)^2 - 0.96^2 = 0 \implies (1 - \lambda) = \pm 0.96
+    \end{equation*}
+    \begin{equation*}
+      \mathbf{\lambda_1 = 1 + 0.96 = 1.96}, \qquad \mathbf{\lambda_2 = 1 - 0.96 = 0.04}
+    \end{equation*}
+    $\implies$ The first eigenvalue captures $1.96$ out of a total inertia of $2$, i.e., $\mathbf{98.0\%}$ of the theoretical information!
+  \end{biobox}
+\end{frame}
+
+% --- Slide 19: Concept 11: Trace of R and Inertia ---
+\begin{frame}{Concept 11: Trace of the Matrix \& Conservation of Total Inertia}
+  \begin{conceptbox}{Fundamental Theorem of Inertia Conservation}
+    \footnotesize
+    The sum of all eigenvalues $\lambda_k$ is strictly equal to the \textbf{trace} of matrix $R$:
+    \begin{equation*}
+      \mathbf{\sum_{k=1}^p \lambda_k = \text{Tr}(R) = p} \quad \text{(Total number of initial variables)}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{takeawaybox}{Fundamental Conservation Principle}
+    \footnotesize
+    \begin{itemize}
+      \item PCA neither creates new information nor destroys existing information during diagonalization.
+      \item The initial total inertia ($p$) is simply \textbf{redistributed in decreasing order}:
+      \begin{equation*}
+        \lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_p \ge 0
+      \end{equation*}
+      \item The first axes concentrate nearly all the useful signal, whereas the last axes contain only measurement noise.
+    \end{itemize}
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 20: Concept 12: Percentage of Variance ---
+\begin{frame}{Concept 12: Percentage of Variance Explained}
+  \begin{conceptbox}{Formulas for Axis Inertia \& Cumulative Percentage}
+    \footnotesize
+    Percentage of biological variability captured by the $k$-th factorial axis:
+    \begin{equation*}
+      \% \text{ Inertia}(\text{PC}_k) = \frac{\lambda_k}{p} \times 100, \qquad \% \text{ Cumulative}(K) = \frac{\sum_{k=1}^K \lambda_k}{p} \times 100
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Numerical Application on the Multivariate Panel ($p = 5$ Biomarkers, Tutorial 05)}
+    \footnotesize
+    Consider 5 biomarkers (MDA, Catalase, SOD, IL-6, TNF-$\alpha$) with $\lambda = [2.65, \, 1.25, \, 0.60, \, 0.35, \, 0.15]$:
+    \begin{itemize}
+      \item $\text{PC1}: \frac{2.65}{5} \times 100 = \mathbf{53.0\%}$ \quad $\vert$ \quad $\text{PC2}: \frac{1.25}{5} \times 100 = \mathbf{25.0\%}$
+      \item $\text{PC3}: \frac{0.60}{5} \times 100 = 12.0\%$ \quad $\vert$ \quad $\text{PC4}: \frac{0.35}{5} \times 100 = 7.0\%$ \quad $\vert$ \quad $\text{PC5}: \frac{0.15}{5} \times 100 = 3.0\%$
+      \item \textbf{Cumulative inertia of the first plane (PC1 -- PC2):} $53.0\% + 25.0\% = \mathbf{78.0\%}$.
+      \item Two axes suffice to summarize nearly $80\%$ of the entire oxidative and inflammatory pathology!
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 21: Concept 13: Criteria for Selecting Axes ---
+\begin{frame}{Concept 13: Criteria for Selecting the Number of Principal Axes}
+  \begin{conceptbox}{The Two International Decision Rules}
+    \footnotesize
+    \begin{enumerate}
+      \item \textbf{Kaiser-Guttman Criterion ($\lambda_k \ge 1.0$):}
+      A principal component is worth retaining only if it explains \textbf{more variance than a single standardized variable}. Any axis with $\lambda < 1.0$ contains less information than an isolated gene or metabolite.
+      \item \textbf{Cattell's Elbow Rule (Scree Plot):}
+      On the decreasing eigenvalue plot, locate the inflection point where the drop sharply levels off (the ``elbow'') and stop just before that plateau.
+    \end{enumerate}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Application to the Biomarker Panel}
+    \footnotesize
+    \begin{itemize}
+      \item $\lambda_1 = 2.65 \ge 1.0$ (Retained) \quad $\vert$ \quad $\lambda_2 = 1.25 \ge 1.0$ (Retained).
+      \item $\lambda_3 = 0.60 < 1.0$ (Discarded) \quad $\vert$ \quad $\lambda_4 = 0.35$ (Discarded) \quad $\vert$ \quad $\lambda_5 = 0.15$ (Discarded).
+      \item $\implies$ We formally retain \textbf{2 factorial axes} (PC1 and PC2), totaling $78\%$ of variance.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 22: Scree Plot Visualization ---
+\begin{frame}{Graphical Visualization: Eigenvalue Scree Plot}
+  \begin{center}
+    \includegraphics[height=0.55\textheight]{../figures_en/fig05_scree_plot_kaiser.png}
+  \end{center}
+  \vspace{-1mm}
+  \begin{takeawaybox}{Immediate Visual Decision}
+    \scriptsize
+    The first two bars clearly exceed the dashed Kaiser threshold ($\lambda = 1$). The inflection elbow begins at PC2. We retain the 2D plane (PC1--PC2) without hesitation.
+  \end{takeawaybox}
+\end{frame}
+
+% ========================================================
+\section{Variable Space: The Correlation Circle}
+% ========================================================
+
+% --- Slide 23: Concept 14: Variable Coordinates (Loadings) ---
+\begin{frame}{Concept 14: Variable Coordinates on the Axes (Loadings)}
+  \begin{conceptbox}{Mathematical Formula for Factorial Loadings}
+    \footnotesize
+    The coordinate of biological variable $j$ on principal axis $k$ is strictly equal to its \textbf{linear correlation coefficient} with that component:
+    \begin{equation*}
+      F_{jk} = \text{cor}(X_j, \text{PC}_k) = v_{jk} \sqrt{\lambda_k} \quad \text{with } -1 \le F_{jk} \le +1
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Direct Interpretation for the Biologist}
+    \footnotesize
+    \begin{itemize}
+      \item If $F_{j1} = +0.92$ (IL-6 on PC1): the cytokine is extraordinarily positively correlated with PC1.
+      \item If $F_{j1} = -0.80$ (Catalase on PC1): the antioxidant enzyme is strongly negatively correlated with PC1.
+      \item $\implies$ The coordinates immediately indicate the direction and strength of association between each molecule and the axis.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 24: Concept 15: Correlation Circle ---
+\begin{frame}{Concept 15: The Unit Correlation Circle ($R = 1$)}
+  \begin{conceptbox}{Geometric Construction of the Unit Disk}
+    \footnotesize
+    Because a correlation coefficient can never exceed $+1$ or fall below $-1$:
+    \begin{equation*}
+      [r(X_j, \text{PC1})]^2 + [r(X_j, \text{PC2})]^2 \le 1 \implies \text{All variables lie inside a circle of radius } 1
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Meaning of the Variable Vector Length}
+    \footnotesize
+    \begin{itemize}
+      \item Each arrow starts at the origin $(0,0)$ and ends at coordinates $(F_{j1}, F_{j2})$.
+      \item \textbf{Arrow near the circumference ($r \to 1$):} The variable is well explained and faithfully represented by the 1--2 plane.
+      \item \textbf{Short arrow near the center $(0,0)$:} The variable is poorly represented on this plane (its information lies on PC3 or PC4).
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 25: Concept 16: Cos2 ---
+\begin{frame}{Concept 16: Quality of Variable Representation: $\cos^2$}
+  \begin{conceptbox}{Mathematical Formula of $\cos^2$}
+    \footnotesize
+    The proportion of variance of variable $X_j$ captured by axis $k$ equals the square of its coordinate:
+    \begin{equation*}
+      \cos^2(X_j, \text{PC}_k) = [r(X_j, \text{PC}_k)]^2 = F_{jk}^2, \qquad \cos^2_{1+2} = \cos^2(X_j, \text{PC1}) + \cos^2(X_j, \text{PC2})
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Step-by-Step Numerical Calculation (Tutorial 05 Data)}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{MDA ($F_1 = +0.88, F_2 = -0.20$):} $\cos^2(\text{PC1}) = 0.88^2 = \mathbf{0.774}$, $\cos^2(\text{PC2}) = (-0.20)^2 = \mathbf{0.040}$.
+      \item \textbf{Overall quality on the plane:} $\cos^2_{1+2} = 0.774 + 0.040 = \mathbf{0.814}$ (i.e., $81.4\%$ of its variance explained).
+      \item \textbf{Validation rule:} If $\cos^2_{1+2} \ge 0.60$, the variable is considered very faithfully represented and its interpretation is solid.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 26: Concept 17: Acute Angle Rule ---
+\begin{frame}{Concept 17: Reading Rule 1: Acute Angle ($< 90^\circ$, Positive Correlation)}
+  \begin{conceptbox}{Geometric Meaning: Arrows Pointing in the Same Direction}
+    \footnotesize
+    The cosine of the angle $\theta$ between two variable vectors approximates their pairwise correlation coefficient:
+    \begin{equation*}
+      \cos(\theta) \approx r(X_j, X_l) \implies \text{Acute angle } (\theta < 90^\circ) \iff r(X_j, X_l) > 0
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Concrete Biological Interpretation}
+    \footnotesize
+    \textbf{IL-6, TNF-$\alpha$, and MDA cluster:}
+    \begin{itemize}
+      \item The arrows for IL-6 ($+0.92$) and MDA ($+0.88$) form a very tight angle ($\theta \approx 15^\circ$).
+      \item $\implies$ Elevation of the pro-inflammatory cytokine systematically accompanies a surge in membrane lipid peroxidation in diseased animals.
+      \item Two closely aligned variables are \textbf{redundant} in the diagnostic panel.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 27: Concept 18: Right Angle Rule ---
+\begin{frame}{Concept 18: Reading Rule 2: Right Angle ($\approx 90^\circ$, Independence)}
+  \begin{conceptbox}{Geometric Meaning: Orthogonal Vectors}
+    \footnotesize
+    Two arrows forming an angle close to $90^\circ$ have a cosine of zero:
+    \begin{equation*}
+      \cos(90^\circ) = 0 \iff r(X_j, X_l) \approx 0 \quad \text{(Complete absence of linear correlation)}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Concrete Biological Interpretation}
+    \footnotesize
+    \textbf{SOD ($F_1 = -0.10, F_2 = +0.85$) vs. MDA ($F_1 = +0.88, F_2 = -0.20$):}
+    \begin{itemize}
+      \item The two arrows are nearly perpendicular ($\theta \approx 95^\circ$).
+      \item $\implies$ Superoxide dismutase (SOD) enzymatic activity varies completely independently of MDA lipid peroxidation.
+      \item These two molecules probe two distinct, non-redundant physiological facets!
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 28: Concept 19: Straight Angle Rule ---
+\begin{frame}{Concept 19: Reading Rule 3: Straight Angle ($\approx 180^\circ$, Antagonism)}
+  \begin{conceptbox}{Geometric Meaning: Diametrically Opposed Arrows}
+    \footnotesize
+    Two arrows pointing in opposite directions form an angle close to $180^\circ$:
+    \begin{equation*}
+      \cos(180^\circ) = -1 \iff r(X_j, X_l) < 0 \quad \text{(Strong negative correlation / Anti-correlation)}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Concrete Biological Interpretation}
+    \footnotesize
+    \textbf{Catalase ($F_1 = -0.80$) vs. MDA ($F_1 = +0.88$):}
+    \begin{itemize}
+      \item The two arrows point in opposite directions along the horizontal PC1 axis.
+      \item $\implies$ When lipid peroxidation (MDA) collapses in healthy controls, hepatic antioxidant defense via Catalase is maximal.
+      \item Conversely, severe oxidation in diseased mice is accompanied by enzymatic depletion of Catalase.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 29: Concept 20: Variable Contributions ---
+\begin{frame}{Concept 20: Variable Contribution to an Axis ($\text{CTR}$)}
+  \begin{conceptbox}{Mathematical Formula of Contribution}
+    \footnotesize
+    Percentage of inertia of axis $\text{PC}_k$ contributed by variable $X_j$:
+    \begin{equation*}
+      \text{CTR}_{jk} = \frac{F_{jk}^2}{\lambda_k} \times 100 \quad \text{with } \sum_{j=1}^p \text{CTR}_{jk} = 100\%
+    \end{equation*}
+    \textbf{Theoretical significance threshold:} A variable contributes significantly to an axis if its contribution exceeds the uniform average: $\text{CTR} > \frac{100\%}{p} = \frac{100\%}{5} = \mathbf{20.0\%}$.
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Objective Biological Naming of the PC1 Axis}
+    \footnotesize
+    \begin{itemize}
+      \item Contribution of IL-6 to PC1: $\text{CTR} = \frac{0.92^2}{2.65} \times 100 = \frac{0.8464}{2.65} \times 100 = \mathbf{31.9\%} \gg 20\%$.
+      \item Contribution of MDA to PC1: $\text{CTR} = \frac{0.88^2}{2.65} \times 100 = \frac{0.7744}{2.65} \times 100 = \mathbf{29.2\%} \gg 20\%$.
+      \item $\implies$ PC1 is formally named: \textbf{``Oxidative Stress \& Acute Inflammation Axis''}.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% ========================================================
+\section{Individual Space: Factorial Score Plot}
+% ========================================================
+
+% --- Slide 30: Concept 21: Computing Scores ---
+\begin{frame}{Concept 21: Sample Coordinates: Factorial Scores}
+  \begin{conceptbox}{Mathematical Formula for an Individual Score}
+    \footnotesize
+    Each biological individual (mouse or patient $i$) receives a new coordinate $S_{ik}$ on axis $\text{PC}_k$ as a linear combination of its $Z$-scores:
+    \begin{equation*}
+      S_{ik} = \sum_{j=1}^p Z_{ij} v_{jk} = Z_{i1} v_{1k} + Z_{i2} v_{2k} + \dots + Z_{ip} v_{pk}
+    \end{equation*}
+    This dimensionless value $S_{ik}$ is the \textbf{Factorial Score}.
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Clinical Meaning of Scores}
+    \footnotesize
+    \begin{itemize}
+      \item A patient with a score $S_{i1} = +3.2$ lies far to the right along the oxidative stress axis.
+      \item The initial $n \times p$ table (e.g., $40 \times 7$) is now reduced to a lightweight $n \times 2$ table ($40 \times 2$ scores: PC1 and PC2).
+      \item All 40 patients can be plotted on a classical 2D Cartesian plane!
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 31: Concept 22: Properties of Scores ---
+\begin{frame}{Concept 22: Fundamental Statistical Properties of Scores}
+  \begin{conceptbox}{Centering \& Variance of Principal Components}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{Zero Mean:} $\mathbb{E}(\text{PC}_k) = \frac{1}{n} \sum_{i=1}^n S_{ik} = 0$ \quad $\implies$ The origin $(0,0)$ represents the ``average profile''.
+      \item \textbf{Variance Equal to the Eigenvalue:} $\text{Var}(\text{PC}_k) = \frac{1}{n} \sum_{i=1}^n S_{ik}^2 = \lambda_k$ \quad $\implies$ Dispersion equals $\lambda_k$.
+      \item \textbf{Strict Orthogonality:} $\text{cor}(\text{PC}_k, \text{PC}_l) = 0$ for all $k \neq l$.
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{takeawaybox}{Visual Consequence}
+    \footnotesize
+    The score cloud is always more stretched horizontally along PC1 than vertically along PC2 because $\lambda_1 > \lambda_2$.
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 32: Concept 23: Joint Interpretation ---
+\begin{frame}{Concept 23: Joint Interpretation (Conceptual Biplot)}
+  \begin{conceptbox}{Superposition Rule for the Two Spaces}
+    \footnotesize
+    The variable space (correlation circle) and individual space (score plot) are interpreted as direct mirror images:
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{The Pathophysiological Reading Key}
+    \footnotesize
+    \begin{itemize}
+      \item A patient projected into the region toward which the IL-6 and MDA arrows point exhibits abnormally elevated serum levels of both markers.
+      \item A patient projected directly opposite those arrows has low IL-6 and MDA levels, but high Catalase activity.
+      \item Individuals near the center $(0,0)$ have a standard profile with no salient biological abnormality.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 33: Biplot / Score Plot Visualization ---
+\begin{frame}{Graphical Visualization: Correlation Circle \& Patient Score Plot}
+  \begin{center}
+    \includegraphics[height=0.55\textheight]{../figures_en/fig05_pca_correlation_and_scores.png}
+  \end{center}
+  \vspace{-1mm}
+  \begin{takeawaybox}{Clear Clinical Metabolic Separation}
+    \scriptsize
+    Left: Variable correlation circle identifying metabolic clusters. Right: Patient score plot cleanly separating Healthy Controls (green), Diabetics (blue along Axis 1), and NASH steatohepatitis patients (orange along Axis 2).
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 34: Concept 24: Unsupervised Nature ---
+\begin{frame}{Concept 24: The Unsupervised Nature of PCA}
+  \begin{conceptbox}{Statistical Definition: No Prior Class Knowledge}
+    \footnotesize
+    PCA is a \textbf{strictly unsupervised} algorithm:
+    \begin{itemize}
+      \item The computation matrix $Z$ contains only continuous biochemical concentrations ($X_j$).
+      \item The clinical diagnosis or treatment group (Control, Diabetic, NASH) is \textbf{never supplied to the model}.
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Why Is Spontaneous Clustering So Valuable?}
+    \footnotesize
+    \begin{itemize}
+      \item When individuals from the same group spontaneously gather into distinct clusters on the plot, this rigorously demonstrates that \textbf{the global biological fingerprint carries the intrinsic signature of the pathology}.
+      \item It validates the relevance of the omics panel without artificial selection bias.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 35: Concept 25: Supplementary Individuals ---
+\begin{frame}{Concept 25: Projecting Supplementary Individuals \& Variables}
+  \begin{conceptbox}{Principle of Illustrative (Passive) Elements}
+    \footnotesize
+    New observations can be projected without recalculating or distorting the reference axes:
+    \begin{equation*}
+      S_{\text{new}, k} = \sum_{j=1}^p \left(\frac{X_{\text{new}, j} - \bar{X}_j}{s_j}\right) v_{jk}
+    \end{equation*}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Application to Diagnosing an Unknown Patient}
+    \footnotesize
+    \textbf{Case of a new patient admitted to the emergency department:}
+    \begin{itemize}
+      \item Their 7 plasma biomarkers are assayed. Coordinates are computed: $\text{PC1} = +2.40, \, \text{PC2} = +1.85$.
+      \item Plotted on the reference plane, this point falls squarely in the heart of the ``NASH Liver Injury'' cluster.
+      \item PCA immediately guides the clinician toward a targeted liver biopsy!
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% ========================================================
+\section{Methodological Pitfalls, Biomarker Selection \& Synthesis}
+% ========================================================
+
+% --- Slide 36: Concept 26: Low Cos2 Pitfall ---
+\begin{frame}{Concept 26: Pitfall 1: Poorly Represented Variables (Low $\cos^2$)}
+  \begin{warnbox}{The Optical Illusion of Variables Near the Origin}
+    \footnotesize
+    \begin{itemize}
+      \item If an arrow is short and remains near the origin (e.g., length $r < 0.40 \implies \cos^2 < 0.16$), the variable lies outside the 1--2 plane.
+      \item \textbf{Common serious mistake:} Concluding that this molecule plays no role or is independent of the others.
+      \item \textbf{Reality:} Its information is expressed on subsequent axes (PC3 or PC4). Interpreting its proximity on the 1--2 plane is a geometric fallacy!
+    \end{itemize}
+  \end{warnbox}
+  \vspace{1mm}
+  \begin{takeawaybox}{Best Practice Rule}
+    \footnotesize
+    Never interpret the position of a variable whose overall quality of representation $\cos^2_{1+2}$ is below $0.50$ (or inspect its circle on the 1--3 plane).
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 37: Concept 27: Size Effect Pitfall ---
+\begin{frame}{Concept 27: Pitfall 2: The Size Effect in Morphometrics}
+  \begin{warnbox}{When Axis 1 Merely Reflects Body Size}
+    \footnotesize
+    In animal biology and pharmacology:
+    \begin{itemize}
+      \item If all variables are morphometric or tissue-volume measures (liver weight, spleen weight, adiposity, tibia length), all correlations $r_{jk}$ are positive.
+      \item PC1 then captures a pure general \textbf{``Size Effect''} ($\lambda_1 > 80\%$).
+      \item Animals simply rank from smallest to largest along PC1.
+    \end{itemize}
+  \end{warnbox}
+  \vspace{1mm}
+  \begin{takeawaybox}{Where Does the Subtle Biological Information Hide?}
+    \footnotesize
+    In this specific case, the true shape or organ-specific dysfunction signal resides on \textbf{Axis PC2} (for example, contrasting adipose volume against muscle mass). The astute researcher must inspect the secondary axis!
+  \end{takeawaybox}
+\end{frame}
+
+% --- Slide 38: Concept 28: Biomarker Selection ---
+\begin{frame}{Concept 28: Biomarker Selection \& Eliminating Redundancy}
+  \begin{conceptbox}{Designing a Rapid Point-of-Care Diagnostic Kit}
+    \footnotesize
+    Assaying 10 biomarkers routinely in a hospital is costly and redundant. PCA identifies the minimal panel carrying maximal information:
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Strategic Application to the Tutorial 05 Panel}
+    \footnotesize
+    \begin{enumerate}
+      \item \textbf{PC1 Axis (Inflammation / Oxidative stress):} IL-6 ($F_1 = 0.92, \cos^2 = 0.85$) and TNF-$\alpha$ ($F_1 = 0.85, \cos^2 = 0.72$) are redundant. We retain only \textbf{IL-6}, the molecule most strongly correlated with the axis.
+      \item \textbf{PC2 Axis (Specific antioxidant defense):} \textbf{SOD} ($F_2 = 0.85, \cos^2 = 0.72$) orthogonally captures Axis 2.
+      \item \textbf{Analytical outcome:} Two well-chosen biomarkers (IL-6 + SOD) suffice to capture the full pathological map with $60\%$ reagent cost savings!
+    \end{enumerate}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 39: Methodological Synthesis ---
+\begin{frame}{Synthesis: The PCA Decision Workflow for Biochemists}
+  \begin{conceptbox}{Phase 1: Preparation \& Algebraic Validation}
+    \footnotesize
+    \begin{itemize}
+      \item Center and scale the matrix: $Z_{ij} = (X_{ij} - \bar{X}_j)/s_j \longrightarrow$ Compute the correlation matrix $R$.
+      \item Extract eigenvalues $\lambda_k$ $\longrightarrow$ Verify $\sum \lambda_k = p$.
+      \item Select the number of axes via Kaiser ($\lambda \ge 1$) and the scree plot to reach $> 70\text{--}80\%$ cumulative inertia.
+    \end{itemize}
+  \end{conceptbox}
+  \vspace{1mm}
+  \begin{biobox}{Phase 2: Joint Biological Interpretation (Biplot)}
+    \footnotesize
+    \begin{itemize}
+      \item \textbf{Correlation circle:} Check $\cos^2$, interpret angles (acute = co-regulation, right = independence, straight = antagonism). Name axes using $\text{CTR}$.
+      \item \textbf{Individual score plot:} Spot spontaneous clusters, identify atypical phenotypes, project unknown samples.
+    \end{itemize}
+  \end{biobox}
+\end{frame}
+
+% --- Slide 40: Conclusion & Next Chapter ---
+\begin{frame}[plain]
+  \begin{center}
+    \vspace{1.5cm}
+    {\Huge\color{BioNavy}\textbf{End of Chapter V}}\\[0.6cm]
+    {\large\color{BioTeal}\textbf{Congratulations! You have mastered factorial reduction and standardized PCA.}}\\[1.0cm]
+    {\normalsize\textbf{Next step: How can we automatically group individual profiles into homogeneous classes?}}\\[0.3cm]
+    {\large\textbf{Chapter VI: Hierarchical Cluster Analysis (HCA) \& Dendrograms}}\\[1.2cm]
+    \textbf{Dr. Sarra BENMOUMOU-HOSNI (Ph.D.)}\\
+    \small Faculty of Sciences --- Department of Biology\\
+    \textbf{M'Hamed Bougara University of Boumerdes (UMBB)}
+  \end{center}
+\end{frame}
+
+\end{document}

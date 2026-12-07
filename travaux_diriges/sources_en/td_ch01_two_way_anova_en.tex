@@ -1,0 +1,149 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../common/td_style_en}
+
+\begin{document}
+
+\makeuniversityheader{Tutorial Sheet: Series 01}{Two-Way Crossed ANOVA}{\textcolor{BioNavy}{\textbf{EXERCISE SHEET}}}
+
+\begin{exercicebox}{Exercise 1: Factorial Design \& Factor Identification (Hepatic MDA)}
+To evaluate the protective effect of a curcumin extract on hepatic lipid peroxidation, a biochemist designs an animal experiment crossing two controlled factors:
+\begin{itemize}
+  \item \textbf{Factor A (Pathology):} 2 levels ($a = 2$): Healthy Wild-Type rats (\textit{WT}) vs Diabetic rats (\textit{db/db}).
+  \item \textbf{Factor B (Treatment):} 3 levels ($b = 3$): Vehicle (Negative control), Low-dose curcumin ($50\,\text{mg/kg}$), High-dose curcumin ($200\,\text{mg/kg}$).
+\end{itemize}
+Each group includes $n = 5$ independent rats. The measured biomarker is hepatic Malondialdehyde concentration (MDA, in $\mu\text{mol/g}$ tissue).
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item What is the exact type of this experimental design? Why is it described as a ``complete balanced factorial design''?
+  \item What is the total number of experimental groups and the total number of animals ($N$) required?
+  \item State the three null hypotheses ($H_0$) tested simultaneously in this analysis.
+  \item Give the expressions for the degrees of freedom ($df$) associated with Factor A, Factor B, the $A \times B$ Interaction, Residual Error, and Total.
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 2: Complete Calculation of the Two-Way ANOVA Table}
+In a $2 \times 2$ factorial study evaluating Glutathione Peroxidase activity (GPx, in U/mg protein) in rats fed a fructose-enriched diet (Factor A, $a=2$) and receiving or not receiving vitamin E (Factor B, $b=2$), with $n = 4$ animals per condition ($N = 16$), the calculated sums of squares ($SS$) are:
+\begin{itemize}
+  \item $SS_{\text{Total}} = 384.50$
+  \item $SS_A (\text{Diet}) = 142.20$
+  \item $SS_B (\text{Vitamin E}) = 98.40$
+  \item $SS_{A \times B} (\text{Interaction}) = 68.30$
+\end{itemize}
+The Fisher critical value at the $\alpha = 0.05$ threshold is: $F_{\text{crit}}(1, 12) = 4.75$.
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Calculate the Residual Sum of Squares ($SS_{\text{Residual}}$).
+  \item Construct and fully complete the ANOVA table (Sources of variation, $SS$, $df$, Mean Squares $MS$, $F_{\text{obs}}$, and $F_{\text{crit}}$).
+  \item What are your statistical conclusions for the Diet effect, the Vitamin E effect, and the Interaction?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 3: Detection \& Biological Interpretation of Interactions}
+In three separate studies measuring insulin secretion by pancreatic islets in response to Glucose (Low vs High) and an Incretin (Absent vs Present), the observed group means are:
+
+\begin{center}
+  \small
+  \begin{tabular}{lcccc}
+    \toprule
+    & \multicolumn{2}{c}{\textbf{Study 1 (Insulin, ng/mL)}} & \multicolumn{2}{c}{\textbf{Study 2 (Insulin, ng/mL)}} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+    & \textbf{Incretin (-)} & \textbf{Incretin (+)} & \textbf{Incretin (-)} & \textbf{Incretin (+)} \\
+    \midrule
+    \textbf{Low Glucose}  & 10 & 25 & 10 & 12 \\
+    \textbf{High Glucose} & 30 & 45 & 30 & 85 \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Sketch the interaction plot (response profiles) for each study on scratch paper.
+  \item In which study do we observe a strict absence of interaction (additive effects)? Justify by calculating the differences between means.
+  \item In which study do we observe a positive biological synergy? Why is this interaction physiologically essential for the treatment of type 2 diabetes?
+  \item If the $A \times B$ interaction is highly significant, is it valid to interpret the global main effects without caution? Explain.
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 4: Post-Hoc Multiple Comparisons (Tukey HSD Test)}
+After observing a significant treatment effect ($p < 0.001$) in the ANOVA, we wish to compare the means of the 3 antioxidant doses:
+\begin{center}
+  $\bar{y}_{\text{Control}} = 8.40\,\mu\text{mol/g}, \quad \bar{y}_{\text{Dose 50}} = 6.10\,\mu\text{mol/g}, \quad \bar{y}_{\text{Dose 200}} = 3.90\,\mu\text{mol/g}$
+\end{center}
+The residual mean square from the ANOVA is $MS_{\text{res}} = 0.72$ with $n = 5$ animals per group and $df_{\text{residual}} = 24$.
+The tabulated studentized range critical value at $\alpha = 0.05$ for $k = 3$ groups is $q_{0.05, \, 3, \, 24} = 3.53$.
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Calculate Tukey's Honestly Significant Difference ($\text{HSD} = q_{\alpha} \times \sqrt{\frac{MS_{\text{res}}}{n}}$).
+  \item Calculate the observed absolute differences $|\bar{y}_i - \bar{y}_j|$ for the three possible pairs.
+  \item Which treatment pairs exhibit a statistically significant difference?
+  \item Why should we not perform 3 consecutive classical Student's $t$-tests instead of Tukey's procedure? What statistical risk would this create (formula for $\alpha$-error inflation)?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 5: Diagnostic of Validity Assumptions \& Skewed Data}
+Applying a two-way ANOVA relies on three fundamental assumptions.
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Recall the three validity conditions for a two-way ANOVA.
+  \item Which statistical test formally checks the equality of variances (homoscedasticity) across subgroups? Which plot allows visual assessment?
+  \item If the homogeneity of variances assumption is blatantly violated (ratio of extreme variances $> 5$), which classical mathematical transformation of the dependent variable can be applied to biochemistry data?
+  \item Which non-parametric alternative can be considered if the data remain deeply non-normal and heteroscedastic?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 6: Full Manual Calculation of a Crossed ANOVA from Raw Data}
+To study renal protection against hypoxia-induced oxidative stress, a laboratory measures Superoxide Dismutase activity (\textbf{SOD, in U/mg protein}) in the renal parenchyma of mice subjected to two controlled factors:
+\begin{itemize}
+  \item \textbf{Factor A (Oxygenation, $I = 2$):} Normoxia ($21\%\,\text{O}_2$) vs Severe Hypoxia ($8\%\,\text{O}_2$ for 48h).
+  \item \textbf{Factor B (Treatment, $J = 3$):} Vehicle control, N-Acetylcysteine (NAC, $100\,\text{mg/kg}$), Resveratrol (RESV, $50\,\text{mg/kg}$).
+  \item Sample size: $K = 3$ independent mice per condition ($N = 2 \times 3 \times 3 = 18$ mice in total).
+\end{itemize}
+
+The individual data observed in the laboratory are summarized below:
+\begin{center}
+  \resizebox{0.92\linewidth}{!}{%
+  \begin{tabular}{llcccc}
+    \toprule
+    \textbf{Oxygenation (A)} & \textbf{Treatment (B)} & \textbf{Animal 1} & \textbf{Animal 2} & \textbf{Animal 3} & \textbf{Total ($T_{ij}$)} \\
+    \midrule
+    \textbf{Normoxia} & Vehicle & 20 & 22 & 24 & \textbf{66} \\
+                      & NAC     & 24 & 26 & 25 & \textbf{75} \\
+                      & RESV    & 27 & 28 & 26 & \textbf{81} \\
+    \midrule
+    \textbf{Hypoxia}  & Vehicle & 10 & 12 & 11 & \textbf{33} \\
+                      & NAC     & 18 & 19 & 20 & \textbf{57} \\
+                      & RESV    & 24 & 25 & 23 & \textbf{72} \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{center}
+Given: $\sum_{i,j,k} Y_{ijk} = 384$ and the raw sum of all individual squares: $\sum_{i,j,k} Y_{ijk}^2 = 8706$.
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Calculate the correction factor $C = \frac{T_{\dots}^2}{N}$ and the grand mean of the study $\bar{Y}_{\dots}$.
+  \item Calculate the Total Sum of Squares ($SS_{\text{Total}}$) and determine its degrees of freedom ($df_{\text{Total}}$).
+  \item Calculate the marginal totals $T_{i\cdot\cdot}$ for Factor A and $T_{\cdot j\cdot}$ for Factor B. Deduce $SS_A$ and $SS_B$.
+  \item From the sum of squares of the cell totals ($\sum T_{ij}^2$), calculate $SS_{\text{Cell}}$. Deduce by subtraction the Interaction Sum of Squares ($SS_{AB}$) and the Residual Sum of Squares ($SS_{\text{res}}$).
+  \item Construct the complete ANOVA table ($df$, $SS$, $MS$, $F_{\text{obs}}$, $F_{\text{crit}}$ at $\alpha = 0.05$). Fisher's critical values are $F_{0.05}(1, 12) = 4.75$ and $F_{0.05}(2, 12) = 3.89$.
+  \item Is the Oxygenation $\times$ Treatment interaction statistically significant? What analytical approach is mandatory before drawing pharmacological conclusions?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 7: Effect Size, Dunnett vs. Tukey Contrast, and Scientific Writing}
+Using the numerical results obtained in Exercise 6:
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Effect size:} Calculate partial Eta-squared ($\eta_p^2$) and Omega-squared ($\omega^2$) for the $A \times B$ interaction. Interpret the magnitude of this effect according to Cohen's conventional benchmarks.
+  \item \textbf{Choice of post-hoc test:} The research team aims to demonstrate that the antioxidant molecules (NAC and RESV) significantly increase SOD activity compared to the Vehicle group under hypoxia, without being interested in the direct NAC vs. RESV comparison.
+  \begin{itemize}
+    \item Which specific post-hoc test is ideally suited for this one-sided comparison against a control?
+    \item Why does this test offer greater statistical power than Tukey's HSD test in this situation?
+  \end{itemize}
+  \item \textbf{International publication writing:} Draft the summary text of the results to the standard of an international peer-reviewed journal (Elsevier / PubMed format), including the test name, degrees of freedom, $F_{\text{obs}}$, $p$-value, and effect size.
+\end{enumerate}
+\end{exercicebox}
+
+\end{document}

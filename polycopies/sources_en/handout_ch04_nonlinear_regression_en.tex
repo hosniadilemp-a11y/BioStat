@@ -1,0 +1,236 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../common/polycopie_style_en}
+
+\begin{document}
+
+\makepolycopieheader{Nonlinear Regression \& Enzyme Kinetics Modeling}{Saturation Kinetics, Optimization Algorithms \& Sigmoidal Models}{CHAPTER 4}
+
+\section{Introduction: The Fundamental Nonlinearity of Living Systems}
+
+In biochemistry and cellular physiology, biological phenomena are almost never linear:
+\begin{itemize}[leftmargin=*, label=\faAngleRight]
+  \item \textbf{Saturation of catalytic sites:} An enzyme cannot accelerate a reaction indefinitely; at high substrate concentration, all active sites are occupied ($V_{\max}$).
+  \item \textbf{Receptor-ligand binding:} Interactions obey the law of mass action (Langmuir-Hill equation).
+  \item \textbf{Allosteric regulation:} Cooperative transitions between relaxed (R) and tense (T) states give key regulatory enzymes an ultra-responsive sigmoidal curve.
+\end{itemize}
+
+\begin{conceptbox}{The Principle of Nonlinear Least Squares (NLLS)}
+Unlike linear regression, where parameters $a$ and $b$ are computed directly by closed-form algebraic formulas, in nonlinear regression \textbf{no direct analytical solution exists}. Parameters are estimated iteratively via numerical optimization algorithms (Gauss-Newton, Levenberg-Marquardt).
+\end{conceptbox}
+
+\section{The Michaelis-Menten Model}
+
+For a single-substrate enzymatic reaction $E + S \rightleftharpoons ES \rightarrow E + P$, the initial velocity $v$ follows the hyperbolic equation:
+\begin{equation*}
+  v = \frac{V_{\max} \cdot [S]}{K_m + [S]}
+\end{equation*}
+
+\begin{biobox}{Biological Meaning of the Two Parameters}
+\begin{itemize}[leftmargin=*, label=\faCheck]
+  \item \textbf{Maximum Velocity ($V_{\max}$):} Theoretical catalytic activity when all enzyme molecules are saturated in the $ES$ complex ($V_{\max} = k_{\text{cat}} [E]_T$). It depends on the total amount of enzyme present.
+  \item \textbf{Michaelis Constant ($K_m$):} Substrate concentration at which $v = \frac{V_{\max}}{2}$. It is \textbf{inversely proportional to the apparent affinity} of the enzyme:
+  \begin{equation*}
+    \text{A low } K_m \iff \text{High affinity (the enzyme saturates at very low substrate levels)}
+  \end{equation*}
+\end{itemize}
+\end{biobox}
+
+\section{The Historical Pitfall of Lineweaver-Burk Linearization}
+
+Before the advent of computers, biochemists mathematically inverted the Michaelis-Menten equation:
+\begin{equation*}
+  \frac{1}{v} = \frac{K_m}{V_{\max}} \cdot \frac{1}{[S]} + \frac{1}{V_{\max}}
+\end{equation*}
+
+\begin{warnbox}{Why Lineweaver-Burk Is Now Prohibited in Publications}
+The double-reciprocal transformation introduces a \textbf{severe distortion of experimental error}:
+\begin{itemize}[leftmargin=*, label=\faTimesCircle]
+  \item Low-concentration points (small $[S] \implies$ large $1/[S]$), which are technically the least precise, are pushed to the far right of the plot and artificially dominate the slope calculation!
+  \item Residual error is no longer constant across the range (complete violation of homoscedasticity).
+\end{itemize}
+$\implies$ International scientific journals today require direct nonlinear fitting via Nonlinear Least Squares (NLLS).
+\end{warnbox}
+
+\begin{figurebox}{Visual Comparison: Direct NLLS Fit vs Lineweaver-Burk Linearization}
+\begin{center}
+\includegraphics[width=0.86\linewidth]{../../sources/figures_en/fig04_nlls_vs_lineweaver_burk.png}
+\end{center}
+\textbf{Comparative analysis of the two approaches:}
+\begin{itemize}[leftmargin=*, label=\faAngleRight]
+  \item \textbf{Left Plot (Direct NLLS Fit):} The Michaelis-Menten hyperbola is fitted directly to the raw $[S]$ vs $v$ data. Error bars remain uniform and the 95\% confidence bands reflect true experimental precision without distortion.
+  \item \textbf{Right Plot (Lineweaver-Burk Double Reciprocal):} Inverting $1/[S]$ and $1/v$ compresses tiny error bars at high concentrations near the origin while disproportionately stretching error bars at low concentrations. A minor error on the first point tilts the entire line, heavily biasing $V_{\max}$ and $K_m$.
+\end{itemize}
+\end{figurebox}
+
+\section{Levenberg-Marquardt Algorithm \& NLLS Inference}
+
+The NLLS algorithm seeks the parameter vector $\hat{\theta} = (\hat{V}_{\max}, \hat{K}_m)^T$ that minimizes the residual sum of squares:
+\begin{equation*}
+  SS_{\text{res}}(\theta) = \sum_{i=1}^n \left( v_i - f([S]_i; \theta) \right)^2
+\end{equation*}
+
+The \textbf{Levenberg-Marquardt (LM)} algorithm is an engineering standard that solves the iterative system:
+\begin{equation*}
+  \left( J^T J + \lambda \, \text{diag}(J^T J) \right) \Delta \theta = J^T (y - \hat{y})
+\end{equation*}
+where $J$ is the Jacobian matrix of partial derivatives ($\partial f / \partial \theta_j$) and $\lambda$ is the damping parameter:
+\begin{enumerate}[leftmargin=*, label=\faCheck\ \textbf{\arabic*.}]
+  \item \textbf{When $\lambda$ is large:} The algorithm behaves like pure \textbf{gradient descent}, ideal for approaching the global minimum even from rough initial guesses.
+  \item \textbf{As $\lambda \rightarrow 0$:} The algorithm switches toward the \textbf{Gauss-Newton} method, achieving ultra-fast quadratic convergence near the optimal solution.
+\end{enumerate}
+
+The asymptotic covariance matrix of the parameters is obtained from the inverse Fisher information matrix:
+\begin{equation*}
+  \widehat{\text{Cov}}(\hat{\theta}) = s^2 \cdot (J^T J)^{-1} \quad \text{with} \quad s^2 = \frac{SS_{\text{res}}}{n - p}
+\end{equation*}
+The square roots of the diagonal entries yield the asymptotic standard errors $SE(V_{\max})$ and $SE(K_m)$, enabling 95\% confidence intervals:
+\begin{equation*}
+  CI_{95\%}(K_m) = \left[ \hat{K}_m \pm t_{0.05}(n - 2) \cdot SE(K_m) \right]
+\end{equation*}
+
+\section{Allosteric Cooperativity \& the Hill Model}
+
+For multi-subunit oligomeric enzymes (e.g., Phosphofructokinase, Hemoglobin), kinetics becomes sigmoidal and obeys the Hill equation:
+\begin{equation*}
+  v = \frac{V_{\max} \cdot [S]^{n_H}}{K_{0.5}^{n_H} + [S]^{n_H}}
+\end{equation*}
+\begin{itemize}[leftmargin=*, label=\faAngleRight]
+  \item \textbf{$n_H > 1$ (Positive cooperativity):} Binding of a first substrate molecule facilitates binding of subsequent ones. The response switches rapidly from 0 to $V_{\max}$ (biochemical switch effect).
+  \item \textbf{$n_H = 1$:} Michaelis-Menten limiting case (no allostery).
+  \item \textbf{$n_H < 1$ (Negative cooperativity):} Binding of the first ligand disfavors neighboring binding sites.
+\end{itemize}
+
+\section{Four-Parameter Logistic (4PL) Model in Immunoassays (ELISA)}
+
+In immunoassays such as ELISA, ECLIA, or Luminex, antibody-antigen binding follows a sigmoidal curve on a logarithmic concentration scale, modeled by the \textbf{4PL (Four-Parameter Logistic)} equation:
+\begin{equation*}
+  Y = D + \frac{A - D}{1 + \left( \frac{X}{C} \right)^B}
+\end{equation*}
+\begin{itemize}[leftmargin=*, label=\faCheck]
+  \item \textbf{$A$ (Lower asymptote / Background noise):} Theoretical optical signal in the complete absence of analyte ($X = 0$).
+  \item \textbf{$D$ (Upper asymptote / Saturation):} Maximum optical signal at full saturation of the wells by the antibody.
+  \item \textbf{$C$ (Inflection point / $EC_{50}$):} Analyte concentration yielding $50\%$ of the specific useful signal ($Y = \frac{A+D}{2}$).
+  \item \textbf{$B$ (Hill slope / Shape factor):} Slope at the inflection point; governs the steepness of the usable measurement window.
+\end{itemize}
+
+\begin{figurebox}{Sigmoidal Curves: 4PL Model (ELISA) \& Hill Allostery}
+\begin{center}
+\includegraphics[width=0.86\linewidth]{../../sources/figures_en/fig04_sigmoidal_4pl_elisa.png}
+\end{center}
+\textbf{Analysis of nonlinear sigmoidal profiles:}
+\begin{itemize}[leftmargin=*, label=\faAngleRight]
+  \item \textbf{4PL ELISA Model (Left):} The quasi-linear central region surrounding $C = EC_{50}$ defines the \textbf{dynamic assay range}. Outside this zone (plateaus $A$ and $D$), the method loses sensitivity: large changes in concentration produce virtually no change in optical signal.
+  \item \textbf{Hill Model (Right):} Comparison of profiles for $n_H = 0.5$, $n_H = 1$ (Michaelian hyperbola), and $n_H = 2$ or $4$. The higher the Hill coefficient $n_H$, the steeper and more switch-like the curve becomes (``molecular switch'').
+\end{itemize}
+\end{figurebox}
+
+\section{Practice Exercises \& Solutions}
+
+\begin{exercicebox}{Exercise 1: Enzyme Kinetics (Michaelis-Menten vs Lineweaver-Burk)}
+A study on alkaline phosphatase measures initial velocity $v$ ($\mu\text{mol}\cdot\text{min}^{-1}\cdot\text{mg}^{-1}$) at 6 concentrations of $p\text{NPP}$ substrate ($[S]$ in mM):
+\begin{center}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{$[S]$ (mM)} & 0.20 & 0.50 & 1.00 & 2.50 & 5.00 & 10.00 \\
+\textbf{$v$ (measured)} & 8.5 & 16.2 & 23.8 & 32.1 & 36.8 & 39.5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Direct nonlinear fitting (NLLS) in Python yields:
+\begin{equation*}
+  \hat{V}_{\max} = 43.80 \pm 0.75\,\mu\text{mol}\cdot\text{min}^{-1}\cdot\text{mg}^{-1}, \qquad \hat{K}_m = 0.840 \pm 0.045\,\text{mM}
+\end{equation*}
+The Student's $t$ critical value for $df = 6 - 2 = 4$ is $t_{0.05}(4) = 2.776$.
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Calculate the double reciprocals $1/[S]$ and $1/v$ for Point 1 ($[S] = 0.20$) and Point 6 ($[S] = 10.00$).
+  \item Calculate the 95\% confidence interval for the affinity parameter $\hat{K}_m$.
+  \item Calculate the theoretical initial velocity predicted at $[S] = 0.840\,\text{mM}$ and at $[S] = 10.0\,\text{mM}$.
+  \item A genetic mutation in the catalytic site yields $\hat{K}_m = 4.20\,\text{mM}$. What is the biological consequence for enzymatic affinity?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{solutionbox}{Solution: Exercise 1}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Double reciprocals:}
+  \begin{itemize}
+    \item Point 1: $\frac{1}{[S]} = \frac{1}{0.20} = \mathbf{5.00\,\text{mM}^{-1}}$, \quad $\frac{1}{v} = \frac{1}{8.5} = \mathbf{0.1176}$.
+    \item Point 6: $\frac{1}{[S]} = \frac{1}{10.00} = \mathbf{0.10\,\text{mM}^{-1}}$, \quad $\frac{1}{v} = \frac{1}{39.5} = \mathbf{0.0253}$.
+  \end{itemize}
+  \item \textbf{95\% Confidence Interval for $K_m$:}
+  \begin{align*}
+    CI_{95\%}(K_m) &= 0.840 \pm \left( 2.776 \times 0.045 \right) \\
+    &= 0.840 \pm 0.125 = \mathbf{[0.715,\, 0.965]\,\text{mM}}
+  \end{align*}
+  \item \textbf{Theoretical predicted velocities:}
+  \begin{itemize}
+    \item At $[S] = K_m = 0.840\,\text{mM}$:
+    \begin{equation*}
+      v = \frac{43.80 \times 0.840}{0.840 + 0.840} = \frac{43.80}{2} = \mathbf{21.90\,\mu\text{mol}\cdot\text{min}^{-1}\cdot\text{mg}^{-1}}
+    \end{equation*}
+    \item At $[S] = 10.0\,\text{mM}$:
+    \begin{equation*}
+      v = \frac{43.80 \times 10.0}{0.840 + 10.0} = \frac{438.0}{10.840} = \mathbf{40.41\,\mu\text{mol}\cdot\text{min}^{-1}\cdot\text{mg}^{-1}}
+    \end{equation*}
+  \end{itemize}
+  \item \textbf{Biological consequence of the mutation:}
+  Since $K_m$ increases from $0.840\,\text{mM}$ to $4.20\,\text{mM}$ (a 5-fold increase), \textbf{the apparent affinity of the mutant enzyme for its substrate is strongly reduced}. A 5-fold higher substrate concentration is needed to reach half-maximal velocity.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{exercicebox}{Exercise 2: Hill Allosteric Modeling (Hepatic PFK-1)}
+The activity of hepatic phosphofructokinase-1 (PFK-1) measured as a function of fructose-6-phosphate concentration ($[S]$ in mM) yields the following Hill parameters via NLLS:
+\begin{equation*}
+  \hat{V}_{\max} = 120.0\,\text{U/mg}, \qquad \hat{K}_{0.5} = 2.00\,\text{mM}, \qquad \hat{n}_H = 2.80
+\end{equation*}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item What does $\hat{n}_H = 2.80$ mean biologically?
+  \item Calculate the initial velocity at $[S] = 1.00\,\text{mM}$ (half of $K_{0.5}$) and $[S] = 2.00\,\text{mM}$ ($[S] = K_{0.5}$).
+  \item Calculate the ratio $v(2\,\text{mM}) / v(1\,\text{mM})$. Compare this jump to what purely Michaelian kinetics ($n_H = 1$) would give.
+  \item Why is this referred to as a ``biological switch'' effect?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{solutionbox}{Solution: Exercise 2}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Biological meaning of $n_H = 2.80$:}
+  Because $\hat{n}_H = 2.80 > 1$, PFK-1 exhibits \textbf{pronounced positive allosteric cooperativity}. Substrate binding to one subunit induces a conformational change that substantially increases the affinity of neighboring subunits.
+  \item \textbf{Velocity calculations:}
+  \begin{itemize}
+    \item At $[S] = 2.00\,\text{mM} = K_{0.5}$:
+    By definition of $K_{0.5}$, $v = \frac{V_{\max}}{2} = \frac{120.0}{2} = \mathbf{60.0\,\text{U/mg}}$.
+    \item At $[S] = 1.00\,\text{mM}$:
+    \begin{align*}
+      [S]^{2.80} &= 1.00^{2.80} = 1.000 \\
+      K_{0.5}^{2.80} &= 2.00^{2.80} \approx 6.964 \\
+      v &= \frac{120.0 \times 1.000}{6.964 + 1.000} = \frac{120.0}{7.964} = \mathbf{15.07\,\text{U/mg}}
+    \end{align*}
+  \end{itemize}
+  \item \textbf{Response amplification:}
+  The velocity ratio when $[S]$ doubles (from 1 to 2 mM) is:
+  \begin{equation*}
+    \frac{v(2\,\text{mM})}{v(1\,\text{mM})} = \frac{60.0}{15.07} \approx \mathbf{3.98} \quad (\text{Nearly 4-fold!})
+  \end{equation*}
+  For a classical Michaelian enzyme ($n_H = 1$), we would have $v(1) = 120 \times \frac{1}{3} = 40$ and $v(2) = 60$, yielding a ratio of only $\frac{60}{40} = \mathbf{1.50}$.
+  \item \textbf{Metabolic switch concept:}
+  Thanks to allosteric cooperativity, a modest physiological rise in substrate massively activates the glycolysis pathway without requiring an excessive surge in metabolite levels.
+\end{enumerate}
+\end{solutionbox}
+
+\section*{Summary Formula Sheet: Nonlinear Models}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lll}
+\toprule
+\textbf{Biological Model} & \textbf{Mathematical Equation} & \textbf{Key Parameters \& Application} \\
+\midrule
+Michaelis-Menten & $v = \frac{V_{\max} [S]}{K_m + [S]}$ & $V_{\max}$ (limiting velocity), $K_m$ (inverse affinity) \\
+Hill Allosteric Model & $v = \frac{V_{\max} [S]^{n_H}}{K_{0.5}^{n_H} + [S]^{n_H}}$ & $n_H > 1$ (positive cooperativity, sigmoidal) \\
+4PL Logistic Model (ELISA) & $y = D + \frac{A - D}{1 + (x/C)^B}$ & $A$ (noise), $D$ (saturation), $C$ ($EC_{50}$), $B$ (slope) \\
+Nonlinear Least Squares & $\min \sum (y_i - f(x_i; \theta))^2$ & Solved via Levenberg-Marquardt (no distortion) \\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+
+\end{document}

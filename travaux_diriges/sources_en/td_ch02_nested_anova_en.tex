@@ -1,0 +1,89 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../common/td_style_en}
+
+\begin{document}
+
+\makeuniversityheader{Tutorial Sheet: Series 02}{Nested ANOVA}{\textcolor{BioNavy}{\textbf{EXERCISE SHEET}}}
+
+\begin{exercicebox}{Exercise 1: Recognizing Nested Structures \& Pseudoreplication}
+In a pharmaceutical biotechnology laboratory producing recombinant human erythropoietin (rhEPO), the quality manager wants to evaluate whether two host cell lines (Line 1: CHO-K1 vs. Line 2: CHO-S, Factor A, $a = 2$) differ in protein yield (g/L).
+\begin{itemize}
+  \item For each cell line, $b = 3$ independent bioreactors are inoculated (Factor B, i.e., 6 bioreactors in total).
+  \item From each bioreactor, $n = 4$ sample vials are collected on which the rhEPO assay is measured.
+\end{itemize}
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Why is Factor B (Bioreactors) described as ``nested'' within Factor A (Cell Lines) rather than ``crossed''? Formally denote this hierarchy as $B \subset A$.
+  \item A technician proposes pooling the 12 measurements from Line 1 and the 12 measurements from Line 2 and running a simple Student's $t$-test with $N = 24$. What major methodological mistake (``pseudoreplication'') is he committing?
+  \item What is the true independent experimental unit for testing the difference between the two cell lines?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 2: Hierarchy Tree \& Degrees of Freedom Calculation}
+Consider a two-level nested experimental design evaluating hepatic alkaline phosphatase activity:
+\begin{itemize}
+  \item Factor A (Toxic treatment): $a = 3$ regimens (Control, Low Dose, High Dose).
+  \item Factor B (Rats): $b = 4$ rats nested within each treatment ($B \subset A$).
+  \item Subsampling: $n = 3$ repeated biochemical assays per rat (laboratory technical replicates).
+\end{itemize}
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Schematically draw the hierarchical tree of the experimental setup.
+  \item Calculate the total number of animals used and the total number of analytical assays performed ($N$).
+  \item Give the literal expressions and compute the numerical values of the degrees of freedom ($df$) for:
+  \begin{itemize}
+    \item Treatment effect: $df_A$.
+    \item Nested Rats effect: $df_{B(A)}$.
+    \item Analytical residual error: $df_{\text{Residual}}$.
+    \item Total: $df_{\text{Total}}$.
+  \end{itemize}
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 3: Nested ANOVA Table \& Complete Calculation}
+In a chromatographic purity study of a peptide vaccine ($N = 24$), 2 purification processes are analyzed (Process A1 vs. Process A2, $a=2$). For each process, 3 independent industrial batches are produced ($b=3$). In each batch, 4 vials are assayed by HPLC ($n=4$).
+The obtained sums of squares are:
+\begin{itemize}
+  \item $SS_A (\text{Processes}) = 128.00$
+  \item $SS_{B(A)} (\text{Batches within Processes}) = 48.00$
+  \item $SS_{\text{Residual}} (\text{Vials within Batches}) = 36.00$
+\end{itemize}
+The critical values at $\alpha = 0.05$ are: $F_{\text{crit}}(1, 4) = 7.71$, $F_{\text{crit}}(1, 18) = 4.41$, and $F_{\text{crit}}(4, 18) = 2.93$.
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Calculate the Total Sum of Squares ($SS_{\text{Total}}$).
+  \item Calculate the Mean Squares: $MS_A$, $MS_{B(A)}$, and $MS_{\text{Residual}}$.
+  \item Construct the complete nested ANOVA table.
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 4: The Crucial Choice of Denominator for the $F$-Test}
+Using the data from Exercise 3:
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Calculate the observed $F$-test value for the Process effect using the theoretically correct denominator: $F_{\text{obs}}(A) = \frac{MS_A}{MS_{B(A)}}$. Is this result statistically significant at $\alpha = 0.05$?
+  \item If a novice experimenter had made the classic mistake of testing the Process against the analytical residual error: $F_{\text{wrong}}(A) = \frac{MS_A}{MS_{\text{Residual}}}$, what value would they have obtained? Would they have falsely concluded significance?
+  \item Explain biologically why the effect of Process $A$ must strictly be compared to inter-batch variability $MS_{B(A)}$ and not to intra-batch measurement error $MS_{\text{Residual}}$.
+  \item Test the inter-batch variability effect: $F_{\text{obs}}(B(A)) = \frac{MS_{B(A)}}{MS_{\text{Residual}}}$. Do the industrial batches exhibit significant heterogeneity?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 5: Variance Component Estimation \& Industrial Decision}
+In a random-effects nested model, the expected mean squares are:
+\begin{equation*}
+  E(MS_{\text{Residual}}) = \sigma_e^2, \qquad E(MS_{B(A)}) = \sigma_e^2 + n \cdot \sigma_B^2, \qquad E(MS_A) = \sigma_e^2 + n \cdot \sigma_B^2 + b \cdot n \cdot \sigma_A^2
+\end{equation*}
+From the data in Exercise 3 ($n = 4$, $b = 3$):
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Estimate the pure analytical error variance $s_e^2$.
+  \item Estimate the inter-batch variance component $s_B^2$.
+  \item Calculate the proportion of variance attributable to batch-to-batch instability relative to total intra-process variability: $\frac{s_B^2}{s_B^2 + s_e^2} \times 100$.
+  \item \textbf{Quality decision:} If the company wants to reduce the overall variability of its manufacturing process, should it invest in a more precise HPLC assay instrument or in better standardization of fermentation batch preparation? Justify rigorously.
+\end{enumerate}
+\end{exercicebox}
+
+\end{document}

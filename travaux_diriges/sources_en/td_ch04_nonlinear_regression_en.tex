@@ -1,0 +1,104 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../common/td_style_en}
+
+\begin{document}
+
+\makeuniversityheader{Tutorial Sheet: Series 04}{Nonlinear Regression in Biochemistry}{\textcolor{BioNavy}{\textbf{EXERCISE SHEET}}}
+
+\begin{exercicebox}{Exercise 1: Michaelis-Menten Kinetics \& Lineweaver-Burk Distortion}
+The hydrolysis kinetics of $p$-nitrophenylphosphate ($p\text{NPP}$) by alkaline phosphatase is monitored at $37^\circ\text{C}$ for 6 substrate concentrations ($[S]$ in mM). The observed initial velocities ($v$, in $\mu\text{mol}\cdot\text{min}^{-1}\cdot\text{mg}^{-1}$) are:
+\begin{center}
+  \small
+  \begin{tabular}{lcccccc}
+    \toprule
+    $[S]$ (mM) & 0.20 & 0.50 & 1.00 & 2.50 & 5.00 & 10.00 \\
+    \midrule
+    $v$ ($\mu\text{mol}\cdot\text{min}^{-1}\cdot\text{mg}^{-1}$) & 8.5 & 16.2 & 23.8 & 32.1 & 36.8 & 39.5 \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Recall the hyperbolic Michaelis-Menten equation relating $v$ to $[S]$, $V_{max}$, and $K_m$.
+  \item Give the equation for the Lineweaver-Burk linearization (double reciprocal): $\frac{1}{v} = f\left(\frac{1}{[S]}\right)$.
+  \item Calculate the values of $1/[S]$ and $1/v$ for the first point ($[S] = 0.20$) and the last point ($[S] = 10.00$).
+  \item Explain why the Lineweaver-Burk linearization severely violates the Gauss-Markov homoscedasticity assumption and disproportionately amplifies experimental error at low substrate concentrations. Why do modern journals require direct nonlinear least squares (NLLS) fitting?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 2: Direct Nonlinear Least Squares (NLLS) \& Levenberg-Marquardt Algorithm}
+To fit the hyperbolic equation directly to the raw data without reciprocal transformation, the biologist uses Nonlinear Least Squares (NLLS) via the \texttt{curve\_fit} function in Python.
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item What mathematical quantity $\chi^2 = \sum [v_i - f([S]_i; V_{max}, K_m)]^2$ does the algorithm seek to minimize?
+  \item The Levenberg-Marquardt algorithm cleverly combines two mathematical approaches: the Steepest Descent (gradient descent) method and the Gauss-Newton method. What is the respective role of each?
+  \item If the NLLS fit yields the following estimates:
+  \begin{equation*}
+    \hat{V}_{max} = 43.82 \pm 0.74\,\mu\text{mol}\cdot\text{min}^{-1}\cdot\text{mg}^{-1}, \qquad \hat{K}_m = 0.842 \pm 0.045\,\text{mM}
+  \end{equation*}
+  Calculate the 95\% Confidence Interval for $K_m$ ($df = n - 2 = 4$, with $t_{0.05, \, 4} = 2.776$).
+  \item What is the biochemical meaning of $K_m$? Does an enzymatic mutation that shifts $K_m$ from $0.84\,\text{mM}$ to $5.20\,\text{mM}$ reflect an increase or a loss of affinity for the substrate?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 3: Allosteric Cooperativity \& Modeling via the Hill Equation}
+Phosphofructokinase-1 (PFK-1), a key regulatory enzyme of glycolysis, exhibits sigmoidal kinetics in the presence of ATP. Its initial velocity $v$ obeys the Hill model:
+\begin{equation*}
+  v = \frac{V_{max} \cdot [S]^{n_H}}{K_{0.5}^{n_H} + [S]^{n_H}}
+\end{equation*}
+Experimental fitting in rat hepatocytes yields: $\hat{V}_{max} = 120\,\text{U/mg}$, $\hat{K}_{0.5} = 1.80\,\text{mM}$, and a Hill coefficient $\hat{n}_H = 2.85 \pm 0.15$.
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item What is the biological interpretation of a Hill coefficient $n_H > 1$? What would $n_H = 1$ and $n_H < 1$ have signified?
+  \item Calculate the predicted initial velocity at $[S] = 0.90\,\text{mM}$ (half-$K_{0.5}$) and at $[S] = 1.80\,\text{mM}$ ($[S] = K_{0.5}$).
+  \item Why does sigmoidal kinetics allow the hepatocyte to react as an ``ultrasensitive biochemical switch'' in response to small physiological variations in substrate?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 4: ELISA Immunoassay \& 4-Parameter Logistic (4PL) Sigmoidal Model}
+To assay interleukin-6 (IL-6, pg/mL) in the serum of inflammatory patients, the ELISA calibration curve is modeled using a 4-parameter logistic (4PL) regression:
+\begin{equation*}
+  y = D + \frac{A - D}{1 + \left(\frac{x}{C}\right)^B}
+\end{equation*}
+The parameters estimated by NLLS are:
+\begin{itemize}
+  \item $A = 0.045\,\text{OD}$ (Lower asymptote / optical background noise)
+  \item $D = 2.450\,\text{OD}$ (Upper asymptote / chromogen saturation)
+  \item $C = 62.5\,\text{pg/mL}$ (Inflection point / median concentration $EC_{50}$)
+  \item $B = 1.15$ (Hill slope factor)
+\end{itemize}
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item A patient serum yields an absorbance $y = 1.2475\,\text{OD}$ (exactly halfway between $A$ and $D$). Determine the IL-6 concentration of this patient without complex calculation.
+  \item Derive the inverse analytical equation allowing the calculation of concentration $x$ for any observed absorbance $y \in (A, D)$:
+  \begin{equation*}
+    x = C \cdot \left(\frac{A - y}{y - D}\right)^{1/B}
+  \end{equation*}
+  \item For a patient presenting an absorbance $y = 0.650\,\text{OD}$, calculate their serum IL-6 concentration.
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 5: Model Selection using Akaike (AIC) and BIC Criteria}
+To model the inhibition of a therapeutically relevant kinase by a candidate molecule, two competing models are tested on $N = 18$ experimental points:
+\begin{itemize}
+  \item \textbf{Model 1 (Simple Competitive Inhibition):} $p_1 = 2$ parameters ($V_{max}, K_m$), Residual Sum of Squares $\text{RSS}_1 = 4.250$.
+  \item \textbf{Model 2 (Mixed / Allosteric Inhibition):} $p_2 = 3$ parameters ($V_{max}, K_m, \alpha$), Residual Sum of Squares $\text{RSS}_2 = 2.110$.
+\end{itemize}
+The corrected Akaike Information Criterion for small samples is given by:
+\begin{equation*}
+  \text{AICc} = N \cdot \ln\left(\frac{\text{RSS}}{N}\right) + 2p + \frac{2p(p+1)}{N - p - 1}
+\end{equation*}
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Calculate $\text{AICc}_1$ for Model 1.
+  \item Calculate $\text{AICc}_2$ for Model 2.
+  \item Determine the difference $\Delta\text{AICc} = \text{AICc}_1 - \text{AICc}_2$. Which model should be selected by the biochemist?
+  \item Explain the ``Occam's razor'' principle embodied by the AIC and BIC criteria: why do they penalize the addition of extra parameters?
+\end{enumerate}
+\end{exercicebox}
+
+\end{document}

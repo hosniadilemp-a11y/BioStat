@@ -1,0 +1,243 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage{../common/beamer_theme_bio_en}
+\graphicspath{{../figures_en/}}
+
+\title{\textbf{Applied Biostatistics}}
+\subtitle{Chapter VII: Interpreting an Experimental Analysis, Best Practices \& Ethics}
+\author{\textbf{Dr. Sarra BENMOUMOU (Ph.D.)}}
+\institute{
+  Faculty of Sciences --- Department of Biology\\
+  Master 2: Applied Biochemistry\\
+  \textbf{M'Hamed Bougara University of Boumerdes (UMBB)}
+}
+\date{Academic Year 2024 -- 2025}
+
+\begin{document}
+
+% --------------------------------------------------------
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+% --------------------------------------------------------
+\begin{frame}{Chapter VII Outline}
+  \tableofcontents
+\end{frame}
+
+% ========================================================
+\section{Experimental Design (DoE)}
+% ========================================================
+
+\begin{frame}{The Three Fundamental Pillars of Experimental Design (DoE)}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.31\linewidth}
+      \begin{conceptbox}{1. Randomization}
+        \footnotesize
+        \textbf{Principle:} Assign experimental units (rats, wells, mice) to treatments strictly at random.
+        \vspace{1mm}
+        \par \textbf{Goal:} Neutralize hidden confounding factors (cage position effect, thermal gradient in the incubator).
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.31\linewidth}
+      \begin{conceptbox}{2. True Replication}
+        \footnotesize
+        \textbf{Principle:} Increase the number of genuinely independent biological units ($N$).
+        \vspace{1mm}
+        \par \textbf{Goal:} Measure true inter-individual biological variability without confusing it with instrumental pipetting error.
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.31\linewidth}
+      \begin{conceptbox}{3. Local Control (Blocking)}
+        \footnotesize
+        \textbf{Principle:} Group runs into homogeneous ``blocks'' (same assay day, same ELISA kit).
+        \vspace{1mm}
+        \par \textbf{Goal:} Absorb variance from external conditions without weakening treatment comparisons.
+      \end{conceptbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{The Major Trap: Biological Replicate vs. Pseudoreplication}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{True Biological Replicate ($N$)}
+        \begin{itemize}
+          \item Samples from \textbf{independent} animals, donors, or cell cultures.
+          \item Represents the natural variability of the target population.
+          \item \textbf{The only valid unit} for degrees of freedom ($df = N - k$) in a statistical test ($t$-test, ANOVA).
+        \end{itemize}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{warnbox}{Technical Pseudoreplication ($n$)}
+        \begin{itemize}
+          \item Repeated measurements (triplicates) on \textbf{the same biological extract} or the same animal.
+          \item Evaluates only pipetting or spectrophotometer precision.
+          \item \textbf{Serious error:} Treating $3 \times 3 = 9$ wells as $N=9$ instead of averaging per animal ($N=3$). This artificially inflates $df$ and generates massive false positives!
+        \end{itemize}
+      \end{warnbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Statistical Power ($1-\beta$) \& Sample Size Determination ($N$)}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.50\linewidth}
+      \begin{center}
+        \includegraphics[width=\linewidth, keepaspectratio]{../figures_en/fig07_power_sample_size_curve.png}
+      \end{center}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{A Priori Sample Size Calculation}
+        \scriptsize
+        Set sample size \textbf{before} the experiment:
+        \vspace{-1mm}
+        \begin{equation*}
+          N = f(\alpha = 0.05, \, 1-\beta \ge 0.80, \, d)
+        \end{equation*}
+        \vspace{-2mm}
+        For a medium effect ($d=0.5$), at least $n \ge 17$ animals/group are required!
+      \end{conceptbox}
+      \vspace{0.5mm}
+      \begin{warnbox}{The Tragedy of Underpowering ($n=3$)}
+        \scriptsize
+        Testing $n=3$ rats yields $< 25\%$ power:
+        \begin{itemize}
+          \item Guaranteed false negative for a moderate effect.
+          \item Effect-size exaggeration bias if $p < 0.05$ by chance.
+        \end{itemize}
+      \end{warnbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ========================================================
+\section{The Reproducibility Crisis \& Questionable Research Practices}
+% ========================================================
+
+\begin{frame}{Methodological Pitfalls: $p$-Hacking, HARKing \& Early Stopping}
+  \begin{table}[h]
+    \centering
+    \small
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{lp{6.2cm}p{6.8cm}}
+      \toprule
+      \textbf{Questionable Practice} & \textbf{Mechanism \& Experimental Reality} & \textbf{Biological Consequence} \\
+      \midrule
+      \textbf{$p$-hacking} & Trying multiple statistical tests, arbitrarily dropping outliers, or adding covariates until $p < 0.05$. & Discovery of phantom biomarkers irreproducible by other laboratories. \\
+      \addlinespace
+      \textbf{HARKing} & Formulating the research hypothesis \textit{a posteriori}, after visually inspecting significant data. & Presenting a fortuitous random fluctuation as a major physiological discovery. \\
+      \addlinespace
+      \textbf{Early Stopping} & Testing significance after each rat processed and halting the experiment as soon as $p$ crosses $0.05$. & Uncontrolled Type I error inflation (actual $\alpha$ risk can reach 30\% instead of 5\%). \\
+      \bottomrule
+    \end{tabular}%
+    }
+  \end{table}
+  \vspace{1mm}
+  \begin{takeawaybox}{Principle of Scientific Integrity}
+    Hypotheses, the statistical analysis plan, and outlier exclusion criteria must be \textbf{fixed before data acquisition} (ideally pre-registered).
+  \end{takeawaybox}
+\end{frame}
+
+\begin{frame}{Graphical Transparency: Why Ban ``Dynamite'' Barplots}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.50\linewidth}
+      \begin{center}
+        \includegraphics[width=\linewidth, keepaspectratio]{../figures_en/fig07_barplot_vs_boxplot_transparency.png}
+      \end{center}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{warnbox}{The Flaw of Solid Bars}
+        \footnotesize
+        A solid bar with an error bar conceals the underlying data structure. It masks bimodal distributions, skewness, and major outliers.
+      \end{warnbox}
+      \vspace{1mm}
+      \begin{conceptbox}{The Modern Publication Standard}
+        \footnotesize
+        Favor \textbf{Boxplots} or \textbf{Violin plots} with \textbf{overlay of all individual data points} (Scatter/Jitter). Required by \textit{Nature}, \textit{Cell}, and \textit{PLOS Biology}.
+      \end{conceptbox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ========================================================
+\section{International Scientific Publishing Standards}
+% ========================================================
+
+\begin{frame}{International Guidelines: SAMPL \& ARRIVE 2.0}
+  \begin{columns}[onlytextwidth, T]
+    \begin{column}{0.48\linewidth}
+      \begin{conceptbox}{SAMPL Guidelines (Biostatistics)}
+        \footnotesize
+        \textbf{Statistical Analyses and Methods in the Published Literature}:
+        \begin{itemize}
+          \item State the exact test used for each comparison.
+          \item Specify whether assumptions (normality, equal variances) were verified and by which test.
+          \item Always accompany $p$-values with \textbf{effect sizes} and \textbf{95\% confidence intervals} (95\% CI).
+          \item Report exact $p$-values (e.g., $p = 0.024$ instead of $p < 0.05$ or ``NS'').
+        \end{itemize}
+      \end{conceptbox}
+    \end{column}
+    \begin{column}{0.48\linewidth}
+      \begin{biobox}{ARRIVE 2.0 Guidelines (In Vivo \& In Vitro)}
+        \footnotesize
+        \textbf{Animal Research: Reporting of In Vivo Experiments}:
+        \begin{itemize}
+          \item Explicit declaration of randomization and \textit{blinding} protocols.
+          \item Justification of sample size ($N$) calculation under the 3Rs ethical principle (Replace, Reduce, Refine).
+          \item Clear definition of the experimental unit: individual animal, litter, or cell batch.
+        \end{itemize}
+      \end{biobox}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Model Biostatistics Section for a Thesis or Manuscript}
+  \begin{tcolorbox}[colback=BioNavy!5, colframe=BioNavy, title={\faEdit\quad Template Paragraph for the ``Materials \& Methods'' Section}, width=\linewidth, boxrule=0.8pt, left=5pt, right=5pt]
+    \footnotesize
+    \textit{``Quantitative data are expressed as Mean $\pm$ Standard Deviation ($SD$) for $N$ independent biological replicates. Normality of distributions was assessed using the Shapiro-Wilk test and homogeneity of variances using Levene's test. Comparisons between two groups were performed using an unpaired Student's $t$-test. Enzyme kinetics were modeled by direct nonlinear least-squares regression (NLLS) according to the Michaelis-Menten equation via the Levenberg-Marquardt algorithm. Crossed treatment effects were evaluated by two-way ANOVA followed by Tukey's HSD post-hoc test to control the family-wise error rate. Multivariate exploratory analyses were conducted using Principal Component Analysis (PCA) and Hierarchical Cluster Analysis (HCA, Ward's criterion). The statistical significance threshold was set at $\alpha = 0.05$. All computations were performed in Python (SciPy, Statsmodels, Scikit-learn).''}
+  \end{tcolorbox}
+\end{frame}
+
+% ========================================================
+\section{Integrative Decision Tree \& Course Conclusion}
+% ========================================================
+
+\begin{frame}{Decision Tree: Which Method to Choose for Your Data?}
+  \begin{center}
+    \begin{tikzpicture}[scale=0.82, every node/.style={transform shape}]
+      \node[draw=BioNavy, fill=BioNavy!10, rounded corners, minimum width=3cm, minimum height=0.9cm, align=center] (start) at (0,0) {\textbf{Nature of the}\\\textbf{Biological Question}};
+      
+      \node[draw=BioTeal, fill=BioTeal!10, rounded corners, minimum width=3.2cm, minimum height=0.9cm, align=center] (m1) at (4.5, 1.8) {\textbf{Compare Means}\\\tiny Difference across groups};
+      \node[draw=BioGreen, fill=BioGreen!10, rounded corners, minimum width=3.2cm, minimum height=0.9cm, align=center] (m2) at (4.5, 0) {\textbf{Model a Relationship}\\\tiny Dose-response, kinetics};
+      \node[draw=BioNavy, fill=BioNavy!20, rounded corners, minimum width=3.2cm, minimum height=0.9cm, align=center] (m3) at (4.5, -1.8) {\textbf{Explore Structure}\\\tiny $p \gg n$, omics profiles};
+      
+      \node[draw=BioTeal, fill=white, rounded corners, minimum width=4cm, minimum height=0.8cm, align=center] (r1) at (10, 1.8) {\textbf{Crossed or Nested ANOVA}\\$+$ Post-hoc Tukey / Dunnett};
+      \node[draw=BioGreen, fill=white, rounded corners, minimum width=4cm, minimum height=0.8cm, align=center] (r2) at (10, 0) {\textbf{Linear Regression (OLS)}\\or \textbf{Nonlinear (NLLS)}};
+      \node[draw=BioNavy, fill=white, rounded corners, minimum width=4cm, minimum height=0.8cm, align=center] (r3) at (10, -1.8) {\textbf{PCA (Dimension reduction)}\\and \textbf{HCA (Clustering)}};
+      
+      \draw[->, thick, BioNavy] (start) |- (m1);
+      \draw[->, thick, BioNavy] (start) -- (m2);
+      \draw[->, thick, BioNavy] (start) |- (m3);
+      
+      \draw[->, thick, BioTeal] (m1) -- (r1);
+      \draw[->, thick, BioGreen] (m2) -- (r2);
+      \draw[->, thick, BioNavy] (m3) -- (r3);
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+\begin{frame}[plain]
+  \begin{center}
+    \vspace{1.2cm}
+    {\Huge\color{BioNavy}\textbf{Congratulations!}}\\[0.6cm]
+    {\Large\textbf{You now master the foundations of Modern Biostatistics}}\\[0.3cm]
+    {\normalsize From rigorous experimental design to the analysis of complex omics data,}\\[0.1cm]
+    {\normalsize you are fully equipped to excel in your research and career in biochemistry.}\\[1.0cm]
+    \textbf{Dr. Sarra BENMOUMOU (Ph.D.)}\\
+    \small Department of Biology --- Faculty of Sciences\\
+    \textbf{M'Hamed Bougara University of Boumerdes (UMBB)}
+  \end{center}
+\end{frame}
+
+\end{document}

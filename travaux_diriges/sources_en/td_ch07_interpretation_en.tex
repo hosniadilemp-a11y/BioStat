@@ -1,0 +1,87 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../common/td_style_en}
+
+\begin{document}
+
+\makeuniversityheader{Tutorial Sheet: Series 07}{Experimental Analysis Interpretation, DoE \& Best Practices}{\textcolor{BioNavy}{\textbf{EXERCISE SHEET}}}
+
+\begin{exercicebox}{Exercise 1: Statistical Power Calculation ($1-\beta$) \& Sample Size Determination ($N$)}
+A biochemistry team wishes to test the hepatoprotective effect of a new antioxidant molecule in rats.
+Based on literature data:
+\begin{itemize}
+  \item The mean hepatic MDA level in control animals is $\mu_1 = 8.5\,\mu\text{mol/g}$, with a standard deviation $s = 2.0\,\mu\text{mol/g}$.
+  \item The team considers that a reduction in MDA to $\mu_2 = 6.5\,\mu\text{mol/g}$ ($\Delta = 2.0\,\mu\text{mol/g}$) represents a clinically meaningful biological improvement.
+  \item The Type I error rate is set at $\alpha = 0.05$ (two-tailed test, $Z_{\alpha/2} = 1.960$).
+  \item The desired statistical power is $1 - \beta = 80\%$ ($Z_\beta = 0.842$).
+\end{itemize}
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Calculate the standardized effect size (Cohen's $d$): $d = \frac{|\mu_1 - \mu_2|}{s}$. Is this a small ($0.2$), moderate ($0.5$), or large ($0.8$) effect?
+  \item Calculate the required number of animals per group ($n$) according to the standard formula:
+  \begin{equation*}
+    n = \frac{2 \cdot (Z_{\alpha/2} + Z_\beta)^2}{d^2}
+  \end{equation*}
+  \item If the experimenter arbitrarily decides to use only $n = 3$ rats per group (to save animals), what will the approximate statistical power of their study be ($< 25\%$)?
+  \item Explain the ``winner's curse'' concept: why do the rare underpowered studies that cross the $p < 0.05$ threshold by chance dramatically overestimate the true efficacy of the treatment?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 2: Detecting Questionable Practices ($p$-hacking, HARKing, Early Stopping)}
+In a research laboratory, a junior researcher tests the effect of a cytokine on 20 metabolic parameters in 8 treated mice and 8 control mice.
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item If the 20 parameters are tested independently by $t$-tests at $\alpha = 0.05$, what is the probability of obtaining at least one ``significant'' result purely by chance under $H_0$: $\alpha_{\text{global}} = 1 - (1 - 0.05)^{20}$?
+  \item The researcher finds that only variable \#14 has $p = 0.038$. They decide to write their paper pretending this variable was their sole initial hypothesis. What name is given to this deceptive practice (HARKing), and what is its danger?
+  \item Another researcher analyzes their data after 4 mice: $p = 0.08$. They add 2 mice: $p = 0.06$. They add 2 mice: $p = 0.045$, and immediately stop and publish. What is the ``early stopping'' (\textit{data peeking}) bias?
+  \item Which classical correction (Bonferroni or Benjamini-Hochberg FDR) should be applied when analyzing multiple metabolites simultaneously?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 3: Graphical Transparency \& Replacing ``Dynamite'' Barplots}
+For decades, biological literature has represented quantitative data as solid bar charts topped with an error bar (``dynamite plots'').
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item For what major scientific reasons do top-tier international journals (\textit{Nature}, \textit{Cell}, \textit{PLOS Biology}) now ban barplots for small continuous samples ($n < 30$)?
+  \item Show that a solid bar with $\bar{x} = 25$ and $SD = 5$ can conceal two radically different biological distributions:
+  \begin{itemize}
+    \item Case 1: Homogeneous symmetric normal distribution.
+    \item Case 2: Bimodal distribution (two distinct subpopulations: non-responders at $15$ and hyper-responders at $35$).
+  \end{itemize}
+  \item What are the key anatomical elements of a \textbf{Tukey Boxplot} (median line, interquartile box, whiskers, outliers)?
+  \item Why is overlaying all actual data points (\textit{Scatter / Jitter plot}) on top of the boxplot the gold standard of transparency?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 4: Compliance Audit with SAMPL \& ARRIVE 2.0 Guidelines}
+You are asked to peer-review the following excerpt from a manuscript submitted to a biochemistry journal:
+\begin{quote}
+  \textit{``Mice were divided into groups. Enzyme activity was measured. Results show a significant increase under treatment ($p < 0.05$). Data were analyzed using GraphPad software.''}
+\end{quote}
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item According to the \textbf{SAMPL} guidelines (Statistical Analyses and Methods in the Published Literature), identify at least 4 serious omissions in this paragraph.
+  \item According to the \textbf{ARRIVE 2.0} guidelines (in vivo animal experimentation), what mandatory information regarding randomization, blinding, and group sample size is missing?
+  \item Why should the expression ``$p < 0.05$'' be banned in favor of the exact numerical value (e.g., $p = 0.023$) accompanied by the effect size and 95\% confidence interval?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{exercicebox}{Exercise 5: Writing a ``Statistical Analysis'' Paragraph for a Thesis}
+You are finalizing your Master 2 thesis evaluating a natural antioxidant in a rat model of hepatic steatosis. Your work combines:
+\begin{itemize}
+  \item Protein quantification by the Bradford method (linear calibration curve).
+  \item Oxidative stress measurement (MDA) by two-way crossed ANOVA (Status $\times$ Treatment, $n=6$) followed by Tukey's HSD test.
+  \item Unsupervised analysis of an 8-serum-metabolite profile by standardized PCA.
+  \item Verification of normality (Shapiro-Wilk) and homogeneity of variances (Levene).
+\end{itemize}
+
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Write a complete, rigorous, clear, and publishable paragraph (15 to 20 lines) for the ``Materials \& Methods'' section of your thesis.
+  \item Specify the exact manner in which data will be presented in tables and figures (e.g., Mean $\pm$ SD or Median [IQR]).
+  \item Mention the software tools used for data processing (Python, scientific libraries).
+\end{enumerate}
+\end{exercicebox}
+
+\end{document}

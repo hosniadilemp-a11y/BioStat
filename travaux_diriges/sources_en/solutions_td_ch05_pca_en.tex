@@ -1,0 +1,136 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../common/td_style_en}
+
+\begin{document}
+
+\makeuniversityheader{Tutorial Solutions: Series 05}{Principal Component Analysis (PCA) in Biology}{\textcolor{BioTeal}{\textbf{DETAILED SOLUTIONS}}}
+
+\begin{solutionbox}{Exercise 1: Centering-Scaling \& Necessity of Standardization}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Z-score formula:}
+  \begin{equation*}
+    z_{ij} = \frac{x_{ij} - \bar{x}_j}{s_j}
+  \end{equation*}
+  This transformation subtracts the mean (centering) and divides by the standard deviation (scaling), yielding a dimensionless variable with mean 0 and variance 1.
+
+  \item \textbf{Calculation of the patient's standardized coordinates:}
+  \begin{itemize}
+    \item Glucose: $z_{i1} = \frac{1.60 - 1.10}{0.25} = \frac{0.50}{0.25} = \mathbf{+2.00}$.
+    \item ALT transaminases: $z_{i2} = \frac{105.0 - 45.0}{30.0} = \frac{60.0}{30.0} = \mathbf{+2.00}$.
+    \item Cholesterol: $z_{i3} = \frac{6.80 - 5.20}{0.80} = \frac{1.60}{0.80} = \mathbf{+2.00}$.
+  \end{itemize}
+  \textit{Interpretation:} The patient lies exactly $+2$ standard deviations above the mean for all 3 parameters. In terms of standardized relative abnormality, the three deviations are strictly equivalent (around the 97.7\textsuperscript{th} percentile of the normal population).
+
+  \item \textbf{Catastrophic effect of an unstandardized PCA:}
+  The raw variance of ALT is $s_2^2 = 900\,\text{IU}^2/\text{L}^2$, whereas that of glucose is only $s_1^2 = 0.0625\,\text{g}^2/\text{L}^2$.
+  \par The variance ratio is $\frac{900}{0.0625} = 14{,}400$!
+  Unstandardized PCA maximizes raw variance: the first principal axis would be $99.9\%$ identical to ALT simply because of the arbitrary choice of measurement units (IU/L vs. g/L). Glucose and cholesterol would be completely crushed and ignored.
+
+  \item \textbf{Biological conclusion:}
+  In medical biology and omics metabolomics, variables measure physical quantities on incomparable scales. \textbf{Standardized PCA (on the correlation matrix)} is mandatory because it assigns each biomarker a variance equal to 1, ensuring balanced analytical weight.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 2: Correlation Matrix, Eigenvalues \& Kaiser Scree Plot}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Total sum of eigenvalues:}
+  \begin{equation*}
+    \sum_{j=1}^5 \lambda_j = 2.65 + 1.25 + 0.60 + 0.35 + 0.15 = \mathbf{5.00}
+  \end{equation*}
+  In a standardized PCA of dimension $p$, the correlation matrix has 1s along its main diagonal. The trace of $R$ is: $\text{Tr}(R) = \sum r_{jj} = p \times 1 = p = 5$. Since the sum of eigenvalues equals the trace of the matrix, we obtain $\sum \lambda_j = 5$ exactly.
+
+  \item \textbf{Proportions of explained variance and cumulative percentages:}
+  \begin{center}
+    \small
+    \begin{tabular}{lccc}
+      \toprule
+      \textbf{Component (Axis)} & \textbf{Eigenvalue ($\lambda_k$)} & \textbf{\% Inertia ($\lambda_k / 5 \times 100$)} & \textbf{Cumulative \%} \\
+      \midrule
+      \textbf{PC1 ($F_1$)} & 2.65 & $\frac{2.65}{5} \times 100 = \mathbf{53.0\%}$ & $53.0\%$ \\
+      \textbf{PC2 ($F_2$)} & 1.25 & $\frac{1.25}{5} \times 100 = \mathbf{25.0\%}$ & $\mathbf{78.0\%}$ \\
+      \textbf{PC3 ($F_3$)} & 0.60 & $\frac{0.60}{5} \times 100 = 12.0\%$ & $90.0\%$ \\
+      \textbf{PC4 ($F_4$)} & 0.35 & $\frac{0.35}{5} \times 100 = 7.0\%$  & $97.0\%$ \\
+      \textbf{PC5 ($F_5$)} & 0.15 & $\frac{0.15}{5} \times 100 = 3.0\%$  & $100.0\%$ \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+
+  \item \textbf{Application of the Kaiser criterion ($\lambda \ge 1.0$):}
+  Only axes whose eigenvalue is greater than or equal to 1 are retained (those explaining more variance than a single standardized variable).
+  Here, only $\lambda_1 = 2.65$ and $\lambda_2 = 1.25$ are $\ge 1$. We therefore retain exactly \textbf{$k = 2$ principal axes}.
+
+  \item \textbf{Inertia of the first factorial plane (PC1 -- PC2):}
+  The factorial plane (PC1, PC2) captures $53.0\% + 25.0\% = \mathbf{78.0\%}$ of the total information. Reducing 5 dimensions to a 2D plane preserves the essence of the biological structure while filtering out residual experimental noise ($22\%$).
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 3: Interpretation of the Correlation Circle \& Quality Metrics}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Completed table of representation qualities ($\cos^2$):}
+  \begin{center}
+    \resizebox{\linewidth}{!}{%
+    \begin{tabular}{lccccc}
+      \toprule
+      \textbf{Biomarker} & \textbf{PC1} & \textbf{PC2} & \textbf{$\cos^2(\text{PC1})$} & \textbf{$\cos^2(\text{PC2})$} & \textbf{Overall Quality ($\cos^2_{1+2}$)} \\
+      \midrule
+      \textbf{MDA}          & $+0.88$ & $-0.20$ & $0.88^2 = \mathbf{0.774}$ & $(-0.20)^2 = \mathbf{0.040}$ & $0.774 + 0.040 = \mathbf{0.814}$ \\
+      \textbf{IL-6}         & $+0.92$ & $-0.15$ & $0.92^2 = \mathbf{0.846}$ & $(-0.15)^2 = \mathbf{0.023}$ & $0.846 + 0.023 = \mathbf{0.869}$ \\
+      \textbf{TNF-$\alpha$} & $+0.85$ & $-0.25$ & $0.85^2 = \mathbf{0.723}$ & $(-0.25)^2 = \mathbf{0.063}$ & $0.723 + 0.063 = \mathbf{0.786}$ \\
+      \textbf{Catalase}     & $-0.80$ & $-0.45$ & $(-0.80)^2 = \mathbf{0.640}$ & $(-0.45)^2 = \mathbf{0.203}$ & $0.640 + 0.203 = \mathbf{0.843}$ \\
+      \textbf{SOD}          & $-0.10$ & $+0.85$ & $(-0.10)^2 = \mathbf{0.010}$ & $0.85^2 = \mathbf{0.723}$    & $0.010 + 0.723 = \mathbf{0.733}$ \\
+      \bottomrule
+    \end{tabular}%
+    }
+  \end{center}
+  All variables have $\cos^2_{1+2} > 0.70$: they are all very well projected onto this factorial plane.
+
+  \item \textbf{Variables driving the axes:}
+  \begin{itemize}
+    \item \textbf{PC1 Axis:} Directly driven by \textbf{IL-6} ($\cos^2 = 0.846$) and \textbf{MDA} ($\cos^2 = 0.774$) on one side, and by \textbf{Catalase} ($\cos^2 = 0.640$) on the opposite side.
+    \item \textbf{PC2 Axis:} Almost exclusively dominated by \textbf{Superoxide Dismutase (SOD)} ($\cos^2 = 0.723$).
+  \end{itemize}
+
+  \item \textbf{Relationship between IL-6 and MDA (very acute angle):}
+  An angle $\theta \approx 0^\circ$ indicates a very strong positive linear correlation ($r \approx \cos(0^\circ) = +1$). Biologically, cytokine inflammation (IL-6) and membrane lipid peroxidation (MDA) evolve together: the cytokine storm stimulates production of reactive oxygen species (ROS) that degrade polyunsaturated lipids.
+
+  \item \textbf{Opposition MDA/IL-6 vs. Catalase ($180^\circ$ angle) \& Axis naming:}
+  Catalase lies in diametrical opposition ($r \approx -1$) to the oxidative stress biomarkers: the more inflamed and peroxidized the tissue becomes, the more its enzymatic antioxidant defenses become depleted.
+  \par \textbf{Biological label for PC1:} ``\textbf{Axis of Oxidative Stress \& Antioxidant Depletion}''.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 4: Score Plot of Individuals \& Clinical Discrimination}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Unsupervised nature of PCA:}
+  PCA never received the diagnostic labels (Controls / Diabetes / NASH) during computation: it simply searched for directions of maximum variance in the data cloud.
+  \par The fact that the three clinical groups separate spontaneously and in an ordered fashion along PC1 (Controls on the left $\to$ Diabetes in the center $\to$ NASH on the right) demonstrates that the measured metabolic alterations faithfully reflect the pathophysiological progression of the disease.
+
+  \item \textbf{Profile of the new patient $(\text{PC1} = +2.40, \, \text{PC2} = -0.30)$:}
+  With a very high score $\text{PC1} = +2.40$, this patient falls in the extreme region of patients suffering from \textbf{severe Non-Alcoholic Steatohepatitis (NASH)} with massive oxidative stress and collapse of antioxidant defenses.
+  \par \textit{Recommended confirmatory exams:} Hepatic elastography (FibroScan) to quantify fibrosis, full liver panel (ALT/AST, $\gamma$-GT), and confirmatory liver biopsy.
+
+  \item \textbf{Differentiation along the PC2 axis:}
+  For the same overall impairment ($\text{PC1} = +1.80$), the patient at $\text{PC2} = +1.50$ retains very high \textbf{SOD activity} (an adaptive protective response still active), whereas the patient at $\text{PC2} = -1.20$ suffers from complete enzymatic exhaustion of superoxide dismutase (more severe hepatic prognosis).
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 5: Biomarker Selection \& Elimination of Redundancy}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Analytical redundancy between IL-6 and TNF-$\alpha$:}
+  The two vectors are nearly superimposed on the correlation circle (angle $< 5^\circ$), indicating a collinear correlation close to $r = 0.95$. Assaying both amounts to paying twice for ELISA antibodies to measure the exact same underlying biological information.
+
+  \item \textbf{Choice between IL-6 and TNF-$\alpha$:}
+  We unhesitatingly choose \textbf{IL-6}, because its representation quality on the first principal axis is higher: $\cos^2(\text{PC1})_{\text{IL-6}} = 0.846$ versus $0.723$ for TNF-$\alpha$. IL-6 is more informative and more discriminating for patient phenotyping.
+
+  \item \textbf{Optimal minimal panel (2 or 3 biomarkers):}
+  To capture both independent axes ($78\%$ of the variance):
+  \begin{enumerate}
+    \item \textbf{IL-6} (or MDA): to capture the major inflammatory axis PC1.
+    \item \textbf{Catalase}: to measure antioxidant detoxification capacity (opposite pole of PC1).
+    \item \textbf{SOD}: indispensable because it is the only variable capturing the orthogonal PC2 axis.
+  \end{enumerate}
+  This 3-marker panel reconstructs the patient's entire factorial profile at a fraction of the cost of full profiling.
+\end{enumerate}
+\end{solutionbox}
+
+\end{document}

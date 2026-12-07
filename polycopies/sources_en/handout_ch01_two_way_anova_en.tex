@@ -1,0 +1,598 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../common/polycopie_style_en}
+
+\begin{document}
+
+\makepolycopieheader{One-Way and Two-Way Crossed Analysis of Variance (ANOVA)}{Decomposition of Sums of Squares \& Concept of Interaction}{CHAPTER 1}
+
+\section{Introduction: Why Use ANOVA?}
+
+In experimental biochemistry, researchers very frequently need to compare the effects of several culture media, multiple concentrations of an inhibitor, or combinations of therapeutic molecules.
+
+\begin{warnbox}{The Fatal Trap of Repeating Student's $t$-Tests}
+Suppose we want to compare the efficacy of 4 new antibiotics. A classic mistake is to run pairwise Student's $t$-tests: (1 vs 2), (1 vs 3), (1 vs 4), (2 vs 3), (2 vs 4), (3 vs 4), which amounts to $\binom{4}{2} = 6$ successive statistical tests.
+\begin{itemize}[leftmargin=*, label=\faTimes]
+  \item If each individual test is conducted at an error rate $\alpha = 0.05$ ($5\%$), the probability of committing \textbf{at least one false positive} across the entire experiment explodes:
+  \begin{equation*}
+    \alpha_{\text{global}} = 1 - (1 - 0.05)^6 = 1 - (0.95)^6 = 1 - 0.735 = \mathbf{26.5\%}
+  \end{equation*}
+  \item With 6 groups (15 comparisons), the false positive risk exceeds \textbf{53\%}!
+\end{itemize}
+\textbf{Conclusion:} \textbf{ANOVA} (ANalysis Of VAriance) definitively solves this problem by performing a \textbf{single global hypothesis test} that keeps the family-wise error rate strictly capped at $\alpha = 5\%$.
+\end{warnbox}
+
+\begin{conceptbox}{The ANOVA Paradox: Comparing Means by Analyzing Variances}
+Although the biological goal is to determine whether group \textbf{means} differ, the statistical method works by partitioning and comparing \textbf{variances}:
+\begin{equation*}
+F_{\text{obs}} = \frac{\text{Variability explained by Treatments (Between-groups)}}{\text{Random residual variability (Within-groups)}}
+\end{equation*}
+If between-group variability is significantly larger than within-group background noise ($F \gg 1$), we conclude that the treatment has a real biological effect!
+\end{conceptbox}
+
+\vspace{3mm}
+{\color{BioNavy}\hrule height 1pt}
+\vspace{3mm}
+
+\section{Part 1: One-Way ANOVA}
+
+\subsection{Model \& Notation}
+We study a continuous quantitative variable $Y$ measured across $k$ independent populations or batches corresponding to the $k$ levels of a single factor.
+\begin{itemize}[leftmargin=*, label=\faAngleRight]
+  \item $k$: Number of experimental groups ($i = 1, 2, \dots, k$).
+  \item $n_i$: Number of biological replicates in group $i$ ($j = 1, 2, \dots, n_i$).
+  \item $N = \sum_{i=1}^k n_i$: Total number of observations in the experiment.
+  \item $x_{ij}$: Individual biological measurement of replicate $j$ in group $i$.
+  \item $\bar{x}_i$: Sample arithmetic mean of group $i$.
+  \item $\bar{X}$: Grand mean of all $N$ observations.
+\end{itemize}
+
+\subsection{Tested Hypotheses}
+\begin{equation*}
+H_0 : \mu_1 = \mu_2 = \dots = \mu_k \quad \text{(Equality of means, no factor effect)}
+\end{equation*}
+versus
+\begin{equation*}
+H_1 : \exists (i, j) \text{ such that } \mu_i \neq \mu_j \quad \text{(At least two groups have different means)}
+\end{equation*}
+
+\subsection{Assumptions}
+For Fisher's $F$-test to be mathematically valid, 3 assumptions must hold:
+\begin{enumerate}[leftmargin=*, label=\textbf{\arabic*.}]
+  \item \textbf{Normality of populations:} The variable follows a Gaussian distribution within each group (checked via Shapiro-Wilk test or Q-Q plot).
+  \item \textbf{Homoscedasticity (Homogeneity of variances):} All populations share the same variance $\sigma_1^2 = \sigma_2^2 = \dots = \sigma_k^2 = \sigma^2$ (checked via Levene's or Bartlett's test).
+  \item \textbf{Independence of observations:} Measurements are taken on completely independent individuals or cultures.
+\end{enumerate}
+
+\subsection{Fundamental Partitioning of Deviations \& Sums of Squares}
+For each measurement $x_{ij}$, the deviation from the grand mean decomposes into two components:
+\begin{equation*}
+\underbrace{(x_{ij} - \bar{X})}_{\text{Total Deviation}} = \underbrace{(\bar{x}_i - \bar{X})}_{\text{Factor Deviation (Between-groups)}} + \underbrace{(x_{ij} - \bar{x}_i)}_{\text{Residual Deviation (Within-group)}}
+\end{equation*}
+
+Squaring and summing over all observations causes the cross-product terms to vanish:
+\begin{equation*}
+\mathbf{SS_{\text{Total}} = SS_{\text{Factor}} + SS_{\text{Res}}}
+\end{equation*}
+
+\begin{itemize}[leftmargin=*, label=\faCircle]
+  \item \textbf{Total Sum of Squares ($SS_{\text{Total}}$):} Total variability in the experiment ($df = N - 1$).
+  \begin{equation*}
+    SS_{\text{Total}} = \sum_{i=1}^k \sum_{j=1}^{n_i} (x_{ij} - \bar{X})^2
+  \end{equation*}
+  \item \textbf{Factor (Between-Groups) Sum of Squares ($SS_{\text{Factor}}$):} Variability explained by treatments ($df = k - 1$).
+  \begin{equation*}
+    SS_{\text{Factor}} = \sum_{i=1}^k n_i (\bar{x}_i - \bar{X})^2
+  \end{equation*}
+  \item \textbf{Residual (Within-Groups) Sum of Squares ($SS_{\text{Res}}$):} Residual variability / biological noise ($df = N - k$).
+  \begin{equation*}
+    SS_{\text{Res}} = \sum_{i=1}^k \sum_{j=1}^{n_i} (x_{ij} - \bar{x}_i)^2
+  \end{equation*}
+\end{itemize}
+
+\subsection{One-Way ANOVA Summary Table}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Source of Variation} & \textbf{$df$} & \textbf{Sum of Squares ($SS$)} & \textbf{Mean Square ($MS$)} & \textbf{$F_{\text{obs}}$ Statistic} & \textbf{Decision ($\alpha=5\%$)} \\
+\midrule
+\textbf{Factor (Between-groups)} & $k - 1$ & $SS_{\text{Factor}}$ & $MS_F = \frac{SS_{\text{Factor}}}{k - 1}$ & $\mathbf{F_{\text{obs}} = \frac{MS_F}{MS_R}}$ & Reject $H_0$ if \\
+\textbf{Residual (Within-groups)} & $N - k$ & $SS_{\text{Res}}$ & $MS_R = \frac{SS_{\text{Res}}}{N - k}$ & & $F_{\text{obs}} > F_{0.05}(k-1, N-k)$ \\
+\midrule
+\textbf{Total} & $N - 1$ & $SS_{\text{Total}}$ & & & \\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+
+\subsection{Worked Numerical Example: Cell Proliferation \& Culture Media}
+
+\paragraph{Biological Problem:}
+A biotechnology lab compares the effect of $k = 3$ different culture media on mesenchymal stem cell proliferation:
+\begin{itemize}[leftmargin=*, label=\faCheck]
+  \item \textbf{Medium 1:} Standard basal medium (Control).
+  \item \textbf{Medium 2:} Medium enriched with growth factors (Factor A).
+  \item \textbf{Medium 3:} Medium enriched with marine biomolecules (Factor B).
+\end{itemize}
+For each medium, $n = 4$ independent flasks are seeded ($N = 3 \times 4 = 12$ flasks in total). Cell density is measured on Day 5 (in $10^5\,\text{cells/mL}$).
+
+\begin{stepbox}{Raw Data Table}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Culture Medium} & \textbf{Flask 1} & \textbf{Flask 2} & \textbf{Flask 3} & \textbf{Flask 4} & \textbf{Group Mean ($\bar{x}_i$)} \\
+\midrule
+\textbf{Medium 1 (Standard)} & 10 & 12 & 11 & 11 & $\bar{x}_1 = \frac{10+12+11+11}{4} = \mathbf{11.0}$ \\
+\textbf{Medium 2 (Enriched A)} & 14 & 16 & 15 & 15 & $\bar{x}_2 = \frac{14+16+15+15}{4} = \mathbf{15.0}$ \\
+\textbf{Medium 3 (Enriched B)} & 18 & 20 & 19 & 19 & $\bar{x}_3 = \frac{18+20+19+19}{4} = \mathbf{19.0}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+\end{stepbox}
+
+\begin{stepbox}{Step 1: Compute the Grand Mean ($\bar{X}$)}
+\begin{equation*}
+\bar{X} = \frac{\sum x_{ij}}{N} = \frac{44 + 60 + 76}{12} = \frac{180}{12} = \mathbf{15.0} \times 10^5\,\text{cells/mL}
+\end{equation*}
+\end{stepbox}
+
+\begin{stepbox}{Step 2: Compute the Factor Sum of Squares ($SS_{\text{Factor}}$)}
+Each group mean $\bar{x}_i$ is compared to the grand mean $\bar{X} = 15.0$ and weighted by $n_i = 4$:
+\begin{align*}
+\text{Medium 1:} \quad & 4 \times (11.0 - 15.0)^2 = 4 \times (-4.0)^2 = 4 \times 16 = 64 \\
+\text{Medium 2:} \quad & 4 \times (15.0 - 15.0)^2 = 4 \times (0.0)^2 = 4 \times 0 = 0 \\
+\text{Medium 3:} \quad & 4 \times (19.0 - 15.0)^2 = 4 \times (+4.0)^2 = 4 \times 16 = 64 \\[2mm]
+\mathbf{SS_{\text{Factor}}} &= 64 + 0 + 64 = \mathbf{128.0}
+\end{align*}
+Degrees of freedom: $df_{\text{factor}} = k - 1 = 3 - 1 = \mathbf{2}$.
+\end{stepbox}
+
+\begin{stepbox}{Step 3: Compute the Residual Sum of Squares ($SS_{\text{Res}}$)}
+Each individual measurement is compared to its own group mean $\bar{x}_i$:
+\begin{align*}
+\text{Medium 1:} \quad & (10-11)^2 + (12-11)^2 + (11-11)^2 + (11-11)^2 = 1 + 1 + 0 + 0 = 2 \\
+\text{Medium 2:} \quad & (14-15)^2 + (16-15)^2 + (15-15)^2 + (15-15)^2 = 1 + 1 + 0 + 0 = 2 \\
+\text{Medium 3:} \quad & (18-19)^2 + (20-19)^2 + (19-19)^2 + (19-19)^2 = 1 + 1 + 0 + 0 = 2 \\[1mm]
+\mathbf{SS_{\text{Res}}} &= 2 + 2 + 2 = \mathbf{6.0}
+\end{align*}
+Degrees of freedom: $df_{\text{res}} = N - k = 12 - 3 = \mathbf{9}$.\\
+\textbf{Total sum check:} $SS_{\text{Total}} = SS_{\text{Factor}} + SS_{\text{Res}} = 128.0 + 6.0 = 134.0$ with $df = N - 1 = 11$.
+\end{stepbox}
+
+\begin{stepbox}{Step 4: Fill the ANOVA Table \& Compute the $F_{\text{obs}}$ Ratio}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Source} & \textbf{$df$} & \textbf{Sum of Squares} & \textbf{Mean Square ($MS$)} & \textbf{$F_{\text{obs}}$} & \textbf{$F_{\text{crit}}(2, 9)$} \\
+\midrule
+\textbf{Medium (Factor)} & 2 & 128.0 & $MS_F = \frac{128.0}{2} = \mathbf{64.0}$ & \multirow{2}{*}{$\mathbf{\frac{64.0}{0.667} = 96.0}$} & \multirow{2}{*}{\textbf{4.26}} \\
+\textbf{Residual} & 9 & 6.0 & $MS_R = \frac{6.0}{9} = \mathbf{0.667}$ & & \\
+\midrule
+\textbf{Total} & 11 & 134.0 & & & \\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+\end{stepbox}
+
+\begin{takeawaybox}{Decision \& Biological Interpretation}
+\begin{itemize}[leftmargin=*, label=\faCheckCircle]
+  \item \textbf{Comparison:} $F_{\text{obs}} = 96.0 \gg F_{\text{crit}} = 4.26$ ($p < 0.0001$).
+  \item \textbf{Statistical decision:} We firmly reject $H_0$ at the $\alpha = 5\%$ threshold.
+  \item \textbf{Biological conclusion:} The choice of culture medium exerts a highly significant effect on stem cell proliferation. Medium 3 achieves the highest cell density ($19.0 \times 10^5\,\text{cells/mL}$).
+\end{itemize}
+\end{takeawaybox}
+
+\vspace{4mm}
+{\color{BioNavy}\hrule height 1pt}
+\vspace{4mm}
+
+\section{Part 2: Two-Way Crossed ANOVA with Replications}
+
+\subsection{Definition \& Core Concept of Interaction}
+In most applied biology protocols, two factors are tested simultaneously rather than in isolation to evaluate synergy or antagonism.
+\begin{itemize}[leftmargin=*, label=\faAngleRight]
+  \item \textbf{Factor A} with $p$ levels ($i = 1, 2, \dots, p$).
+  \item \textbf{Factor B} with $q$ levels ($j = 1, 2, \dots, q$).
+  \item Each cell $(A_i, B_j)$ receives $n$ biological replicates ($k = 1, 2, \dots, n$).
+  \item Total number of observations: $N = p \times q \times n$.
+\end{itemize}
+
+\begin{conceptbox}{What Is an Interaction ($A \times B$) in Biology?}
+An \textbf{interaction} occurs when the effect of Factor A on the biological response depends on the level of Factor B.
+\begin{itemize}[leftmargin=*, label=\faCheck]
+  \item \textbf{No interaction (Strictly additive effects):} Response curves are strictly \textbf{parallel}. The effect of A simply adds to that of B.
+  \item \textbf{Positive synergy:} Combining both factors yields a biological effect far greater than the sum of their separate effects (diverging curves).
+  \item \textbf{Antagonism / Inhibition:} One factor blocks or reverses the action of the other (crossing curves).
+\end{itemize}
+\end{conceptbox}
+
+\subsection{Linear Model \& Sum-of-Squares Decomposition}
+The model for each observation $x_{ijk}$ is written as:
+\begin{equation*}
+x_{ijk} = \mu + \alpha_i + \beta_j + (\alpha\beta)_{ij} + \varepsilon_{ijk}
+\end{equation*}
+The total variability $SS_T$ decomposes into 4 independent orthogonal components:
+\begin{equation*}
+\mathbf{SS_T = SS_A + SS_B + SS_{AB} + SS_R}
+\end{equation*}
+
+\begin{itemize}[leftmargin=*, label=\faCircle]
+  \item \textbf{Main Effect A ($SS_A$):} $SS_A = q \cdot n \sum_{i=1}^p (\bar{x}_{i\cdot\cdot} - \bar{X})^2$ with $df_A = p - 1$.
+  \item \textbf{Main Effect B ($SS_B$):} $SS_B = p \cdot n \sum_{j=1}^q (\bar{x}_{\cdot j\cdot} - \bar{X})^2$ with $df_B = q - 1$.
+  \item \textbf{Interaction ($SS_{AB}$):} $SS_{AB} = n \sum_{i=1}^p \sum_{j=1}^q (\bar{x}_{ij\cdot} - \bar{x}_{i\cdot\cdot} - \bar{x}_{\cdot j\cdot} + \bar{X})^2$ with $df_{AB} = (p-1)(q-1)$.\\
+  \textit{Practical formula:} $SS_{AB} = SS_{\text{Cells}} - SS_A - SS_B$.
+  \item \textbf{Residual Error ($SS_R$):} $SS_R = \sum_{i=1}^p \sum_{j=1}^q \sum_{k=1}^n (x_{ijk} - \bar{x}_{ij\cdot})^2$ with $df_{\text{res}} = p \cdot q(n-1)$.
+\end{itemize}
+
+\subsection{Two-Way Crossed ANOVA Summary Table}
+We perform \textbf{three distinct $F$-tests} systematically using the residual mean square $MS_R$ as the denominator:
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Source of Variation} & \textbf{$df$} & \textbf{Sum of Squares} & \textbf{Mean Square ($MS$)} & \textbf{$F_{\text{obs}}$ Statistic} & \textbf{Critical Value ($\alpha=5\%$)} \\
+\midrule
+\textbf{Factor A} & $p - 1$ & $SS_A$ & $MS_A = \frac{SS_A}{p - 1}$ & $\mathbf{F_A = \frac{MS_A}{MS_R}}$ & $F_{0.05}(p-1, df_{\text{res}})$ \\[1.5mm]
+\textbf{Factor B} & $q - 1$ & $SS_B$ & $MS_B = \frac{SS_B}{q - 1}$ & $\mathbf{F_B = \frac{MS_B}{MS_R}}$ & $F_{0.05}(q-1, df_{\text{res}})$ \\[1.5mm]
+\textbf{Interaction $A \times B$} & $(p-1)(q-1)$ & $SS_{AB}$ & $MS_{AB} = \frac{SS_{AB}}{(p-1)(q-1)}$ & $\mathbf{F_{AB} = \frac{MS_{AB}}{MS_R}}$ & $F_{0.05}(df_{AB}, df_{\text{res}})$ \\[1.5mm]
+\textbf{Residual} & $pq(n-1)$ & $SS_R$ & $MS_R = \frac{SS_R}{pq(n-1)}$ & --- & --- \\
+\midrule
+\textbf{Total} & $N - 1$ & $SS_T$ & & & \\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+
+\subsection{Worked Numerical Example: Hepatic Enzymatic Activity}
+
+\paragraph{Biological Problem:}
+We study hepatic Catalase activity (in U/mg protein) in cultured hepatocytes exposed to two factors:
+\begin{itemize}[leftmargin=*, label=\faCheck]
+  \item \textbf{Factor A (Protective Polyphenol Treatment):} $p = 2$ levels: Without Polyphenol ($A_1$) vs With Polyphenol ($A_2$).
+  \item \textbf{Factor B (Oxidative Stress $\text{H}_2\text{O}_2$):} $q = 3$ levels: None ($B_1$), Moderate ($B_2$), Severe ($B_3$).
+  \item Each condition includes $n = 3$ independent culture dishes ($N = 2 \times 3 \times 3 = 18$ dishes in total).
+\end{itemize}
+
+\begin{stepbox}{Raw Data Table \& Cell Means ($n=3$)}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Treatment (Factor A)} & \textbf{No Stress ($B_1$)} & \textbf{Moderate Stress ($B_2$)} & \textbf{Severe Stress ($B_3$)} & \textbf{Marginal Mean A ($\bar{x}_{i\cdot\cdot}$)} \\
+\midrule
+\textbf{Without Polyphenol ($A_1$)} & 20, 22, 21 $\implies \mathbf{21.0}$ & 14, 16, 15 $\implies \mathbf{15.0}$ & 8, 10, 9 $\implies \mathbf{9.0}$ & $\bar{x}_{1\cdot\cdot} = \frac{21+15+9}{3} = \mathbf{15.0}$ \\[1mm]
+\textbf{With Polyphenol ($A_2$)} & 26, 28, 27 $\implies \mathbf{27.0}$ & 24, 26, 25 $\implies \mathbf{25.0}$ & 22, 24, 23 $\implies \mathbf{23.0}$ & $\bar{x}_{2\cdot\cdot} = \frac{27+25+23}{3} = \mathbf{25.0}$ \\
+\midrule
+\textbf{Marginal Mean B ($\bar{x}_{\cdot j\cdot}$)} & $\bar{x}_{\cdot 1\cdot} = \frac{21+27}{2} = \mathbf{24.0}$ & $\bar{x}_{\cdot 2\cdot} = \frac{15+25}{2} = \mathbf{20.0}$ & $\bar{x}_{\cdot 3\cdot} = \frac{9+23}{2} = \mathbf{16.0}$ & $\mathbf{\bar{X} = \frac{15.0+25.0}{2} = 20.0}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+\end{stepbox}
+
+\begin{stepbox}{Step 1: Grand Mean ($\bar{X}$)}
+\begin{equation*}
+\bar{X} = 20.0\,\text{U/mg}
+\end{equation*}
+\end{stepbox}
+
+\begin{stepbox}{Step 2: Sum of Squares for Factor A (Polyphenol)}
+$p = 2$, total observations per level of A = $q \times n = 3 \times 3 = 9$:
+\begin{align*}
+\text{Without Polyphenol ($A_1$):} \quad & 9 \times (15.0 - 20.0)^2 = 9 \times (-5.0)^2 = 9 \times 25 = 225.0 \\
+\text{With Polyphenol ($A_2$):} \quad & 9 \times (25.0 - 20.0)^2 = 9 \times (+5.0)^2 = 9 \times 25 = 225.0 \\[2mm]
+\mathbf{SS_A} &= 225.0 + 225.0 = \mathbf{450.0} \quad \text{with } df_A = p - 1 = 2 - 1 = \mathbf{1}
+\end{align*}
+\end{stepbox}
+
+\begin{stepbox}{Step 3: Sum of Squares for Factor B (Oxidative Stress)}
+$q = 3$, total observations per level of B = $p \times n = 2 \times 3 = 6$:
+\begin{align*}
+\text{No Stress ($B_1$):} \quad & 6 \times (24.0 - 20.0)^2 = 6 \times (+4.0)^2 = 6 \times 16 = 96.0 \\
+\text{Moderate Stress ($B_2$):} \quad & 6 \times (20.0 - 20.0)^2 = 6 \times (0.0)^2 = 6 \times 0 = 0.0 \\
+\text{Severe Stress ($B_3$):} \quad & 6 \times (16.0 - 20.0)^2 = 6 \times (-4.0)^2 = 6 \times 16 = 96.0 \\[2mm]
+\mathbf{SS_B} &= 96.0 + 0.0 + 96.0 = \mathbf{192.0} \quad \text{with } df_B = q - 1 = 3 - 1 = \mathbf{2}
+\end{align*}
+\end{stepbox}
+
+\begin{stepbox}{Step 4: Interaction Sum of Squares ($SS_{AB}$)}
+We first compute the between-cell variability ($SS_{\text{cells}}$ with $n = 3$ per cell):
+\begin{align*}
+SS_{\text{cells}} &= 3 \times \left[ (21-20)^2 + (15-20)^2 + (9-20)^2 + (27-20)^2 + (25-20)^2 + (23-20)^2 \right] \\
+&= 3 \times \left[ 1^2 + (-5)^2 + (-11)^2 + 7^2 + 5^2 + 3^2 \right] \\
+&= 3 \times \left[ 1 + 25 + 121 + 49 + 25 + 9 \right] = 3 \times 230 = \mathbf{690.0} \\[2mm]
+\mathbf{SS_{AB}} &= SS_{\text{cells}} - SS_A - SS_B = 690.0 - 450.0 - 192.0 = \mathbf{48.0}
+\end{align*}
+Degrees of freedom: $df_{AB} = (p - 1)(q - 1) = (2 - 1)(3 - 1) = 1 \times 2 = \mathbf{2}$.
+\end{stepbox}
+
+\begin{stepbox}{Step 5: Residual Sum of Squares ($SS_R$)}
+For each of the 6 experimental cells, the within-group variance across the 3 replicates gives:
+In each cell, the 3 values have the form $m-1, m+1, m$ $\implies (-1)^2 + (+1)^2 + 0^2 = 2$.
+Since there are 6 cells:
+\begin{equation*}
+\mathbf{SS_R} = 6 \times 2 = \mathbf{12.0} \quad \text{with } df_{\text{res}} = p \cdot q(n - 1) = 2 \times 3 \times (3 - 1) = 6 \times 2 = \mathbf{12}
+\end{equation*}
+\textbf{Total check:} $SS_T = 450.0 + 192.0 + 48.0 + 12.0 = \mathbf{702.0}$ with $df_{\text{total}} = 18 - 1 = \mathbf{17}$.
+\end{stepbox}
+
+\begin{stepbox}{Step 6: Final ANOVA Table \& $F_{\text{obs}}$ Statistics}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Source of Variation} & \textbf{$df$} & \textbf{$SS$} & \textbf{Mean Square ($MS$)} & \textbf{$F_{\text{obs}}$} & \textbf{$F_{\text{crit}}(5\%)$} & \textbf{Decision} \\
+\midrule
+\textbf{Factor A (Polyphenol)} & 1 & 450.0 & $\frac{450.0}{1} = 450.0$ & $F_A = \frac{450.0}{1.0} = \mathbf{450.0}$ & $F_{0.05}(1, 12) = \mathbf{4.75}$ & $p < 0.0001$ (Signif.) \\
+\textbf{Factor B ($\text{H}_2\text{O}_2$ Stress)} & 2 & 192.0 & $\frac{192.0}{2} = 96.0$ & $F_B = \frac{96.0}{1.0} = \mathbf{96.0}$ & $F_{0.05}(2, 12) = \mathbf{3.89}$ & $p < 0.0001$ (Signif.) \\
+\textbf{Interaction $A \times B$} & 2 & 48.0 & $\frac{48.0}{2} = 24.0$ & $F_{AB} = \frac{24.0}{1.0} = \mathbf{24.0}$ & $F_{0.05}(2, 12) = \mathbf{3.89}$ & $p < 0.0001$ (Signif.) \\
+\textbf{Residual} & 12 & 12.0 & $MS_R = \frac{12.0}{12} = \mathbf{1.0}$ & --- & --- & --- \\
+\midrule
+\textbf{Total} & 17 & 702.0 & & & & \\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+\end{stepbox}
+
+\begin{takeawaybox}{Written Biological Conclusions}
+\begin{enumerate}[leftmargin=*, label=\faCheckCircle\ \textbf{\arabic*.}]
+  \item \textbf{Main Effect of Polyphenol ($F_A = 450.0, p < 0.001$):} The antioxidant treatment markedly increases catalase activity (mean of $25.0\,\text{U/mg}$ with polyphenol vs $15.0\,\text{U/mg}$ without).
+  \item \textbf{Main Effect of Stress ($F_B = 96.0, p < 0.001$):} Increasing hydrogen peroxide exposure significantly decreases enzymatic activity ($24.0 \rightarrow 20.0 \rightarrow 16.0\,\text{U/mg}$).
+  \item \textbf{Significant Interaction $A \times B$ ($F_{AB} = 24.0, p < 0.001$):} The deleterious effect of oxidative stress is strongly buffered in the presence of polyphenol:
+  \begin{itemize}
+    \item Without polyphenol, activity collapses from $21.0$ to $9.0\,\text{U/mg}$ ($\Delta = -12\,\text{U/mg}$).
+    \item With polyphenol, the drop is only from $27.0$ to $23.0\,\text{U/mg}$ ($\Delta = -4\,\text{U/mg}$).
+  \end{itemize}
+  \textbf{Key biological conclusion:} Polyphenol exerts a \textbf{direct hepatoprotective effect} by preventing catalase inactivation under oxidative stress.
+\end{enumerate}
+\end{takeawaybox}
+
+\section{Practice Exercises with Detailed Solutions}
+
+\begin{exercicebox}{Exercise 1: One-Way ANOVA (Hepatic Cadmium Clearance)}
+A toxicologist tests the effect of a chelating agent on hepatic cadmium concentration (in $\mu\text{g/g}$ of liver) in rats. Three doses are administered ($k = 3$) with $n = 3$ independent rats per dose ($N = 9$):
+\begin{itemize}
+  \item \textbf{Dose 0 (Vehicle):} 14.0, 16.0, 15.0 $\implies \bar{x}_1 = 15.0\,\mu\text{g/g}$.
+  \item \textbf{Low Dose ($10\,\text{mg/kg}$):} 10.0, 12.0, 11.0 $\implies \bar{x}_2 = 11.0\,\mu\text{g/g}$.
+  \item \textbf{High Dose ($50\,\text{mg/kg}$):} 6.0, 8.0, 7.0 $\implies \bar{x}_3 = 7.0\,\mu\text{g/g}$.
+\end{itemize}
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Calculate the grand mean $\bar{X}$.
+  \item Calculate the factor sum of squares ($SS_{\text{Factor}}$) and the residual sum of squares ($SS_{\text{Res}}$).
+  \item Construct the complete ANOVA table ($df, SS, MS, F_{\text{obs}}$).
+  \item At $\alpha = 5\%$ with $F_{\text{crit}}(2, 6) = 5.14$, what are your statistical decision and biological conclusion?
+\end{enumerate}
+\end{exercicebox}
+
+\begin{solutionbox}{Solution: Exercise 1}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Grand mean:}
+  \begin{equation*}
+    \bar{X} = \frac{15.0 + 11.0 + 7.0}{3} = \frac{33.0}{3} = \mathbf{11.0\,\mu\text{g/g}}
+  \end{equation*}
+  \item \textbf{Sums of squares:}
+  \begin{align*}
+    SS_{\text{Factor}} &= 3 \times \left[ (15.0 - 11.0)^2 + (11.0 - 11.0)^2 + (7.0 - 11.0)^2 \right] \\
+    &= 3 \times \left[ 4^2 + 0^2 + (-4)^2 \right] = 3 \times [16 + 0 + 16] = 3 \times 32 = \mathbf{96.0} \quad (df = 3 - 1 = 2) \\[1mm]
+    SS_{\text{Res}} &= \sum_{i=1}^3 \left[ (m_i - 1 - m_i)^2 + (m_i + 1 - m_i)^2 + (m_i - m_i)^2 \right] \\
+    &= 3 \times [(-1)^2 + (+1)^2 + 0^2] = 3 \times [1 + 1 + 0] = 3 \times 2 = \mathbf{6.0} \quad (df = 9 - 3 = 6) \\[1mm]
+    SS_{\text{Total}} &= SS_{\text{Factor}} + SS_{\text{Res}} = 96.0 + 6.0 = 102.0 \quad (df = 9 - 1 = 8)
+  \end{align*}
+  \item \textbf{ANOVA Table:}
+  \begin{center}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{lccccc}
+  \toprule
+  \textbf{Source} & \textbf{$df$} & \textbf{$SS$} & \textbf{Mean Square ($MS$)} & \textbf{$F_{\text{obs}}$} & \textbf{$F_{\text{crit}}(2, 6)$} \\
+  \midrule
+  \textbf{Chelator Dose} & 2 & 96.0 & $MS_F = \frac{96.0}{2} = 48.0$ & \multirow{2}{*}{$\mathbf{\frac{48.0}{1.0} = 48.0}$} & \multirow{2}{*}{\textbf{5.14}} \\
+  \textbf{Residual} & 6 & 6.0 & $MS_R = \frac{6.0}{6} = 1.0$ & & \\
+  \midrule
+  \textbf{Total} & 8 & 102.0 & & & \\
+  \bottomrule
+  \end{tabular}%
+  }
+  \end{center}
+  \item \textbf{Decision \& Conclusion:}
+  Since $F_{\text{obs}} = 48.0 \gg F_{\text{crit}} = 5.14$ ($p < 0.001$), \textbf{we reject $H_0$}.\\
+  \textbf{Biological conclusion:} The chelating agent induces a highly significant dose-dependent reduction in hepatic cadmium burden (from $15.0$ to $7.0\,\mu\text{g/g}$, i.e., $-53.3\%$).
+\end{enumerate}
+\end{solutionbox}
+
+\begin{exercicebox}{Exercise 2: Two-Way Crossed ANOVA (Genotype $\times$ Diet on GLUT4)}
+We measure relative expression of the glucose transporter GLUT4 in mouse muscle according to Genotype (Factor A, $p=2$: Wild-Type $A_1$ vs Knockout $A_2$) and Diet (Factor B, $q=2$: Standard $B_1$ vs High-Fat $B_2$), with $n = 3$ mice per group ($N = 12$):
+\begin{itemize}
+  \item $A_1 B_1$ (Wild-Type, Standard): 19.0, 21.0, 20.0 $\implies \bar{x}_{11} = 20.0$
+  \item $A_1 B_2$ (Wild-Type, High-Fat): 13.0, 15.0, 14.0 $\implies \bar{x}_{12} = 14.0$
+  \item $A_2 B_1$ (KO, Standard): 11.0, 13.0, 12.0 $\implies \bar{x}_{21} = 12.0$
+  \item $A_2 B_2$ (KO, High-Fat): 9.0, 11.0, 10.0 $\implies \bar{x}_{22} = 10.0$
+\end{itemize}
+\textbf{Questions:}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item Calculate the marginal means for A, for B, and the grand mean $\bar{X}$.
+  \item Calculate $SS_A$, $SS_B$, $SS_{\text{cells}}$, and deduce $SS_{AB}$ and $SS_R$.
+  \item Complete the ANOVA table and calculate the 3 ratios $F_A, F_B, F_{AB}$.
+  \item Conclude at $\alpha = 5\%$ given $F_{\text{crit}}(1, 8) = 5.32$.
+\end{enumerate}
+\end{exercicebox}
+
+\begin{solutionbox}{Solution: Exercise 2}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Means:}
+  \begin{itemize}
+    \item Marginals A (Genotype): $\bar{x}_{1\cdot} = \frac{20+14}{2} = 17.0$ (Wild-Type); $\bar{x}_{2\cdot} = \frac{12+10}{2} = 11.0$ (KO).
+    \item Marginals B (Diet): $\bar{x}_{\cdot 1} = \frac{20+12}{2} = 16.0$ (Standard); $\bar{x}_{\cdot 2} = \frac{14+10}{2} = 12.0$ (High-Fat).
+    \item Grand mean: $\bar{X} = \frac{17.0 + 11.0}{2} = \mathbf{14.0}$.
+  \end{itemize}
+  \item \textbf{Sums of squares:}
+  \begin{align*}
+    SS_A &= 2 \times 3 \times \left[ (17-14)^2 + (11-14)^2 \right] = 6 \times [9 + 9] = \mathbf{108.0} \quad (df = 1) \\
+    SS_B &= 2 \times 3 \times \left[ (16-14)^2 + (12-14)^2 \right] = 6 \times [4 + 4] = \mathbf{48.0} \quad (df = 1) \\
+    SS_{\text{cells}} &= 3 \times \left[ (20-14)^2 + (14-14)^2 + (12-14)^2 + (10-14)^2 \right] \\
+    &= 3 \times [36 + 0 + 4 + 16] = 3 \times 56 = 168.0 \\
+    SS_{AB} &= SS_{\text{cells}} - SS_A - SS_B = 168.0 - 108.0 - 48.0 = \mathbf{12.0} \quad (df = 1 \times 1 = 1) \\
+    SS_R &= 4 \text{ cells} \times [(-1)^2 + (+1)^2 + 0^2] = 4 \times 2 = \mathbf{8.0} \quad (df = 2 \times 2 \times 2 = 8)
+  \end{align*}
+  \item \textbf{ANOVA Table \& $F$ Statistics:}
+  \begin{center}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{lcccccc}
+  \toprule
+  \textbf{Source} & \textbf{$df$} & \textbf{$SS$} & \textbf{Mean Square ($MS$)} & \textbf{$F_{\text{obs}}$} & \textbf{$F_{\text{crit}}(1, 8)$} & \textbf{Decision} \\
+  \midrule
+  \textbf{Genotype (A)} & 1 & 108.0 & 108.0 & $F_A = \frac{108.0}{1.0} = \mathbf{108.0}$ & 5.32 & Reject $H_0$ ($p < 0.001$) \\
+  \textbf{Diet (B)} & 1 & 48.0 & 48.0 & $F_B = \frac{48.0}{1.0} = \mathbf{48.0}$ & 5.32 & Reject $H_0$ ($p < 0.001$) \\
+  \textbf{Interaction $A \times B$} & 1 & 12.0 & 12.0 & $F_{AB} = \frac{12.0}{1.0} = \mathbf{12.0}$ & 5.32 & Reject $H_0$ ($p = 0.008$) \\
+  \textbf{Residual} & 8 & 8.0 & $MS_R = \frac{8.0}{8} = 1.0$ & --- & --- & --- \\
+  \midrule
+  \textbf{Total} & 11 & 176.0 & & & & \\
+  \bottomrule
+  \end{tabular}%
+  }
+  \end{center}
+  \item \textbf{Biological Conclusions:}
+  \begin{itemize}
+    \item \textbf{Genotype Effect ($F = 108.0, p < 0.001$):} GLUT4 expression is markedly reduced overall in KO mice ($11.0$ vs $17.0$).
+    \item \textbf{Diet Effect ($F = 48.0, p < 0.001$):} The high-fat diet reduces GLUT4 expression ($12.0$ vs $16.0$).
+    \item \textbf{Significant Interaction ($F = 12.0, p < 0.01$):} In wild-type mice, the high-fat diet drops GLUT4 by $-6$ units ($20 \rightarrow 14$), whereas in KO mice expression is already so low that it drops by only $-2$ units ($12 \rightarrow 10$). There is a \textbf{loss of nutritional sensitivity} in the mutant.
+  \end{itemize}
+\end{enumerate}
+\end{solutionbox}
+
+\section*{Appendix: Methodological Guide \& Extended Fisher-Snedecor Tables}
+
+\subsection*{1. What Is the Fisher-Snedecor ($F$) Distribution?}
+The Fisher-Snedecor distribution is the theoretical probability distribution of the \textbf{ratio of two independent sample variances} ($s_1^2$ and $s_2^2$) drawn from normal populations:
+\begin{equation*}
+  F_{\text{obs}} = \frac{MS_{\text{effect}}}{MS_{\text{residual}}} = \frac{\text{Between-Group Variance (Explained Signal)}}{\text{Within-Group Variance (Experimental Noise)}}
+\end{equation*}
+\begin{itemize}[leftmargin=*, label=\faAngleRight]
+  \item \textbf{Under the null hypothesis $H_0$ (no factor effect):} Both variances estimate the same biological error variance $\sigma^2$. Consequently, their ratio fluctuates around $F \approx 1$.
+  \item \textbf{Under the alternative hypothesis $H_1$ (true biological effect):} The between-group variance $MS_{\text{effect}}$ inflates considerably relative to residual noise, yielding $F_{\text{obs}} \gg 1$.
+\end{itemize}
+
+\subsection*{2. How to Use and Read the Fisher-Snedecor Table}
+To find the critical threshold $F_{\text{crit}}(\nu_1, \nu_2 ; \alpha)$, the experimenter must identify two parameters called \textbf{degrees of freedom} ($df$):
+\begin{itemize}[leftmargin=*, label=\faCheckCircle]
+  \item \textbf{$\nu_1 = df_1$ (numerator $df$, read horizontally across column headers):} Degrees of freedom associated with the tested source of variation (the biological factor or interaction):
+  \begin{itemize}
+    \item For a factor with $k$ levels (One-Way ANOVA): $\nu_1 = k - 1$.
+    \item For Factor A ($p$ levels) in a Two-Way ANOVA: $\nu_1 = p - 1$.
+    \item For the Interaction ($A \times B$): $\nu_1 = (p - 1)(q - 1)$.
+  \end{itemize}
+  \item \textbf{$\nu_2 = df_2$ (denominator $df$, read vertically down the first column):} Degrees of freedom associated with the residual mean square ($MS_{\text{residual}}$):
+  \begin{itemize}
+    \item One-Way ANOVA ($k$ groups, $N$ total measurements): $\nu_2 = N - k$.
+    \item Balanced Two-Way Crossed ANOVA ($p \times q$ cells with $n$ replicates): $\nu_2 = p \cdot q(n - 1) = N - pq$.
+  \end{itemize}
+  \item \textbf{Statistical decision rule \& $p$-value:}
+  \begin{itemize}
+    \item If $\mathbf{F_{\text{obs}} > F_{\text{crit}}(\nu_1, \nu_2 ; \alpha)}$: The associated probability is below the threshold ($p < \alpha$). We \textbf{firmly reject $H_0$}. The observed biological effect is statistically significant at the chosen level (sampling chance cannot reasonably explain such dispersion).
+    \item If $\mathbf{F_{\text{obs}} \le F_{\text{crit}}(\nu_1, \nu_2 ; \alpha)}$: The probability is $p \ge \alpha$. We \textbf{fail to reject $H_0$}. Differences among group means are attributable to random measurement fluctuations.
+  \end{itemize}
+\end{itemize}
+
+\begin{biobox}{Direct Illustration on the Handout Examples}
+\begin{enumerate}
+  \item \textbf{One-Way ANOVA (Hepatic cadmium, Exercise 1):}
+  $k = 3$ doses, $n = 3$ rats per dose ($N = 9$).
+  $\nu_1 = 3 - 1 = \mathbf{2}$ (numerator) and $\nu_2 = 9 - 3 = \mathbf{6}$ (denominator).
+  At $\alpha = 5\%$, the table below gives $\mathbf{F_{0.05}(2, 6) = 5.14}$.
+  Because the computed statistic is $F_{\text{obs}} = 48.0 \gg 5.14$, rejecting $H_0$ is unambiguous ($p < 0.001$).
+  \item \textbf{One-Way ANOVA (Cell proliferation, Lecture Part 1):}
+  $k = 3$ media, $n = 4$ flasks ($N = 12$).
+  $\nu_1 = 3 - 1 = \mathbf{2}$ and $\nu_2 = 12 - 3 = \mathbf{9} \implies \mathbf{F_{0.05}(2, 9) = 4.26}$.
+  The experimental ratio $F_{\text{obs}} = 96.0$ vastly exceeds this threshold ($p < 0.0001$).
+  \item \textbf{Two-Way ANOVA (GLUT4 expression, Exercise 2):}
+  Genotype ($p=2$), Diet ($q=2$), $n=3$ replicates ($N=12$).
+  For main effects and interaction: $\nu_1 = (2-1) = \mathbf{1}$.
+  For the residual: $\nu_2 = 2 \times 2 \times (3 - 1) = \mathbf{8}$.
+  At $\alpha = 5\%$, the critical threshold is $\mathbf{F_{0.05}(1, 8) = 5.32}$.
+  At $\alpha = 1\%$, the threshold rises to $\mathbf{F_{0.01}(1, 8) = 11.26}$.
+  Since $F_A = 108.0$, $F_B = 48.0$, and $F_{AB} = 12.0$, all three exceed $11.26$, demonstrating highly significant main effects and interaction ($p < 0.01$).
+\end{enumerate}
+\end{biobox}
+
+\vspace{3mm}
+\subsection*{Table A: Critical Values of the $F$-Distribution at $\alpha = 0.05$ (5\%)}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{c|ccccccccccc}
+\toprule
+\textbf{$\nu_2 \;\backslash\; \nu_1$} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{8} & \textbf{10} & \textbf{12} & \textbf{20} & $\mathbf{\infty}$ \\
+\midrule
+1 & 161.4 & 199.5 & 215.7 & 224.6 & 230.2 & 234.0 & 238.9 & 241.9 & 243.9 & 248.0 & 254.3 \\
+2 & 18.51 & 19.00 & 19.16 & 19.25 & 19.30 & 19.33 & 19.37 & 19.40 & 19.41 & 19.45 & 19.50 \\
+3 & 10.13 & 9.55 & 9.28 & 9.12 & 9.01 & 8.94 & 8.85 & 8.79 & 8.74 & 8.66 & 8.53 \\
+4 & 7.71 & 6.94 & 6.59 & 6.39 & 6.26 & 6.16 & 6.04 & 5.96 & 5.91 & 5.80 & 5.63 \\
+5 & 6.61 & 5.79 & 5.41 & 5.19 & 5.05 & 4.95 & 4.82 & 4.74 & 4.68 & 4.56 & 4.37 \\
+\rowcolor{BioTealLight}
+\textbf{6 (Ex. 1)} & 5.99 & \textbf{5.14} & 4.76 & 4.53 & 4.39 & 4.28 & 4.15 & 4.06 & 4.00 & 3.87 & 3.67 \\
+7 & 5.59 & 4.74 & 4.35 & 4.12 & 3.97 & 3.87 & 3.73 & 3.64 & 3.57 & 3.44 & 3.23 \\
+\rowcolor{BioTealLight}
+\textbf{8 (Ex. 2)} & \textbf{5.32} & 4.46 & 4.07 & 3.84 & 3.69 & 3.58 & 3.44 & 3.35 & 3.28 & 3.15 & 2.93 \\
+\rowcolor{BioTealLight}
+\textbf{9 (One-Way)} & 5.12 & \textbf{4.26} & 3.86 & 3.63 & 3.48 & 3.37 & 3.23 & 3.14 & 3.07 & 2.94 & 2.71 \\
+10 & 4.96 & 4.10 & 3.71 & 3.48 & 3.33 & 3.22 & 3.07 & 2.98 & 2.91 & 2.77 & 2.54 \\
+\rowcolor{BioTealLight}
+\textbf{12 (Two-Way)} & \textbf{4.75} & \textbf{3.89} & 3.49 & 3.26 & 3.11 & 3.00 & 2.85 & 2.75 & 2.69 & 2.54 & 2.30 \\
+14 & 4.60 & 3.74 & 3.34 & 3.11 & 2.96 & 2.85 & 2.70 & 2.60 & 2.53 & 2.39 & 2.13 \\
+16 & 4.49 & 3.63 & 3.24 & 3.01 & 2.85 & 2.74 & 2.59 & 2.49 & 2.42 & 2.28 & 2.01 \\
+18 & 4.41 & 3.55 & 3.16 & 2.93 & 2.77 & 2.66 & 2.51 & 2.41 & 2.34 & 2.19 & 1.92 \\
+20 & 4.35 & 3.49 & 3.10 & 2.87 & 2.71 & 2.60 & 2.45 & 2.35 & 2.28 & 2.12 & 1.84 \\
+24 & 4.26 & 3.40 & 3.01 & 2.78 & 2.62 & 2.51 & 2.36 & 2.25 & 2.18 & 2.03 & 1.73 \\
+30 & 4.17 & 3.32 & 2.92 & 2.69 & 2.53 & 2.42 & 2.27 & 2.16 & 2.09 & 1.93 & 1.62 \\
+40 & 4.08 & 3.23 & 2.84 & 2.61 & 2.45 & 2.34 & 2.18 & 2.08 & 2.00 & 1.84 & 1.51 \\
+60 & 4.00 & 3.15 & 2.76 & 2.53 & 2.37 & 2.25 & 2.10 & 1.99 & 1.92 & 1.75 & 1.39 \\
+120 & 3.92 & 3.07 & 2.68 & 2.45 & 2.29 & 2.18 & 2.02 & 1.91 & 1.83 & 1.66 & 1.25 \\
+$\infty$ & 3.84 & 3.00 & 2.60 & 2.37 & 2.21 & 2.10 & 1.94 & 1.83 & 1.75 & 1.57 & 1.00 \\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+
+\vspace{3mm}
+\subsection*{Table B: Critical Values of the $F$-Distribution at $\alpha = 0.01$ (1\%)}
+\begin{center}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{c|ccccccccccc}
+\toprule
+\textbf{$\nu_2 \;\backslash\; \nu_1$} & \textbf{1} & \textbf{2} & \textbf{3} & \textbf{4} & \textbf{5} & \textbf{6} & \textbf{8} & \textbf{10} & \textbf{12} & \textbf{20} & $\mathbf{\infty}$ \\
+\midrule
+1 & 4052 & 4999 & 5403 & 5625 & 5764 & 5859 & 5981 & 6056 & 6106 & 6209 & 6366 \\
+2 & 98.50 & 99.00 & 99.17 & 99.25 & 99.30 & 99.33 & 99.37 & 99.40 & 99.42 & 99.45 & 99.50 \\
+3 & 34.12 & 30.82 & 29.46 & 28.71 & 28.24 & 27.91 & 27.49 & 27.23 & 27.05 & 26.69 & 26.13 \\
+4 & 21.20 & 18.00 & 16.69 & 15.98 & 15.52 & 15.21 & 14.80 & 14.55 & 14.37 & 14.02 & 13.46 \\
+5 & 16.26 & 13.27 & 12.06 & 11.39 & 10.97 & 10.67 & 10.29 & 10.05 & 9.89 & 9.55 & 9.02 \\
+\rowcolor{BioTealLight}
+\textbf{6 (Ex. 1)} & 13.75 & \textbf{10.92} & 9.78 & 9.15 & 8.75 & 8.47 & 8.10 & 7.87 & 7.72 & 7.40 & 6.88 \\
+7 & 12.25 & 9.55 & 8.45 & 7.85 & 7.46 & 7.19 & 6.84 & 6.62 & 6.47 & 6.16 & 5.65 \\
+\rowcolor{BioTealLight}
+\textbf{8 (Ex. 2)} & \textbf{11.26} & 8.65 & 7.59 & 7.01 & 6.63 & 6.37 & 6.03 & 5.81 & 5.67 & 5.36 & 4.86 \\
+\rowcolor{BioTealLight}
+\textbf{9 (One-Way)} & 10.56 & \textbf{8.02} & 6.99 & 6.42 & 6.06 & 5.80 & 5.47 & 5.26 & 5.11 & 4.81 & 4.31 \\
+10 & 10.04 & 7.56 & 6.55 & 5.99 & 5.64 & 5.39 & 5.06 & 4.85 & 4.71 & 4.41 & 3.91 \\
+\rowcolor{BioTealLight}
+\textbf{12 (Two-Way)} & \textbf{9.33} & \textbf{6.93} & 5.95 & 5.41 & 5.06 & 4.82 & 4.50 & 4.30 & 4.16 & 3.86 & 3.36 \\
+14 & 8.86 & 6.51 & 5.56 & 5.04 & 4.69 & 4.46 & 4.14 & 3.94 & 3.80 & 3.51 & 3.00 \\
+16 & 8.53 & 6.23 & 5.29 & 4.77 & 4.44 & 4.20 & 3.89 & 3.69 & 3.55 & 3.26 & 2.75 \\
+18 & 8.29 & 6.01 & 5.09 & 4.58 & 4.25 & 4.01 & 3.71 & 3.51 & 3.37 & 3.08 & 2.57 \\
+20 & 8.10 & 5.85 & 4.94 & 4.43 & 4.10 & 3.87 & 3.56 & 3.37 & 3.23 & 2.94 & 2.42 \\
+24 & 7.82 & 5.61 & 4.72 & 4.22 & 3.90 & 3.67 & 3.36 & 3.17 & 3.03 & 2.74 & 2.21 \\
+30 & 7.56 & 5.39 & 4.51 & 4.02 & 3.70 & 3.47 & 3.17 & 2.98 & 2.84 & 2.55 & 2.01 \\
+40 & 7.31 & 5.18 & 4.31 & 3.83 & 3.51 & 3.29 & 2.99 & 2.80 & 2.66 & 2.37 & 1.80 \\
+60 & 7.08 & 4.98 & 4.13 & 3.65 & 3.34 & 3.12 & 2.82 & 2.63 & 2.50 & 2.20 & 1.60 \\
+120 & 6.85 & 4.79 & 3.95 & 3.48 & 3.17 & 2.96 & 2.66 & 2.47 & 2.34 & 2.03 & 1.38 \\
+$\infty$ & 6.63 & 4.61 & 3.78 & 3.32 & 3.02 & 2.80 & 2.51 & 2.32 & 2.18 & 1.88 & 1.00 \\
+\bottomrule
+\end{tabular}%
+}
+\end{center}
+
+\end{document}

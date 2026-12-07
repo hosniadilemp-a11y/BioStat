@@ -1,0 +1,147 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{../common/td_style_en}
+
+\begin{document}
+
+\makeuniversityheader{Tutorial Solutions: Series 06}{Hierarchical Cluster Analysis (HCA)}{\textcolor{BioTeal}{\textbf{DETAILED SOLUTIONS}}}
+
+\begin{solutionbox}{Exercise 1: Distance Metrics \& Dissimilarity Matrix (RT-qPCR)}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Distance formulas:}
+  \begin{itemize}
+    \item Euclidean distance (straight-line geometric distance): $d_E(A, B) = \sqrt{(x_{A1} - x_{B1})^2 + (x_{A2} - x_{B2})^2}$.
+    \item Manhattan distance (sum of absolute differences): $d_M(A, B) = |x_{A1} - x_{B1}| + |x_{A2} - x_{B2}|$.
+  \end{itemize}
+
+  \item \textbf{Step-by-step Euclidean distance calculations:}
+  \begin{itemize}
+    \item $d(S_1, S_2) = \sqrt{(1.0 - 2.0)^2 + (2.0 - 1.0)^2} = \sqrt{(-1)^2 + 1^2} = \sqrt{2} \approx \mathbf{1.414}$.
+    \item $d(S_1, S_3) = \sqrt{(1.0 - 5.0)^2 + (2.0 - 5.0)^2} = \sqrt{(-4)^2 + (-3)^2} = \sqrt{16 + 9} = \sqrt{25} = \mathbf{5.000}$.
+    \item $d(S_1, S_4) = \sqrt{(1.0 - 6.0)^2 + (2.0 - 4.0)^2} = \sqrt{(-5)^2 + (-2)^2} = \sqrt{25 + 4} = \sqrt{29} \approx \mathbf{5.385}$.
+    \item $d(S_2, S_3) = \sqrt{(2.0 - 5.0)^2 + (1.0 - 5.0)^2} = \sqrt{(-3)^2 + (-4)^2} = \sqrt{9 + 16} = \sqrt{25} = \mathbf{5.000}$.
+    \item $d(S_2, S_4) = \sqrt{(2.0 - 6.0)^2 + (1.0 - 4.0)^2} = \sqrt{(-4)^2 + (-3)^2} = \sqrt{16 + 9} = \sqrt{25} = \mathbf{5.000}$.
+    \item $d(S_3, S_4) = \sqrt{(5.0 - 6.0)^2 + (5.0 - 4.0)^2} = \sqrt{(-1)^2 + 1^2} = \sqrt{2} \approx \mathbf{1.414}$.
+  \end{itemize}
+
+  \item \textbf{Dissimilarity matrix $D_0$ ($4 \times 4$):}
+  \begin{center}
+    \small
+    \begin{tabular}{lcccc}
+      \toprule
+      & \textbf{$S_1$} & \textbf{$S_2$} & \textbf{$S_3$} & \textbf{$S_4$} \\
+      \midrule
+      \textbf{$S_1$} & 0 & & & \\
+      \textbf{$S_2$} & 1.414 & 0 & & \\
+      \textbf{$S_3$} & 5.000 & 5.000 & 0 & \\
+      \textbf{$S_4$} & 5.385 & 5.000 & 1.414 & 0 \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+
+  \item \textbf{First merging step:}
+  The smallest minimum distance in the matrix is $d = 1.414$. Two pairs are tied: $(S_1, S_2)$ and $(S_3, S_4)$. They are merged into two initial homogeneous clusters.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 2: Linkage Strategies \& Ward's Criterion}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Definitions of linkage strategies:}
+  \begin{itemize}
+    \item \textbf{Single Linkage:} Distance between the two closest points (shortest path).
+    \item \textbf{Complete Linkage:} Distance between the two farthest points (maximum diameter).
+    \item \textbf{Average Linkage (UPGMA):} Arithmetic mean of all pairwise cross-cluster distances.
+    \item \textbf{Ward's Criterion:} Merges the two clusters whose union minimizes the increase in within-cluster inertia ($\Delta I$).
+  \end{itemize}
+
+  \item \textbf{Distance calculation between $C_1 = \{S_1, S_2\}$ and $C_2 = \{S_3, S_4\}$:}
+  The 4 cross-distances are: $d(S_1, S_3) = 5.00$, $d(S_1, S_4) = 5.385$, $d(S_2, S_3) = 5.00$, $d(S_2, S_4) = 5.00$.
+  \begin{itemize}
+    \item $D_{\text{Single}}(C_1, C_2) = \min(5.00, 5.385, 5.00, 5.00) = \mathbf{5.000}$.
+    \item $D_{\text{Complete}}(C_1, C_2) = \max(5.00, 5.385, 5.00, 5.00) = \mathbf{5.385}$.
+    \item $D_{\text{Average}}(C_1, C_2) = \frac{5.00 + 5.385 + 5.00 + 5.00}{4} = \frac{20.385}{4} = \mathbf{5.096}$.
+  \end{itemize}
+
+  \item \textbf{Flaw of Single Linkage (Chaining effect):}
+  Single linkage tends to aggregate individuals one by one into long, winding, uninformative chains instead of revealing dense, spherical clusters. It is highly sensitive to background noise and intermediate outlier points.
+
+  \item \textbf{Major advantages of Ward's criterion:}
+  It is the unsupervised clustering counterpart to ANOVA: it maximizes between-cluster inertia (clear separation between phenotypes) while minimizing within-cluster inertia (maximum homogeneity inside each biological group). It produces very compact, well-balanced clusters.
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 3: Step-by-Step Merging \& Dendrogram Construction}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Step 1 (Merging $S_1$ and $S_2$, $n_1=1, n_2=1$):}
+  \begin{equation*}
+    \Delta I(S_1, S_2) = \frac{1 \times 1}{1 + 1} \times d_E^2(S_1, S_2) = \frac{1}{2} \times 2.0 = \mathbf{1.00}
+  \end{equation*}
+
+  \item \textbf{Step 2 (Merging $S_3$ and $S_4$, $n_3=1, n_4=1$):}
+  \begin{equation*}
+    \Delta I(S_3, S_4) = \frac{1 \times 1}{1 + 1} \times d_E^2(S_3, S_4) = \frac{1}{2} \times 2.0 = \mathbf{1.00}
+  \end{equation*}
+
+  \item \textbf{Coordinates of centroids $g_1$ and $g_2$:}
+  \begin{itemize}
+    \item $g_1 = \left( \frac{1.0 + 2.0}{2}, \, \frac{2.0 + 1.0}{2} \right) = \mathbf{(1.5, \, 1.5)}$.
+    \item $g_2 = \left( \frac{5.0 + 6.0}{2}, \, \frac{5.0 + 4.0}{2} \right) = \mathbf{(5.5, \, 4.5)}$.
+  \end{itemize}
+
+  \item \textbf{Step 3 (Final merge of clusters $C_1$ and $C_2$, $n_{C1}=2, n_{C2}=2$):}
+  Squared distance between centroids:
+  \begin{equation*}
+    d_E^2(g_1, g_2) = (5.5 - 1.5)^2 + (4.5 - 1.5)^2 = 4.0^2 + 3.0^2 = 16.0 + 9.0 = 25.0
+  \end{equation*}
+  Inertia jump:
+  \begin{equation*}
+    \Delta I(C_1, C_2) = \frac{2 \times 2}{2 + 2} \times 25.0 = \frac{4}{4} \times 25.0 = \mathbf{25.00}
+  \end{equation*}
+
+  \item \textbf{Dendrogram structure:}
+  \begin{itemize}
+    \item At height $h = 1.00$: Branch linking $S_1$ and $S_2$, and branch linking $S_3$ and $S_4$.
+    \item At height $h = 25.00$: The central trunk merges cluster $(S_1, S_2)$ with cluster $(S_3, S_4)$.
+    \item The middle vertical stem is immense ($25.0 - 1.0 = 24.0$ units), illustrating a very sharp biological separation.
+  \end{itemize}
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 4: Determining the Cut Threshold \& Cluster Profiling}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Placement of the cut threshold:}
+  The horizontal cut line should be drawn across the longest vertical branch prior to the next merge, i.e., within the inertia interval $\mathbf{h \in [2.0, \, 24.0]}$ (for instance at $h = 10.0$).
+
+  \item \textbf{Optimal number of clusters ($k$):}
+  The dramatic inertia jump from $1.0$ to $25.0$ indicates that merging beyond 2 clusters combines fundamentally dissimilar populations. The optimal number of groups is therefore unambiguously: $\mathbf{k = 2\text{ clusters}}$.
+
+  \item \textbf{Average biological profiles of the clusters:}
+  \begin{itemize}
+    \item \textbf{Cluster 1 ($S_1, S_2$):} $\bar{G}_1 = 1.50$, $\bar{G}_2 = 1.50$ (Basal expression levels).
+    \item \textbf{Cluster 2 ($S_3, S_4$):} $\bar{G}_1 = 5.50$, $\bar{G}_2 = 4.50$ (Massively overexpressed, increased $\sim 3.5$-fold).
+  \end{itemize}
+
+  \item \textbf{Bacteriological clinical characterization:}
+  \begin{itemize}
+    \item \textbf{Cluster 1 ($S_1, S_2$):} \textbf{Wild-type / antibiotic-susceptible} bacterial strains (low efflux and virtually no $\beta$-lactamase activity).
+    \item \textbf{Cluster 2 ($S_3, S_4$):} Nosocomial \textbf{highly multi-drug-resistant (MDR)} strains, simultaneously overexpressing an active efflux pump ($G_1$) and a $\beta$-lactam-inactivating enzyme ($G_2$). These strains require strict hospital isolation.
+  \end{itemize}
+\end{enumerate}
+\end{solutionbox}
+
+\begin{solutionbox}{Exercise 5: Reading \& Interpreting a Clustermap}
+\begin{enumerate}[label=\textbf{\alph*.}]
+  \item \textbf{Reason for the two dendrograms:}
+  A Clustermap simultaneously runs two mathematically independent HCAs: one on the columns (variables / metabolites) and another on the rows (observations / patients). It reorders the data matrix according to these two crossed hierarchies.
+
+  \item \textbf{Role of the column dendrogram (Variables):}
+  It identifies \textbf{co-regulated metabolic pathways and networks}. Metabolites or genes merging at low heights share synchronized expression kinetics (e.g., enzymes from the same enzymatic cascade).
+
+  \item \textbf{Role of the row dendrogram (Samples):}
+  It groups patients displaying \textbf{similar phenotypic signatures} (pathological subtypes, drug responders vs. non-responders).
+
+  \item \textbf{Pathophysiological conclusion from the red block:}
+  The synchronous and exclusive overexpression of ALT, AST, and ALP in patient cluster 2 formally indicates a profile of \textbf{acute hepatic cytolysis associated with cholestasis} (severe hepatocellular and biliary injury).
+\end{enumerate}
+\end{solutionbox}
+
+\end{document}
