@@ -20,7 +20,7 @@
   <script src="vendor/katex/auto-render.min.js"></script>
   
   <!-- Feuille de Style Principale -->
-  <link rel="stylesheet" href="style.css?v=3.1">
+  <link rel="stylesheet" href="style.css?v=3.2">
 
   <style>
     .sim-hub-header {
@@ -128,6 +128,10 @@
         </button>
         <button class="chapter-hub-btn" data-chapter="ch1" data-i18n-html="simHubCh1">
           <i class="fas fa-cubes"></i> Chapitre 1 : ANOVA à Deux Facteurs Croisés
+          <span class="badge-status">Interactif</span>
+        </button>
+        <button class="chapter-hub-btn" data-chapter="ch5" data-i18n-html="simHubCh5">
+          <i class="fas fa-compass"></i> Chapitre 5 : ACP Souris (6 Variables)
           <span class="badge-status">Interactif</span>
         </button>
         <button class="chapter-hub-btn" data-chapter="ch-more" data-i18n-html="simHubChMore">
@@ -601,6 +605,139 @@
   </section>
 
   <!-- ====================================================================
+       CONTENU DU CHAPITRE 5 : ACP SUR COHORTE DE SOURIS (6 VARIABLES)
+       ==================================================================== -->
+  <section id="section-ch5" class="sim-chapter-section">
+    <div class="section-header" style="text-align: left; margin-bottom: 1.75rem;">
+      <span class="chapter-badge badge-teal" data-i18n="simCh5Badge">Chapitre 05</span>
+      <h2 style="font-size: 1.6rem; font-weight: 800; color: var(--text-main); margin-top: 0.5rem;" data-i18n="simCh5Title">Simulateur d'ACP sur Cohorte de Souris (6 Variables : Morphologie & Métabolisme)</h2>
+      <p style="color: var(--text-muted); font-size: 0.92rem; max-width: 880px;" data-i18n-html="simCh5Sub">
+        Explorez comment l'ACP réduit 6 variables mesurées chez la souris — <strong>4 variables morphologiques corrélées</strong> (Taille, Masse, Queue, Abdomen $\rightarrow$ Axe PC1) et <strong>2 variables métaboliques corrélées</strong> (Insuline, Glycémie $\rightarrow$ Axe PC2) — en 2 axes orthogonaux lisibles.
+      </p>
+    </div>
+
+    <div class="sim-grid">
+      <div class="sim-controls-card">
+        <h4 class="sim-controls-title" data-i18n-html="simCh5CtrlTitle"><i class="fas fa-sliders-h"></i> Paramètres de la Cohorte de Souris</h4>
+
+        <div class="sim-control-group">
+          <label class="sim-control-label" for="slider-pca-n">
+            <span data-i18n-html="simCh5NLbl">Nombre de Souris ($N$)</span>
+            <span class="sim-value-badge" id="val-pca-n">36</span>
+          </label>
+          <input type="range" id="slider-pca-n" class="sim-slider" min="18" max="72" step="6" value="36">
+        </div>
+
+        <div class="sim-control-group">
+          <label class="sim-control-label" for="slider-pca-r1">
+            <span data-i18n-html="simCh5R1Lbl">Corrélation Morphologie ($r_{\text{morpho}}$, 4 var.)</span>
+            <span class="sim-value-badge" id="val-pca-r1">0.88</span>
+          </label>
+          <input type="range" id="slider-pca-r1" class="sim-slider" min="0.20" max="0.95" step="0.05" value="0.88">
+        </div>
+
+        <div class="sim-control-group">
+          <label class="sim-control-label" for="slider-pca-r2">
+            <span data-i18n-html="simCh5R2Lbl">Corrélation Métabolisme ($r_{\text{métab}}$, 2 var.)</span>
+            <span class="sim-value-badge" id="val-pca-r2">0.85</span>
+          </label>
+          <input type="range" id="slider-pca-r2" class="sim-slider" min="0.20" max="0.95" step="0.05" value="0.85">
+        </div>
+
+        <div class="sim-control-group">
+          <label class="sim-control-label" for="slider-pca-noise">
+            <span data-i18n-html="simCh5NoiseLbl">Bruit Biologique / Technique ($\sigma_{\epsilon}$)</span>
+            <span class="sim-value-badge" id="val-pca-noise">0.30</span>
+          </label>
+          <input type="range" id="slider-pca-noise" class="sim-slider" min="0.10" max="1.00" step="0.05" value="0.30">
+        </div>
+
+        <div class="sim-control-group" style="flex-direction: row; align-items: center; justify-content: space-between; padding-top: 0.35rem;">
+          <span class="sim-control-label" style="margin: 0;" data-i18n-html="simCh5StdChk">Standardiser les variables ($Z$-score / ACP normée)</span>
+          <input type="checkbox" id="check-pca-std" checked style="width: 18px; height: 18px; cursor: pointer;">
+        </div>
+        <span style="font-size: 0.72rem; color: var(--text-dim); margin-top: -0.35rem; display: block;" data-i18n="simCh5StdHint">Indispensable quand les unités diffèrent (cm, g, µU/mL, g/L).</span>
+
+        <button id="btn-regen-pca" class="sim-action-btn" data-i18n-html="simCh5RegenBtn">
+          <i class="fas fa-dice"></i> Générer une Nouvelle Cohorte
+        </button>
+
+        <div class="sim-presets-group">
+          <span class="sim-presets-title" data-i18n="simCh5PresetsTitle">Scénarios Pédagogiques</span>
+          <div class="sim-presets-buttons">
+            <button type="button" class="sim-preset-btn" data-preset-pca="ideal" data-i18n-html="simCh5PreIdeal"><i class="fas fa-check-circle"></i> 2 Axes Nets</button>
+            <button type="button" class="sim-preset-btn" data-preset-pca="noisy" data-i18n-html="simCh5PreNoisy"><i class="fas fa-random"></i> Fort Bruit</button>
+            <button type="button" class="sim-preset-btn" data-preset-pca="unscaled" data-i18n-html="simCh5PreUnscaled"><i class="fas fa-exclamation-triangle"></i> Piège Non-Normé</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sim-display-area">
+        <!-- Sous-onglets de visualisation ACP -->
+        <div class="pca-subtabs" role="tablist">
+          <button type="button" class="pca-view-btn active" data-pca-view="biplot" data-i18n-html="simCh5ViewBiplot">
+            <i class="fas fa-bullseye"></i> Cercle & Plan Factoriel
+          </button>
+          <button type="button" class="pca-view-btn" data-pca-view="scree" data-i18n-html="simCh5ViewScree">
+            <i class="fas fa-chart-bar"></i> Éboulis (Scree Plot)
+          </button>
+          <button type="button" class="pca-view-btn" data-pca-view="corr" data-i18n-html="simCh5ViewCorr">
+            <i class="fas fa-th"></i> Matrice Corrélations 6×6
+          </button>
+          <button type="button" class="pca-view-btn" data-pca-view="table" data-i18n-html="simCh5ViewTable">
+            <i class="fas fa-table"></i> Données & Contributions
+          </button>
+        </div>
+
+        <div id="pca-view-biplot" class="pca-view-pane active">
+          <div class="sim-canvas-wrapper">
+            <canvas id="canvas-pca-main" class="sim-canvas" style="height: 400px;"></canvas>
+          </div>
+        </div>
+
+        <div id="pca-view-scree" class="pca-view-pane">
+          <div class="sim-canvas-wrapper">
+            <canvas id="canvas-pca-scree" class="sim-canvas" style="height: 400px;"></canvas>
+          </div>
+        </div>
+
+        <div id="pca-view-corr" class="pca-view-pane">
+          <div class="sim-canvas-wrapper">
+            <canvas id="canvas-pca-corr" class="sim-canvas" style="height: 400px;"></canvas>
+          </div>
+        </div>
+
+        <div id="pca-view-table" class="pca-view-pane">
+          <div id="pca-table-container" class="pca-table-wrapper"></div>
+        </div>
+
+        <div class="sim-metrics-grid">
+          <div class="sim-metric-card">
+            <div class="sim-metric-val" id="metric-pca-pc1" style="color: #1a365d;">--</div>
+            <div class="sim-metric-lbl" data-i18n-html="simCh5MPc1">Inertie Axe PC1 ($\lambda_1$)</div>
+          </div>
+          <div class="sim-metric-card">
+            <div class="sim-metric-val" id="metric-pca-pc2" style="color: #d97706;">--</div>
+            <div class="sim-metric-lbl" data-i18n-html="simCh5MPc2">Inertie Axe PC2 ($\lambda_2$)</div>
+          </div>
+          <div class="sim-metric-card">
+            <div class="sim-metric-val" id="metric-pca-cum" style="color: #0d9488;">--</div>
+            <div class="sim-metric-lbl" data-i18n="simCh5MCum">Variance Capturée (PC1 + PC2)</div>
+          </div>
+          <div class="sim-metric-card">
+            <div class="sim-metric-val" id="metric-pca-kaiser" style="color: #10b981;">--</div>
+            <div class="sim-metric-lbl" data-i18n-html="simCh5MKaiser">Axes Retenus (Kaiser $\lambda > 1$)</div>
+          </div>
+        </div>
+
+        <div id="pca-diag-insight" class="sim-insight-card">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
        CATALOGUE DES AUTRES CHAPITRES (EN DÉVELOPPEMENT)
        ==================================================================== -->
   <section id="section-ch-more" class="sim-chapter-section">
@@ -640,20 +777,22 @@
         </div>
       </div>
 
-      <div class="sim-preview-card">
+      <div class="sim-preview-card" style="opacity: 1; border-color: var(--accent-teal);">
         <span class="chapter-badge badge-teal" data-i18n="ch05Badge">Chapitre 05</span>
         <h4 style="margin: 0.75rem 0 0.4rem 0; font-size: 1.1rem; color: var(--text-main);" data-i18n="simMoreC5Title">Analyse en Composantes Principales (ACP)</h4>
-        <p style="font-size: 0.84rem; color: var(--text-muted); line-height: 1.5;" data-i18n="simMoreC5Desc">Projection multidimensionnelle interactive (Cercle des corrélations & Carte des individus) sur données transcriptomiques.</p>
-        <div style="margin-top: 1rem; font-size: 0.8rem; font-weight: 700; color: var(--accent-teal);" data-i18n-html="simMorePlanned">
-          <i class="fas fa-clock"></i> Planifié
+        <p style="font-size: 0.84rem; color: var(--text-muted); line-height: 1.5;" data-i18n="simMoreC5Desc">Cohorte de souris à 6 variables (4 morphométriques corrélées + Insuline & Glycémie corrélées) : Cercle des corrélations, Plan des individus, Scree plot et Matrice 6×6.</p>
+        <div style="margin-top: 1rem;">
+          <button type="button" onclick="document.querySelector('.chapter-hub-btn[data-chapter=\'ch5\']').click()" class="sim-action-btn" style="padding: 0.5rem 0.9rem; font-size: 0.82rem;" data-i18n-html="simMoreC5Active">
+            <i class="fas fa-check-circle"></i> Disponible — Ouvrir le Simulateur ACP
+          </button>
         </div>
       </div>
     </div>
   </section>
 
   <!-- Script d'orchestration de la page simulateurs.html -->
-  <script src="i18n.js?v=3.1"></script>
-  <script src="simulator.js?v=3.1"></script>
+  <script src="i18n.js?v=3.2"></script>
+  <script src="simulator.js?v=3.2"></script>
   <script>
     window.renderAllLatex = function(target) {
       if (typeof window.renderMathInElement === 'function') {
@@ -672,25 +811,34 @@
       const chapterButtons = document.querySelectorAll('.chapter-hub-btn');
       const chapterSections = document.querySelectorAll('.sim-chapter-section');
 
+      function activateChapter(chKey) {
+        chapterButtons.forEach(b => b.classList.toggle('active', b.getAttribute('data-chapter') === chKey));
+        chapterSections.forEach(s => s.classList.toggle('active', s.id === `section-${chKey}`));
+        const targetSection = document.getElementById(`section-${chKey}`);
+        if (targetSection && window.BioStatSimulator) {
+          if (chKey === 'ch1') {
+            window.BioStatSimulator.drawAnova();
+          } else if (chKey === 'ch5') {
+            window.BioStatSimulator.drawPca();
+          } else if (chKey === 'ch0') {
+            const activeTab = targetSection.querySelector('.sim-tab-btn.active');
+            if (activeTab) window.BioStatSimulator.triggerDraw(activeTab.getAttribute('data-tab'));
+          }
+        }
+      }
+
       chapterButtons.forEach(btn => {
         btn.addEventListener('click', () => {
-          const chKey = btn.getAttribute('data-chapter');
-          chapterButtons.forEach(b => b.classList.remove('active'));
-          chapterSections.forEach(s => s.classList.remove('active'));
-
-          btn.classList.add('active');
-          const targetSection = document.getElementById(`section-${chKey}`);
-          if (targetSection) {
-            targetSection.classList.add('active');
-            if (chKey === 'ch1' && window.BioStatSimulator) {
-              window.BioStatSimulator.drawAnova();
-            } else if (chKey === 'ch0' && window.BioStatSimulator) {
-              const activeTab = targetSection.querySelector('.sim-tab-btn.active');
-              if (activeTab) window.BioStatSimulator.triggerDraw(activeTab.getAttribute('data-tab'));
-            }
-          }
+          activateChapter(btn.getAttribute('data-chapter'));
         });
       });
+
+      try {
+        const chParam = new URLSearchParams(window.location.search).get('chapter');
+        if (chParam && document.getElementById(`section-${chParam}`)) {
+          activateChapter(chParam);
+        }
+      } catch (e) {}
 
       const themeBtn = document.getElementById('themeToggleBtn');
       if (themeBtn) {

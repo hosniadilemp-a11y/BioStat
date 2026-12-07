@@ -2577,5 +2577,112 @@ a {
   border-color: var(--accent-teal);
 }
 
+/* ==========================================================================
+   Chapter 5 PCA Simulator Sub-Views & Data/Loadings Tables
+   ========================================================================== */
+.pca-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.pca-view-btn {
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 0.5rem 0.95rem;
+  border-radius: var(--radius-full);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  transition: var(--transition);
+}
+
+.pca-view-btn:hover {
+  border-color: var(--accent-teal);
+  color: var(--text-main);
+}
+
+.pca-view-btn.active {
+  background: var(--accent-teal);
+  border-color: var(--accent-teal);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(13, 148, 136, 0.25);
+}
+
+.pca-view-pane {
+  display: none;
+}
+
+.pca-view-pane.active {
+  display: block;
+}
+
+.pca-table-wrapper {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  overflow-x: auto;
+}
+
+.pca-table-heading {
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0.5rem 0 0.65rem;
+}
+
+.pca-data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  margin-bottom: 1.1rem;
+}
+
+.pca-data-table th,
+.pca-data-table td {
+  padding: 0.45rem 0.6rem;
+  border-bottom: 1px solid var(--border-color);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.pca-data-table th {
+  background: rgba(13, 148, 136, 0.08);
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.pca-block-pill {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-full);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.pca-block-morpho {
+  background: rgba(26, 54, 93, 0.12);
+  color: #1a365d;
+}
+
+[data-theme="dark"] .pca-block-morpho {
+  background: rgba(56, 189, 248, 0.18);
+  color: #38bdf8;
+}
+
+.pca-block-metab {
+  background: rgba(217, 119, 6, 0.15);
+  color: #d97706;
+}
+
+
 
 

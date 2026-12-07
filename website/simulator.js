@@ -96,15 +96,31 @@
 
     // Observer le changement de thème clair/sombre pour redessiner
     const observer = new MutationObserver(() => {
-      const activeBtn = document.querySelector('.sim-tab-btn.active');
-      if (activeBtn) triggerDraw(activeBtn.getAttribute('data-tab'));
+      const ch5Section = document.getElementById('section-ch5');
+      const ch1Section = document.getElementById('section-ch1');
+      if (ch5Section && ch5Section.classList.contains('active')) {
+        drawPca();
+      } else if (ch1Section && ch1Section.classList.contains('active')) {
+        drawAnova();
+      } else {
+        const activeBtn = document.querySelector('.sim-tab-btn.active');
+        if (activeBtn) triggerDraw(activeBtn.getAttribute('data-tab'));
+      }
     });
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     // Redimensionnement de fenêtre
     window.addEventListener('resize', debounce(() => {
-      const activeBtn = document.querySelector('.sim-tab-btn.active');
-      if (activeBtn) triggerDraw(activeBtn.getAttribute('data-tab'));
+      const ch5Section = document.getElementById('section-ch5');
+      const ch1Section = document.getElementById('section-ch1');
+      if (ch5Section && ch5Section.classList.contains('active')) {
+        drawPca();
+      } else if (ch1Section && ch1Section.classList.contains('active')) {
+        drawAnova();
+      } else {
+        const activeBtn = document.querySelector('.sim-tab-btn.active');
+        if (activeBtn) triggerDraw(activeBtn.getAttribute('data-tab'));
+      }
     }, 150));
   }
 
@@ -1580,6 +1596,1007 @@
       slAnovaAB.addEventListener('input', drawAnova);
       slAnovaK.addEventListener('input', drawAnova);
     }
+
+    // Chapitre 5 : ACP (Analyse en Composantes Principales — Souris 6 variables)
+    const slPcaN = document.getElementById('slider-pca-n');
+    const slPcaR1 = document.getElementById('slider-pca-r1');
+    const slPcaR2 = document.getElementById('slider-pca-r2');
+    const slPcaNoise = document.getElementById('slider-pca-noise');
+    const chkPcaStd = document.getElementById('check-pca-std');
+    const btnRegenPca = document.getElementById('btn-regen-pca');
+    const presetPcaBtns = document.querySelectorAll('[data-preset-pca]');
+    const pcaViewBtns = document.querySelectorAll('.pca-view-btn');
+
+    if (slPcaN) slPcaN.addEventListener('input', drawPca);
+    if (slPcaR1) slPcaR1.addEventListener('input', drawPca);
+    if (slPcaR2) slPcaR2.addEventListener('input', drawPca);
+    if (slPcaNoise) slPcaNoise.addEventListener('input', drawPca);
+    if (chkPcaStd) chkPcaStd.addEventListener('change', drawPca);
+    if (btnRegenPca) {
+      btnRegenPca.addEventListener('click', () => {
+        pcaSeed = ((pcaSeed * 1664525 + 1013904223) >>> 0) || 918273;
+        drawPca();
+      });
+    }
+
+    presetPcaBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-preset-pca');
+        presetPcaBtns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (mode === 'ideal') {
+          if (slPcaN) slPcaN.value = '36';
+          if (slPcaR1) slPcaR1.value = '0.88';
+          if (slPcaR2) slPcaR2.value = '0.85';
+          if (slPcaNoise) slPcaNoise.value = '0.30';
+          if (chkPcaStd) chkPcaStd.checked = true;
+        } else if (mode === 'noisy') {
+          if (slPcaN) slPcaN.value = '48';
+          if (slPcaR1) slPcaR1.value = '0.50';
+          if (slPcaR2) slPcaR2.value = '0.45';
+          if (slPcaNoise) slPcaNoise.value = '0.85';
+          if (chkPcaStd) chkPcaStd.checked = true;
+        } else if (mode === 'unscaled') {
+          if (slPcaN) slPcaN.value = '36';
+          if (slPcaR1) slPcaR1.value = '0.88';
+          if (slPcaR2) slPcaR2.value = '0.85';
+          if (slPcaNoise) slPcaNoise.value = '0.30';
+          if (chkPcaStd) chkPcaStd.checked = false;
+        }
+        drawPca();
+      });
+    });
+
+    pcaViewBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const view = btn.getAttribute('data-pca-view');
+        pcaActiveView = view || 'biplot';
+        pcaViewBtns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.pca-view-pane').forEach((pane) => pane.classList.remove('active'));
+        const targetPane = document.getElementById('pca-view-' + pcaActiveView);
+        if (targetPane) targetPane.classList.add('active');
+        drawPca();
+      });
+    });
+  }
+
+  // ==========================================================================
+  // CHAPITRE 5 : SIMULATEUR ACP (ANALYSE EN COMPOSANTES PRINCIPALES — SOURIS 6D)
+  // ==========================================================================
+  let pcaSeed = 424242;
+  let pcaActiveView = 'biplot';
+
+  function createMulberry32(seedVal) {
+    let a = seedVal >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function pcaGaussian(rng) {
+    let u = 0;
+    let v = 0;
+    while (u === 0) u = rng();
+    while (v === 0) v = rng();
+    return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+  }
+
+  function generatePcaMiceData(n, r1, r2, noiseLevel, seed) {
+    const rng = createMulberry32(seed);
+    const latentMorph = [];
+    const latentMetab = [];
+    const groups = [];
+
+    for (let i = 0; i < n; i++) {
+      const g = Math.min(2, Math.floor((i * 3) / n));
+      groups.push(g);
+      const morphMean = g === 0 ? -1.10 : (g === 1 ? 1.10 : 0.05);
+      const metabMean = g === 2 ? 1.30 : -0.65;
+      latentMorph.push(morphMean + pcaGaussian(rng) * 0.45);
+      latentMetab.push(metabMean + pcaGaussian(rng) * 0.45);
+    }
+
+    // Standardiser les deux facteurs latents pour contrôler précisément les corrélations intra-bloc
+    function standardizeArr(arr) {
+      let sum = 0;
+      for (let i = 0; i < arr.length; i++) sum += arr[i];
+      const mean = sum / arr.length;
+      let sq = 0;
+      for (let i = 0; i < arr.length; i++) sq += (arr[i] - mean) * (arr[i] - mean);
+      const sd = Math.sqrt(sq / Math.max(1, arr.length - 1)) || 1;
+      return arr.map((x) => (x - mean) / sd);
+    }
+
+    const fMorph = standardizeArr(latentMorph);
+    const fMetab = standardizeArr(latentMetab);
+
+    // Poids signal vs bruit contrôlés par r1, r2 et noiseLevel
+    const w1 = Math.sqrt(Math.max(0.08, Math.min(0.98, r1)));
+    const err1 = Math.sqrt(Math.max(0.02, 1 - r1)) * (0.45 + 1.55 * noiseLevel);
+    const w2 = Math.sqrt(Math.max(0.08, Math.min(0.98, r2)));
+    const err2 = Math.sqrt(Math.max(0.02, 1 - r2)) * (0.45 + 1.55 * noiseLevel);
+
+    // Paramètres biologiques réalistes pour souris de laboratoire :
+    // 0: Taille (cm), 1: Masse (g), 2: Queue (cm), 3: Abdomen (cm) | 4: Insuline (µU/mL), 5: Glycémie (g/L)
+    const specs = [
+      { mean: 9.2, sd: 1.1, block: 0, cross: 0.08 },
+      { mean: 26.5, sd: 6.8, block: 0, cross: 0.14 },
+      { mean: 8.6, sd: 0.9, block: 0, cross: -0.05 },
+      { mean: 6.9, sd: 0.85, block: 0, cross: 0.16 },
+      { mean: 24.0, sd: 11.5, block: 1, cross: 0.08 },
+      { mean: 1.40, sd: 0.52, block: 1, cross: -0.04 }
+    ];
+    const mins = [5.8, 12.0, 5.5, 4.2, 4.0, 0.55];
+
+    const rows = [];
+    for (let i = 0; i < n; i++) {
+      const row = [];
+      for (let j = 0; j < 6; j++) {
+        const sp = specs[j];
+        let zVal;
+        if (sp.block === 0) {
+          zVal = w1 * fMorph[i] + sp.cross * fMetab[i] + err1 * pcaGaussian(rng);
+        } else {
+          zVal = w2 * fMetab[i] + sp.cross * fMorph[i] + err2 * pcaGaussian(rng);
+        }
+        const raw = Math.max(mins[j], sp.mean + sp.sd * zVal);
+        row.push(raw);
+      }
+      rows.push(row);
+    }
+
+    return { rows: rows, groups: groups };
+  }
+
+  function jacobiEigenSymmetric(matInput) {
+    const p = matInput.length;
+    const A = matInput.map((row) => row.slice());
+    const V = [];
+    for (let i = 0; i < p; i++) {
+      const r = new Array(p).fill(0);
+      r[i] = 1;
+      V.push(r);
+    }
+
+    const maxIter = 120;
+    for (let iter = 0; iter < maxIter; iter++) {
+      let maxOff = 0;
+      let pIdx = 0;
+      let qIdx = 1;
+      for (let i = 0; i < p; i++) {
+        for (let j = i + 1; j < p; j++) {
+          const val = Math.abs(A[i][j]);
+          if (val > maxOff) {
+            maxOff = val;
+            pIdx = i;
+            qIdx = j;
+          }
+        }
+      }
+      if (maxOff < 1e-11) break;
+
+      const app = A[pIdx][pIdx];
+      const aqq = A[qIdx][qIdx];
+      const apq = A[pIdx][qIdx];
+      const tau = (aqq - app) / (2 * apq);
+      const t = tau >= 0
+        ? 1 / (tau + Math.sqrt(1 + tau * tau))
+        : -1 / (-tau + Math.sqrt(1 + tau * tau));
+      const c = 1 / Math.sqrt(1 + t * t);
+      const s = t * c;
+
+      A[pIdx][pIdx] = app - t * apq;
+      A[qIdx][qIdx] = aqq + t * apq;
+      A[pIdx][qIdx] = 0;
+      A[qIdx][pIdx] = 0;
+
+      for (let r = 0; r < p; r++) {
+        if (r !== pIdx && r !== qIdx) {
+          const arp = A[r][pIdx];
+          const arq = A[r][qIdx];
+          A[r][pIdx] = c * arp - s * arq;
+          A[pIdx][r] = A[r][pIdx];
+          A[r][qIdx] = s * arp + c * arq;
+          A[qIdx][r] = A[r][qIdx];
+        }
+      }
+
+      for (let r = 0; r < p; r++) {
+        const vrp = V[r][pIdx];
+        const vrq = V[r][qIdx];
+        V[r][pIdx] = c * vrp - s * vrq;
+        V[r][qIdx] = s * vrp + c * vrq;
+      }
+    }
+
+    const pairs = [];
+    for (let j = 0; j < p; j++) {
+      const vec = [];
+      for (let r = 0; r < p; r++) vec.push(V[r][j]);
+      pairs.push({ val: Math.max(0, A[j][j]), vec: vec });
+    }
+    pairs.sort((a, b) => b.val - a.val);
+
+    // Orientation canonique pour stabilité visuelle quand on bouge les curseurs
+    for (let k = 0; k < p; k++) {
+      const vec = pairs[k].vec;
+      if (k === 0) {
+        const sumMorph = vec[0] + vec[1] + vec[2] + vec[3];
+        if (sumMorph < 0) {
+          for (let r = 0; r < p; r++) vec[r] = -vec[r];
+        }
+      } else if (k === 1) {
+        const sumMetab = vec[4] + vec[5];
+        if (sumMetab < 0) {
+          for (let r = 0; r < p; r++) vec[r] = -vec[r];
+        }
+      } else {
+        let bestIdx = 0;
+        for (let r = 1; r < p; r++) {
+          if (Math.abs(vec[r]) > Math.abs(vec[bestIdx])) bestIdx = r;
+        }
+        if (vec[bestIdx] < 0) {
+          for (let r = 0; r < p; r++) vec[r] = -vec[r];
+        }
+      }
+    }
+
+    return pairs;
+  }
+
+  function runMousePca(rows, standardized) {
+    const n = rows.length;
+    const p = 6;
+    const means = new Array(p).fill(0);
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < p; j++) means[j] += rows[i][j];
+    }
+    for (let j = 0; j < p; j++) means[j] /= n;
+
+    const sds = new Array(p).fill(0);
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < p; j++) {
+        const d = rows[i][j] - means[j];
+        sds[j] += d * d;
+      }
+    }
+    for (let j = 0; j < p; j++) {
+      sds[j] = Math.sqrt(sds[j] / Math.max(1, n - 1)) || 1e-6;
+    }
+
+    // Matrice Z standardisée (pour R) et matrice M (R ou Covariance selon standardized)
+    const Zstd = rows.map((row) => row.map((val, j) => (val - means[j]) / sds[j]));
+    const Zwork = standardized
+      ? Zstd
+      : rows.map((row) => row.map((val, j) => val - means[j]));
+
+    const corrMat = [];
+    const workMat = [];
+    for (let a = 0; a < p; a++) {
+      corrMat.push(new Array(p).fill(0));
+      workMat.push(new Array(p).fill(0));
+    }
+
+    for (let a = 0; a < p; a++) {
+      for (let b = a; b < p; b++) {
+        let sumR = 0;
+        let sumM = 0;
+        for (let i = 0; i < n; i++) {
+          sumR += Zstd[i][a] * Zstd[i][b];
+          sumM += Zwork[i][a] * Zwork[i][b];
+        }
+        const rVal = a === b ? 1 : sumR / Math.max(1, n - 1);
+        const mVal = sumM / Math.max(1, n - 1);
+        corrMat[a][b] = rVal;
+        corrMat[b][a] = rVal;
+        workMat[a][b] = mVal;
+        workMat[b][a] = mVal;
+      }
+    }
+
+    const eigenPairs = jacobiEigenSymmetric(workMat);
+    const eigenvalues = eigenPairs.map((ep) => ep.val);
+    const eigenvectors = eigenPairs.map((ep) => ep.vec);
+
+    let totalInertia = 0;
+    for (let k = 0; k < p; k++) totalInertia += eigenvalues[k];
+    if (totalInertia <= 0) totalInertia = 1;
+
+    const evr = eigenvalues.map((lam) => (lam / totalInertia) * 100);
+    const kaiserCount = eigenvalues.filter((lam) => lam > 1.0).length;
+
+    // Scores individuels des souris sur les 6 axes
+    const scores = [];
+    for (let i = 0; i < n; i++) {
+      const sRow = [];
+      for (let k = 0; k < p; k++) {
+        let dot = 0;
+        for (let j = 0; j < p; j++) dot += Zwork[i][j] * eigenvectors[k][j];
+        sRow.push(dot);
+      }
+      scores.push(sRow);
+    }
+
+    // Corrélations exactes Variables × Axes Principaux (garanties dans [-1, 1] même si non normé)
+    const loadings = [];
+    for (let j = 0; j < p; j++) {
+      const loadJ = [];
+      for (let k = 0; k < 2; k++) {
+        let num = 0;
+        let denX = 0;
+        let denS = 0;
+        for (let i = 0; i < n; i++) {
+          const sx = Zstd[i][j];
+          const ss = scores[i][k];
+          num += sx * ss;
+          denX += sx * sx;
+          denS += ss * ss;
+        }
+        const corr = (denX > 0 && denS > 0) ? (num / Math.sqrt(denX * denS)) : 0;
+        loadJ.push(Math.max(-1, Math.min(1, corr)));
+      }
+      loadings.push(loadJ);
+    }
+
+    return {
+      means: means,
+      sds: sds,
+      corrMat: corrMat,
+      eigenvalues: eigenvalues,
+      eigenvectors: eigenvectors,
+      evr: evr,
+      kaiserCount: kaiserCount,
+      scores: scores,
+      loadings: loadings
+    };
+  }
+
+  function drawPcaBiplotPanel(pcaRes, groups, sT, standardized) {
+    const canvas = document.getElementById('canvas-pca-main');
+    if (!canvas) return;
+    const setup = setupCanvas(canvas);
+    if (!setup) return;
+    const { ctx, width, height } = setup;
+    const colors = getThemeColors();
+    const pT = sT.pca;
+
+    ctx.fillStyle = colors.bgCard;
+    ctx.fillRect(0, 0, width, height);
+
+    const sideBySide = width >= 540;
+    const padX = 16;
+    const gap = 22;
+    const panelW = sideBySide ? (width - 2 * padX - gap) / 2 : width - 2 * padX;
+    const topY = 46;
+    const panelH = sideBySide ? (height - topY - 22) : Math.max(150, (height - topY - 30) / 2);
+
+    // ------------------------------------------------------------------------
+    // PANNEAU A : CERCLE DES CORRÉLATIONS (VARIABLES)
+    // ------------------------------------------------------------------------
+    const cxA = padX + panelW / 2;
+    const cyA = topY + panelH / 2 + 6;
+    const rad = Math.max(55, Math.min(panelW * 0.36, panelH * 0.40));
+
+    ctx.fillStyle = colors.text;
+    ctx.font = 'bold 12.5px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(pT.circleTitle, cxA, 20);
+    ctx.fillStyle = colors.textMuted;
+    ctx.font = '10.5px Inter, sans-serif';
+    ctx.fillText(pT.circleSubtitle, cxA, 35);
+
+    // Grille & Cercle unité
+    ctx.save();
+    ctx.strokeStyle = colors.grid;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cxA, cyA, rad, 0, 2 * Math.PI);
+    ctx.stroke();
+
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.arc(cxA, cyA, rad * 0.5, 0, 2 * Math.PI);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Axes orthogonaux PC1 / PC2
+    ctx.strokeStyle = colors.textMuted;
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath();
+    ctx.moveTo(cxA - rad - 10, cyA);
+    ctx.lineTo(cxA + rad + 10, cyA);
+    ctx.moveTo(cxA, cyA - rad - 10);
+    ctx.lineTo(cxA, cyA + rad + 10);
+    ctx.stroke();
+    ctx.globalAlpha = 1.0;
+
+    ctx.fillStyle = colors.textMuted;
+    ctx.font = 'bold 10px JetBrains Mono, monospace';
+    ctx.textAlign = 'right';
+    ctx.fillText('PC1 (' + pcaRes.evr[0].toFixed(1) + '%)', cxA + rad + 8, cyA - 5);
+    ctx.textAlign = 'left';
+    ctx.fillText('PC2 (' + pcaRes.evr[1].toFixed(1) + '%)', cxA + 5, cyA - rad - 2);
+
+    // Flèches des 6 variables + préparation des labels sans chevauchement
+    const labelItems = [];
+    for (let j = 0; j < 6; j++) {
+      const lx = pcaRes.loadings[j][0];
+      const ly = pcaRes.loadings[j][1];
+      const tx = cxA + lx * rad;
+      const ty = cyA - ly * rad;
+      const isMorpho = j < 4;
+      const arrowColor = isMorpho ? colors.teal : colors.amber;
+
+      ctx.strokeStyle = arrowColor;
+      ctx.fillStyle = arrowColor;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(cxA, cyA);
+      ctx.lineTo(tx, ty);
+      ctx.stroke();
+
+      const angle = Math.atan2(ty - cyA, tx - cxA);
+      const headLen = 8;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(tx - headLen * Math.cos(angle - Math.PI / 7), ty - headLen * Math.sin(angle - Math.PI / 7));
+      ctx.lineTo(tx - headLen * Math.cos(angle + Math.PI / 7), ty - headLen * Math.sin(angle + Math.PI / 7));
+      ctx.closePath();
+      ctx.fill();
+
+      const dist = Math.sqrt((tx - cxA) * (tx - cxA) + (ty - cyA) * (ty - cyA)) || 1;
+      const ux = (tx - cxA) / dist;
+      const uy = (ty - cyA) / dist;
+      labelItems.push({
+        text: pT.vars[j].short,
+        color: arrowColor,
+        tx: tx,
+        ty: ty,
+        lx: tx + ux * 12,
+        ly: ty + uy * 12,
+        isRight: ux >= -0.1
+      });
+    }
+
+    // Dégagement vertical des labels sur chaque côté pour éviter toute collision
+    function declashSide(items) {
+      items.sort((a, b) => a.ly - b.ly);
+      for (let pass = 0; pass < 3; pass++) {
+        for (let k = 1; k < items.length; k++) {
+          const diff = items[k].ly - items[k - 1].ly;
+          if (diff < 14) {
+            const push = (14 - diff) / 2;
+            items[k - 1].ly -= push;
+            items[k].ly += push;
+          }
+        }
+      }
+    }
+    const rightLabels = labelItems.filter((it) => it.isRight);
+    const leftLabels = labelItems.filter((it) => !it.isRight);
+    declashSide(rightLabels);
+    declashSide(leftLabels);
+
+    labelItems.forEach((it) => {
+      ctx.strokeStyle = it.color;
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(it.tx, it.ty);
+      ctx.lineTo(it.lx, it.ly);
+      ctx.stroke();
+      ctx.globalAlpha = 1.0;
+
+      ctx.fillStyle = it.color;
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.textAlign = it.isRight ? 'left' : 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(it.text, it.lx + (it.isRight ? 3 : -3), it.ly);
+    });
+    ctx.textBaseline = 'alphabetic';
+
+    // Légende des 2 blocs sous le cercle
+    ctx.font = '10.5px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = colors.teal;
+    ctx.fillText('● ' + pT.blockMorpho, cxA - rad * 0.55, cyA + rad + 20);
+    ctx.fillStyle = colors.amber;
+    ctx.fillText('● ' + pT.blockMetab, cxA + rad * 0.55, cyA + rad + 20);
+    ctx.restore();
+
+    if (!sideBySide) return;
+
+    // Séparateur central vertical
+    ctx.save();
+    ctx.strokeStyle = colors.grid;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padX + panelW + gap / 2, 16);
+    ctx.lineTo(padX + panelW + gap / 2, height - 16);
+    ctx.stroke();
+    ctx.restore();
+
+    // ------------------------------------------------------------------------
+    // PANNEAU B : PLAN FACTORIEL DES SOURIS (INDIVIDUS PC1 vs PC2)
+    // ------------------------------------------------------------------------
+    const leftB = padX + panelW + gap;
+    const cxB = leftB + panelW / 2;
+    const plotPadL = 38;
+    const plotPadR = 16;
+    const plotW = panelW - plotPadL - plotPadR;
+    const plotTop = topY + 18;
+    const plotH = panelH - 36;
+    const plotLeft = leftB + plotPadL;
+    const plotCy = plotTop + plotH / 2;
+    const plotCx = plotLeft + plotW / 2;
+
+    ctx.save();
+    ctx.fillStyle = colors.text;
+    ctx.font = 'bold 12.5px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(pT.scoresTitle, cxB, 20);
+    ctx.fillStyle = standardized ? colors.teal : colors.red;
+    ctx.font = 'bold 10.5px Inter, sans-serif';
+    ctx.fillText(standardized ? (pT.pc1Short + '  •  ' + pT.pc2Short) : ('⚠ ' + pT.unscaledAxis), cxB, 35);
+
+    // Bornes symétriques sur les scores PC1 et PC2
+    let maxAbsX = 1e-6;
+    let maxAbsY = 1e-6;
+    for (let i = 0; i < pcaRes.scores.length; i++) {
+      maxAbsX = Math.max(maxAbsX, Math.abs(pcaRes.scores[i][0]));
+      maxAbsY = Math.max(maxAbsY, Math.abs(pcaRes.scores[i][1]));
+    }
+    maxAbsX *= 1.18;
+    maxAbsY *= 1.18;
+
+    const toPxX = (sx) => plotCx + (sx / maxAbsX) * (plotW / 2);
+    const toPxY = (sy) => plotCy - (sy / maxAbsY) * (plotH / 2);
+
+    // Cadre et grille du plan factoriel
+    ctx.strokeStyle = colors.grid;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(plotLeft, plotTop, plotW, plotH);
+
+    ctx.setLineDash([4, 4]);
+    ctx.strokeStyle = colors.textMuted;
+    ctx.globalAlpha = 0.5;
+    ctx.beginPath();
+    ctx.moveTo(plotLeft, plotCy);
+    ctx.lineTo(plotLeft + plotW, plotCy);
+    ctx.moveTo(plotCx, plotTop);
+    ctx.lineTo(plotCx, plotTop + plotH);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 1.0;
+
+    // 3 groupes biologiques de souris
+    const groupColors = [colors.teal, colors.navy, colors.amber];
+    const groupDarkAlt = [colors.teal, '#60a5fa', colors.amber];
+    const palette = colors.isDark ? groupDarkAlt : groupColors;
+
+    // Ellipses de dispersion (1.6 SD) et nuage de points
+    for (let g = 0; g < 3; g++) {
+      const pts = [];
+      for (let i = 0; i < pcaRes.scores.length; i++) {
+        if (groups[i] === g) pts.push(pcaRes.scores[i]);
+      }
+      if (pts.length > 2) {
+        let mx = 0;
+        let my = 0;
+        pts.forEach((pt) => { mx += pt[0]; my += pt[1]; });
+        mx /= pts.length;
+        my /= pts.length;
+        let vx = 0;
+        let vy = 0;
+        pts.forEach((pt) => {
+          vx += (pt[0] - mx) * (pt[0] - mx);
+          vy += (pt[1] - my) * (pt[1] - my);
+        });
+        const rx = Math.max(0.15, Math.sqrt(vx / (pts.length - 1)) * 1.55);
+        const ry = Math.max(0.15, Math.sqrt(vy / (pts.length - 1)) * 1.55);
+
+        ctx.save();
+        ctx.strokeStyle = palette[g];
+        ctx.fillStyle = palette[g];
+        ctx.globalAlpha = 0.08;
+        ctx.beginPath();
+        ctx.ellipse(
+          toPxX(mx),
+          toPxY(my),
+          (rx / maxAbsX) * (plotW / 2),
+          (ry / maxAbsY) * (plotH / 2),
+          0, 0, 2 * Math.PI
+        );
+        ctx.fill();
+        ctx.globalAlpha = 0.55;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    for (let i = 0; i < pcaRes.scores.length; i++) {
+      const px = toPxX(pcaRes.scores[i][0]);
+      const py = toPxY(pcaRes.scores[i][1]);
+      const col = palette[groups[i]] || colors.teal;
+      ctx.fillStyle = col;
+      ctx.strokeStyle = colors.bgCard;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.arc(px, py, 4.8, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Labels d'axes + légende phénotypes
+    ctx.fillStyle = colors.textMuted;
+    ctx.font = 'bold 10px JetBrains Mono, monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('PC1 (' + pcaRes.evr[0].toFixed(1) + '%)', plotCx, plotTop + plotH + 14);
+    ctx.save();
+    ctx.translate(leftB + 13, plotCy);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('PC2 (' + pcaRes.evr[1].toFixed(1) + '%)', 0, 0);
+    ctx.restore();
+
+    ctx.font = 'bold 10px Inter, sans-serif';
+    const legSpan = plotW / 3;
+    for (let g = 0; g < 3; g++) {
+      ctx.fillStyle = palette[g];
+      ctx.textAlign = 'center';
+      ctx.fillText('● ' + pT.groups[g], plotLeft + legSpan * (g + 0.5), plotTop - 5);
+    }
+    ctx.restore();
+  }
+
+  function drawPcaScreePanel(pcaRes, sT, standardized) {
+    const canvas = document.getElementById('canvas-pca-scree');
+    if (!canvas) return;
+    const setup = setupCanvas(canvas);
+    if (!setup) return;
+    const { ctx, width, height } = setup;
+    const colors = getThemeColors();
+    const pT = sT.pca;
+
+    ctx.fillStyle = colors.bgCard;
+    ctx.fillRect(0, 0, width, height);
+
+    const padL = 62;
+    const padR = 62;
+    const padT = 52;
+    const padB = 48;
+    const plotW = width - padL - padR;
+    const plotH = height - padT - padB;
+
+    ctx.fillStyle = colors.text;
+    ctx.font = 'bold 13px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(pT.screeTitle, width / 2, 24);
+
+    let maxLam = 1.4;
+    for (let k = 0; k < 6; k++) maxLam = Math.max(maxLam, pcaRes.eigenvalues[k]);
+    maxLam *= 1.18;
+
+    // Axe gauche (valeurs propres) & grille
+    ctx.strokeStyle = colors.grid;
+    ctx.lineWidth = 1;
+    const yTicks = 4;
+    ctx.font = '10.5px JetBrains Mono, monospace';
+    for (let t = 0; t <= yTicks; t++) {
+      const val = (maxLam * t) / yTicks;
+      const py = padT + plotH - (t / yTicks) * plotH;
+      ctx.beginPath();
+      ctx.moveTo(padL, py);
+      ctx.lineTo(padL + plotW, py);
+      ctx.stroke();
+      ctx.fillStyle = colors.textMuted;
+      ctx.textAlign = 'right';
+      ctx.fillText(val >= 10 ? val.toFixed(0) : val.toFixed(1), padL - 8, py + 4);
+    }
+
+    // Axe droit (variance cumulée 0–100%)
+    for (let p = 0; p <= 100; p += 25) {
+      const py = padT + plotH - (p / 100) * plotH;
+      ctx.fillStyle = colors.amber;
+      ctx.textAlign = 'left';
+      ctx.fillText(p + '%', padL + plotW + 8, py + 4);
+    }
+
+    // Titres d'axes
+    ctx.save();
+    ctx.fillStyle = colors.teal;
+    ctx.font = 'bold 11px Inter, sans-serif';
+    ctx.translate(16, padT + plotH / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.fillText(pT.screeY1, 0, 0);
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = colors.amber;
+    ctx.font = 'bold 11px Inter, sans-serif';
+    ctx.translate(width - 14, padT + plotH / 2);
+    ctx.rotate(Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.fillText(pT.screeY2, 0, 0);
+    ctx.restore();
+
+    // Ligne de Kaiser (λ = 1.0) en mode standardisé
+    if (standardized && maxLam >= 1.0) {
+      const yKaiser = padT + plotH - (1.0 / maxLam) * plotH;
+      ctx.save();
+      ctx.strokeStyle = colors.red;
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padL, yKaiser);
+      ctx.lineTo(padL + plotW, yKaiser);
+      ctx.stroke();
+      ctx.fillStyle = colors.red;
+      ctx.font = 'bold 10.5px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(pT.screeKaiser, padL + plotW - 6, yKaiser - 6);
+      ctx.restore();
+    }
+
+    // Barres des valeurs propres + courbe cumulée
+    const slotW = plotW / 6;
+    const barW = Math.min(54, slotW * 0.56);
+    const cumPts = [];
+    let cumPct = 0;
+
+    for (let k = 0; k < 6; k++) {
+      const lam = pcaRes.eigenvalues[k];
+      const pct = pcaRes.evr[k];
+      cumPct += pct;
+      const cx = padL + slotW * (k + 0.5);
+      const bh = (lam / maxLam) * plotH;
+      const by = padT + plotH - bh;
+      const retained = standardized ? lam > 1.0 : k < 2;
+
+      ctx.fillStyle = retained ? colors.teal : (colors.isDark ? '#334155' : '#cbd5e1');
+      ctx.fillRect(cx - barW / 2, by, barW, bh);
+
+      ctx.fillStyle = colors.text;
+      ctx.font = 'bold 10.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(pct.toFixed(1) + '%', cx, Math.max(padT + 12, by - 6));
+      ctx.fillStyle = colors.textMuted;
+      ctx.fillText('PC' + (k + 1), cx, padT + plotH + 18);
+
+      const cyCum = padT + plotH - (Math.min(100, cumPct) / 100) * plotH;
+      cumPts.push({ x: cx, y: cyCum, val: cumPct });
+    }
+
+    // Courbe cumulée
+    ctx.strokeStyle = colors.amber;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    cumPts.forEach((pt, idx) => {
+      if (idx === 0) ctx.moveTo(pt.x, pt.y);
+      else ctx.lineTo(pt.x, pt.y);
+    });
+    ctx.stroke();
+
+    cumPts.forEach((pt) => {
+      ctx.fillStyle = colors.amber;
+      ctx.strokeStyle = colors.bgCard;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 5, 0, 2 * Math.PI);
+      ctx.fill();
+      ctx.stroke();
+    });
+  }
+
+  function drawPcaCorrPanel(pcaRes, sT) {
+    const canvas = document.getElementById('canvas-pca-corr');
+    if (!canvas) return;
+    const setup = setupCanvas(canvas);
+    if (!setup) return;
+    const { ctx, width, height } = setup;
+    const colors = getThemeColors();
+    const pT = sT.pca;
+
+    ctx.fillStyle = colors.bgCard;
+    ctx.fillRect(0, 0, width, height);
+
+    ctx.fillStyle = colors.text;
+    ctx.font = 'bold 13px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(pT.corrTitle, width / 2, 24);
+
+    const gridSize = Math.min(width - 140, height - 90);
+    const cell = gridSize / 6;
+    const startX = (width - gridSize) / 2 + 24;
+    const startY = 48;
+
+    function corrColor(r) {
+      if (r >= 0) {
+        const t = Math.min(1, r);
+        const cr = Math.round(248 - t * 235);
+        const cg = Math.round(250 - t * 102);
+        const cb = Math.round(252 - t * 116);
+        return 'rgb(' + cr + ',' + cg + ',' + cb + ')';
+      } else {
+        const t = Math.min(1, -r);
+        const cr = Math.round(248 - t * 31);
+        const cg = Math.round(250 - t * 131);
+        const cb = Math.round(252 - t * 246);
+        return 'rgb(' + cr + ',' + cg + ',' + cb + ')';
+      }
+    }
+
+    for (let i = 0; i < 6; i++) {
+      for (let j = 0; j < 6; j++) {
+        const r = pcaRes.corrMat[i][j];
+        const rx = startX + j * cell;
+        const ry = startY + i * cell;
+        ctx.fillStyle = corrColor(r);
+        ctx.fillRect(rx + 1, ry + 1, cell - 2, cell - 2);
+
+        ctx.fillStyle = Math.abs(r) > 0.55 ? '#ffffff' : '#0f172a';
+        ctx.font = 'bold 11.5px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(r.toFixed(2), rx + cell / 2, ry + cell / 2);
+      }
+
+      // Labels lignes & colonnes
+      const labelColor = i < 4 ? colors.teal : colors.amber;
+      ctx.fillStyle = labelColor;
+      ctx.font = 'bold 11px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(pT.vars[i].short, startX - 8, startY + i * cell + cell / 2);
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(pT.vars[i].short, startX + i * cell + cell / 2, startY + gridSize + 8);
+    }
+
+    // Encadrer visuellement les 2 blocs corrélés (4×4 Morphologie et 2×2 Métabolisme)
+    ctx.textBaseline = 'alphabetic';
+    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = colors.teal;
+    ctx.strokeRect(startX, startY, cell * 4, cell * 4);
+    ctx.strokeStyle = colors.amber;
+    ctx.strokeRect(startX + cell * 4, startY + cell * 4, cell * 2, cell * 2);
+  }
+
+  function renderPcaTables(rows, groups, pcaRes, sT) {
+    const container = document.getElementById('pca-table-container');
+    if (!container) return;
+    const pT = sT.pca;
+
+    // Tableau 1 : Loadings & cos² (6 variables)
+    let html = '<h4 class="pca-table-heading">' + pT.tblLoadTitle + '</h4>';
+    html += '<table class="pca-data-table"><thead><tr>' +
+      '<th>' + pT.tblVarCol + '</th>' +
+      '<th>' + pT.tblBlockCol + '</th>' +
+      '<th>r (PC1)</th>' +
+      '<th>r (PC2)</th>' +
+      '<th>' + pT.tblCos2Col + '</th>' +
+      '</tr></thead><tbody>';
+
+    for (let j = 0; j < 6; j++) {
+      const l1 = pcaRes.loadings[j][0];
+      const l2 = pcaRes.loadings[j][1];
+      const cos2 = l1 * l1 + l2 * l2;
+      const isMorpho = j < 4;
+      const pillCls = isMorpho ? 'pca-block-pill pca-block-morpho' : 'pca-block-pill pca-block-metab';
+      html += '<tr>' +
+        '<td><strong>' + pT.vars[j].full + '</strong></td>' +
+        '<td><span class="' + pillCls + '">' + pT.vars[j].block + '</span></td>' +
+        '<td style="font-family:JetBrains Mono,monospace;">' + l1.toFixed(3) + '</td>' +
+        '<td style="font-family:JetBrains Mono,monospace;">' + l2.toFixed(3) + '</td>' +
+        '<td style="font-family:JetBrains Mono,monospace;font-weight:700;">' + (cos2 * 100).toFixed(1) + '%</td>' +
+        '</tr>';
+    }
+    html += '</tbody></table>';
+
+    // Tableau 2 : Aperçu des 10 premières souris
+    html += '<h4 class="pca-table-heading">' + pT.tblDataTitle + '</h4>';
+    html += '<table class="pca-data-table"><thead><tr>' +
+      '<th>' + pT.tblMouseCol + '</th>' +
+      '<th>' + pT.tblGroupCol + '</th>';
+    for (let j = 0; j < 6; j++) {
+      html += '<th>' + pT.vars[j].short + ' (' + pT.vars[j].unit + ')</th>';
+    }
+    html += '</tr></thead><tbody>';
+
+    const limit = Math.min(10, rows.length);
+    for (let i = 0; i < limit; i++) {
+      html += '<tr>' +
+        '<td><strong>#' + (i + 1) + '</strong></td>' +
+        '<td>' + pT.groups[groups[i]] + '</td>';
+      for (let j = 0; j < 6; j++) {
+        const dec = j === 5 ? 2 : 1;
+        html += '<td style="font-family:JetBrains Mono,monospace;">' + rows[i][j].toFixed(dec) + '</td>';
+      }
+      html += '</tr>';
+    }
+    html += '</tbody></table>';
+
+    container.innerHTML = html;
+  }
+
+  function drawPca() {
+    const sT = getSimT();
+    if (!sT || !sT.pca) return;
+
+    const slN = document.getElementById('slider-pca-n');
+    const slR1 = document.getElementById('slider-pca-r1');
+    const slR2 = document.getElementById('slider-pca-r2');
+    const slNoise = document.getElementById('slider-pca-noise');
+    const chkStd = document.getElementById('check-pca-std');
+    if (!slN || !slR1 || !slR2 || !slNoise || !chkStd) return;
+
+    const n = parseInt(slN.value, 10) || 36;
+    const r1 = parseFloat(slR1.value) || 0.88;
+    const r2 = parseFloat(slR2.value) || 0.85;
+    const noise = parseFloat(slNoise.value) || 0.30;
+    const standardized = !!chkStd.checked;
+
+    const valN = document.getElementById('val-pca-n');
+    const valR1 = document.getElementById('val-pca-r1');
+    const valR2 = document.getElementById('val-pca-r2');
+    const valNoise = document.getElementById('val-pca-noise');
+    if (valN) valN.textContent = String(n);
+    if (valR1) valR1.textContent = r1.toFixed(2);
+    if (valR2) valR2.textContent = r2.toFixed(2);
+    if (valNoise) valNoise.textContent = noise.toFixed(2);
+
+    const data = generatePcaMiceData(n, r1, r2, noise, pcaSeed);
+    const pcaRes = runMousePca(data.rows, standardized);
+
+    // Mise à jour des métriques
+    const mPc1 = document.getElementById('metric-pca-pc1');
+    const mPc2 = document.getElementById('metric-pca-pc2');
+    const mCum = document.getElementById('metric-pca-cum');
+    const mKaiser = document.getElementById('metric-pca-kaiser');
+    const v1 = pcaRes.evr[0].toFixed(1);
+    const v2 = pcaRes.evr[1].toFixed(1);
+    const cum = (pcaRes.evr[0] + pcaRes.evr[1]).toFixed(1);
+
+    if (mPc1) mPc1.textContent = v1 + '%';
+    if (mPc2) mPc2.textContent = v2 + '%';
+    if (mCum) mCum.textContent = cum + '%';
+    if (mKaiser) mKaiser.textContent = standardized ? (pcaRes.kaiserCount + ' / 6') : '—';
+
+    // Dessiner la sous-vue active (et maintenir les tableaux à jour)
+    if (pcaActiveView === 'biplot') {
+      drawPcaBiplotPanel(pcaRes, data.groups, sT, standardized);
+    } else if (pcaActiveView === 'scree') {
+      drawPcaScreePanel(pcaRes, sT, standardized);
+    } else if (pcaActiveView === 'corr') {
+      drawPcaCorrPanel(pcaRes, sT);
+    } else if (pcaActiveView === 'table') {
+      renderPcaTables(data.rows, data.groups, pcaRes, sT);
+    }
+
+    // Boîte de diagnostic pédagogique
+    const insight = document.getElementById('pca-diag-insight');
+    if (insight) {
+      const pT = sT.pca;
+      if (standardized) {
+        insight.innerHTML =
+          '<div class="sim-insight-icon"><i class="fas fa-project-diagram"></i></div>' +
+          '<div class="sim-insight-body"><strong>' + pT.diagTitleOk + '</strong>' +
+          '<p>' + pT.diagOk(v1, v2, cum, pcaRes.kaiserCount) + '</p></div>';
+      } else {
+        insight.innerHTML =
+          '<div class="sim-insight-icon" style="background: rgba(239,68,68,0.14); color: #ef4444;"><i class="fas fa-exclamation-triangle"></i></div>' +
+          '<div class="sim-insight-body"><strong style="color: #ef4444;">' + pT.diagTitleWarn + '</strong>' +
+          '<p>' + pT.diagWarn(v1) + '</p></div>';
+      }
+      triggerKatex(insight);
+    }
   }
 
   // ==========================================================================
@@ -1589,13 +2606,24 @@
     initSimulatorTabs();
     attachSimulatorEvents();
 
-    const activeBtn = document.querySelector('.sim-tab-btn.active');
-    const firstTab = activeBtn ? activeBtn.getAttribute('data-tab') : 'sim-skew';
-    triggerDraw(firstTab);
+    const ch5Section = document.getElementById('section-ch5');
+    const ch1Section = document.getElementById('section-ch1');
+    if (ch5Section && ch5Section.classList.contains('active')) {
+      drawPca();
+    } else if (ch1Section && ch1Section.classList.contains('active')) {
+      drawAnova();
+    } else {
+      const activeBtn = document.querySelector('.sim-tab-btn.active');
+      const firstTab = activeBtn ? activeBtn.getAttribute('data-tab') : 'sim-skew';
+      triggerDraw(firstTab);
+    }
 
     window.addEventListener('biostat:langchange', () => {
-      const ch1Section = document.getElementById('section-ch1');
-      if (ch1Section && ch1Section.classList.contains('active')) {
+      const ch5Sec = document.getElementById('section-ch5');
+      const ch1Sec = document.getElementById('section-ch1');
+      if (ch5Sec && ch5Sec.classList.contains('active')) {
+        drawPca();
+      } else if (ch1Sec && ch1Sec.classList.contains('active')) {
         drawAnova();
       } else {
         const curBtn = document.querySelector('.sim-tab-btn.active');
@@ -1624,7 +2652,8 @@
   window.BioStatSimulator = {
     triggerDraw: triggerDraw,
     drawSkewness: drawSkewness,
-    drawAnova: drawAnova
+    drawAnova: drawAnova,
+    drawPca: drawPca
   };
 
 })();
